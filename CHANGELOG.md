@@ -6,3 +6,5 @@
 - Git-Repo angelegt (Remote frtgpo11/wow-map, eigener Deploy-Key), DB2-Tabellen des Forever-Builds geladen.
 - Kartengrafik aus dem lokalen Client (deutsch), Build-Skripte in werkzeuge/.
 - Erste Version der Seite in docs/: Ingame-, Holz-, Pergament- und Nachtdesign; Ebenen, Allianz/Horde, Suche, Teilen-Link, Handyansicht.
+- GitHub Pages eingeschaltet (frtgpo11.github.io/wow-map).
+- Ahn'Qiraj als „noch nicht verfügbar“ markiert (im Client, nicht spielbar, ohne Termin).

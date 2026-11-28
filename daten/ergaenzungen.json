@@ -40,7 +40,7 @@
   {"name": "Terrasse des Formers", "typ": "dungeon", "spieler": 5, "leatrix": "Terrasse des Formers", "neu": true},
   {"name": "Zul'Gurub", "typ": "raid", "spieler": 20, "leatrix": "Zul'Gurub"},
   {"name": "Onyxias Hort", "typ": "raid", "spieler": 40, "leatrix": "Onyxias Hort"},
-  {"name": "Ahn'Qiraj", "typ": "raid", "leatrix": "Ahn'Qiraj", "status": "unklar", "hinweis": "Ruinen und Tempel von Ahn'Qiraj stehen nicht im Dungeonbrowser des Forever-Clients – Verfügbarkeit ungeprüft."},
+  {"name": "Ahn'Qiraj", "typ": "raid", "leatrix": "Ahn'Qiraj", "status": "noch nicht verfügbar", "hinweis": "Ruinen von Ahn'Qiraj (20 Spieler) und Tempel von Ahn'Qiraj (40 Spieler) sind im Forever-Client enthalten, aber noch nicht spielbar und ohne Termin. Nicht Teil der Raids ab 09.12.2026. Stand 28.11.2026."},
   {"name": "Tiefengrabhügel", "typ": "raid", "spieler": 10, "neu": true, "zonenpos": [2482, 45, 60], "ungefaehr": true, "stufe": [60, 60],
    "status": "ab 09.12.2026", "quelle": "Dungeon- & Raid-Atlas (Team), Stand 26.11.2026",
    "hinweis": "Öffnet am 09.12.2026. Ein Eingang am Berg Hyjal (genaue Lage folgt), ein weiterer unter dem Teich der Schwarzschlundfeste, dritter unbekannt."},

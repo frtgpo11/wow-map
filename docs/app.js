@@ -157,7 +157,7 @@ function baueMarker() {
     const typ = i.typ === 'komplex' ? 'raid' : i.typ;
     const ebene = i.typ === 'dungeon' ? 'dungeons' : i.typ === 'raid' ? 'raids' : 'komplex';
     const st = stufeTxt(i.stufe);
-    mk('mk' + (i.ungefaehr ? ' ungefaehr' : ''), i.pos, SYM[i.typ === 'komplex' ? 'komplex' : typ](i.status === 'unklar' ? '#9a9a9a' : FARBE[typ]) +
+    mk('mk' + (i.ungefaehr ? ' ungefaehr' : ''), i.pos, SYM[i.typ === 'komplex' ? 'komplex' : typ](i.status ? '#9a9a9a' : FARBE[typ]) +
       `<span class="nm">${esc(i.name)}${st ? ' · ' + st : ''}</span>`, ebene, { fraktion: i.fraktion, eintrag: { art: 'instanz', ...i }, nameAb: 2.2 });
   });
   // Hauptstädte

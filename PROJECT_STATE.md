@@ -32,7 +32,6 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] GitHub verbunden (Deploy-Key), Push läuft
 - [x] Daten: Zonen + Stufen, Hauptstädte, Orte, 34 Instanzen, Flugpunkte/-routen, Schiffe/Zeppeline/Bahn, Portal, Geistheiler
 - [x] Seite: Zoom/Pan/Touch, Ebenen, Detailstufen, Allianz/Horde, 4 Designs (Ingame, Holz, Pergament, Nacht), Suche, Teilen-Link, Handyansicht
-- [ ] GitHub Pages einschalten (Nutzer: Settings → Pages → main /docs)
 - [ ] Druck (A4/A3/A1/A0, quer = beide Kontinente, hoch = je ein Kontinent)
 - [ ] Eigene Markierungen (Browser-Speicher + Export/Import)
 - [ ] Gasthäuser recherchieren (nicht in Leatrix/Client-Tabellen)
@@ -41,7 +40,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen
-- Ahn'Qiraj: in Leatrix vorhanden, aber nicht im Dungeonbrowser – in Forever offen? (auf Karte grau als „unklar“)
+- Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Computer-Use ist in dieser Sitzung nicht verfügbar; Datenweg läuft ohne GUI über wago.tools.

@@ -27,3 +27,6 @@ python werkzeuge/baue_designs.py      # Holz-, Pergament-, Nachtkarte
 Lokal testen: `python -m http.server 8765 --directory docs`.
 
 Alle Spielgrafiken © Blizzard Entertainment – nichtkommerzielle Fan-Karte für die Gilde.
+
+## Drucken
+Seitenleiste → „Drucken / Poster als PDF“: Format A4–A0 und Inhalt wählen (aktueller Ausschnitt, ganz Azeroth quer, oder zwei Hochformatseiten Kalimdor/Östliche Königreiche im selben Maßstab zum Zusammenkleben). Im Druckfenster „Als PDF speichern“, Ränder „Keine“, Hintergrundgrafiken an. Gedruckt werden Design, Fraktion und Ebenen wie auf dem Bildschirm; Symbole wachsen mit dem Format.

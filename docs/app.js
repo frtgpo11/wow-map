@@ -459,6 +459,91 @@ $('#teilen').onclick = async () => {
   }, 300);
 };
 
+/* ---------------- Drucken ----------------
+   Baut eigene Druckseiten aus der laufenden Karte (Design, Fraktion, Ebenen) und nutzt den Druckdialog
+   des Browsers (@page in Millimetern; „Als PDF speichern“ für Poster). Symbole wachsen mit dem Format (Faktor m). */
+const FORMATE = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
+const PX_MM = 96 / 25.4, HALB = W / 2;
+const sichtRechteck = () => [-Z.tx / Z.s, -Z.ty / Z.s, karte.clientWidth / Z.s, karte.clientHeight / Z.s];
+function druckSeiten({ inhalt, format, ausrichtung }) {
+  const [lang, kurz] = FORMATE[format];
+  const hoch = inhalt === 'kleben' || (inhalt === 'ansicht' && ausrichtung === 'hoch');
+  const pw = hoch ? kurz : lang, ph = hoch ? lang : kurz, m = Math.sqrt(lang / 297), fussMm = (hoch ? 17 : 12) * m;
+  const kw = Math.floor(pw * PX_MM), kh = Math.floor((ph - fussMm) * PX_MM);
+  let seiten;
+  if (inhalt === 'kleben') {
+    const s = Math.min(kw / HALB, kh / H), ty = (kh - H * s) / 2;
+    seiten = [{ s, tx: kw - HALB * s, ty, titel: 'Kalimdor', teil: 'Seite 1 von 2 · rechts an Seite 2 anlegen' },
+              { s, tx: -HALB * s, ty, titel: 'Östliche Königreiche', teil: 'Seite 2 von 2 · links an Seite 1 anlegen' }];
+  } else {
+    const r = inhalt === 'azeroth' ? [0, 0, W, H] : sichtRechteck(), s = Math.min(kw / r[2], kh / r[3]);
+    seiten = [{ s, tx: kw / 2 - (r[0] + r[2] / 2) * s, ty: kh / 2 - (r[1] + r[3] / 2) * s, titel: inhalt === 'azeroth' ? 'Azeroth' : 'Kartenausschnitt' }];
+  }
+  return { pw, ph, m, fussMm, kw, kh, seiten };
+}
+function baueDruck(opt) {
+  const d = druckSeiten(opt), ziel = $('#druck');
+  ziel.innerHTML = '';
+  let st = $('#druck-format');
+  if (!st) { st = document.createElement('style'); st.id = 'druck-format'; document.head.append(st); }
+  st.textContent = `@page { size: ${d.pw}mm ${d.ph}mm; margin: 0; }`;
+  const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('') +
+    (Z.ebenen.has('zonen') ? `<span>Stufe: <i style="color:var(--freund)">freundlich</i> · <i style="color:var(--feind)">feindlich</i> · <i style="color:var(--umk)">umkämpft</i></span>` : '');
+  const heute = new Date().toLocaleDateString('de-DE');
+  const altS = Z.s;
+  for (const sd of d.seiten) {
+    const sEq = sd.s / d.m;                       // entspricht diesem Bildschirm-Zoom → gleiche Inhaltsdichte
+    Z.s = sEq; aktualisiereSichtbarkeit();
+    const w = welt.cloneNode(true);
+    w.removeAttribute('id'); w.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    w.style.transform = `translate(${sd.tx}px, ${sd.ty}px) scale(${sd.s})`;
+    w.style.setProperty('--inv', Math.min(1, Math.max(0.55, sEq / 1.8)) * d.m / sd.s);
+    w.style.setProperty('--linv', d.m / sd.s);
+    const seite = document.createElement('div');
+    seite.className = 'seite';
+    Object.assign(seite.style, { width: d.pw + 'mm', height: d.ph + 'mm' });
+    seite.style.setProperty('--m', d.m);
+    seite.innerHTML = `<div class="seite-karte" style="width:${d.kw}px;height:${d.kh}px"></div>
+      <div class="seite-fuss" style="height:${d.fussMm}mm">
+        <img class="logo" src="bilder/wow-forever.png" alt="">
+        <div><div class="gilde">Overgeared and Underskilled</div><div class="titel">${esc(sd.titel)} · WoW Forever${sd.teil ? ' · ' + sd.teil : ''}</div></div>
+        <div class="legende">${legende}</div>
+        <div class="rechts">Ansicht ${fraktionName[Z.fraktion]} · Datenstand ${esc(O.stand)} · gedruckt ${heute}<br>Kartengrafik © Blizzard Entertainment · Daten: Forever-Client, Leatrix Maps</div>
+      </div>`;
+    seite.firstElementChild.append(w);
+    ziel.append(seite);
+  }
+  Z.s = altS; aktualisiereSichtbarkeit();
+  return Promise.all([document.fonts.ready, ...[...ziel.querySelectorAll('img')].map(i => i.decode().catch(() => {}))]);
+}
+function leereDruck() { $('#druck').innerHTML = ''; }
+const dlg = $('#druck-dialog'), dform = dlg.querySelector('form');
+function druckInfo() {
+  const o = Object.fromEntries(new FormData(dform));
+  $('#druck-ausrichtung').style.visibility = o.inhalt === 'ansicht' ? '' : 'hidden';
+  const d = druckSeiten(o), [l, k] = FORMATE[o.format];
+  const masse = o.inhalt === 'kleben' ? `2 Seiten ${o.format} hoch (${k} × ${l} mm), zusammen ${l} × ${2 * k} mm`
+    : `1 Seite ${o.format} ${d.pw > d.ph ? 'quer' : 'hoch'} (${d.pw} × ${d.ph} mm)`;
+  const warn = Z.design !== 'ingame' && ['A1', 'A0'].includes(o.format) ? ' Hinweis: Das gewählte Design ist für dieses Format noch nicht ganz scharf, die Ingame-Karte schon.' : '';
+  $('#druck-info').textContent = masse + '.' + warn;
+}
+$('#drucken').onclick = () => {
+  dform.ausrichtung.value = karte.clientWidth >= karte.clientHeight ? 'quer' : 'hoch';
+  druckInfo(); dlg.showModal();
+};
+dform.addEventListener('change', druckInfo);
+dlg.addEventListener('close', async () => {
+  if (dlg.returnValue !== 'drucken') return;
+  await baueDruck(Object.fromEntries(new FormData(dform)));
+  window.print();
+});
+// Strg+P ohne Dialog: aktueller Ausschnitt auf A4
+window.addEventListener('beforeprint', () => {
+  if (!$('#druck').children.length) baueDruck({ inhalt: 'ansicht', format: 'A4', ausrichtung: karte.clientWidth >= karte.clientHeight ? 'quer' : 'hoch' });
+});
+window.addEventListener('afterprint', () => setTimeout(leereDruck, 0));
+window.wowDruck = { baueDruck, leereDruck };  // zum Prüfen der Druckseiten ohne Druckdialog
+
 /* ---------------- Start ---------------- */
 $('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>Neue Raids: Dungeon- &amp; Raid-Atlas des Teams. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
 const v = leseHash();

@@ -8,3 +8,5 @@
 - Erste Version der Seite in docs/: Ingame-, Holz-, Pergament- und Nachtdesign; Ebenen, Allianz/Horde, Suche, Teilen-Link, Handyansicht.
 - GitHub Pages eingeschaltet (frtgpo11.github.io/wow-map).
 - Ahn'Qiraj als „noch nicht verfügbar“ markiert (im Client, nicht spielbar, ohne Termin).
+- Ahn'Qiraj: Ruinen (20) und Tempel (40) mit Bosslisten aus dem Client (DungeonEncounter).
+- Druckfunktion: A4–A0, Ausschnitt, ganz Azeroth quer oder 2 Hochformatseiten zum Kleben; Fuß mit Gilde, Legende, Stand, Quellen.

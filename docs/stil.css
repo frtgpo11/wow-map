@@ -81,17 +81,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #karte { position: fixed; top: var(--kopf-h); left: var(--seite-b); right: 0; bottom: 0; overflow: hidden; background: var(--meer-hg, #0d1a20);
   cursor: grab; touch-action: none; outline: none; }
 #karte.ziehen { cursor: grabbing; }
-#welt { position: absolute; left: 0; top: 0; width: 1002px; height: 668px; transform-origin: 0 0; }
-#ebene-bild, #ebene-marker { position: absolute; inset: 0; }
-#ebene-bild img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-#ebene-deko, #ebene-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-#ebene-linien path { fill: none; stroke-linecap: round; --i: var(--linv, 1); }
-#ebene-linien .flug { stroke: var(--linie-flug); stroke-width: calc(1.6px * var(--i)); stroke-dasharray: calc(5px * var(--i)) calc(4px * var(--i)); opacity: .8; }
-#ebene-linien .boot { stroke: var(--linie-boot); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(8px * var(--i)) calc(5px * var(--i)); }
-#ebene-linien .zeppelin { stroke: var(--linie-zepp); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(2px * var(--i)) calc(5px * var(--i)); }
-#ebene-linien .bahn { stroke: #cfcfcf; stroke-width: calc(2.4px * var(--i)); }
-#ebene-linien .portal { stroke: var(--linie-portal); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(1px * var(--i)) calc(6px * var(--i)); }
-#ebene-linien path.unterlage { stroke: #000; stroke-width: calc(4px * var(--i)); opacity: .35; stroke-dasharray: none; }
+#welt, .welt { position: absolute; left: 0; top: 0; width: 1002px; height: 668px; transform-origin: 0 0; }
+.ebene-bild, .ebene-marker { position: absolute; inset: 0; }
+.ebene-bild img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.ebene-deko, .ebene-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ebene-linien path { fill: none; stroke-linecap: round; --i: var(--linv, 1); }
+.ebene-linien .flug { stroke: var(--linie-flug); stroke-width: calc(1.6px * var(--i)); stroke-dasharray: calc(5px * var(--i)) calc(4px * var(--i)); opacity: .8; }
+.ebene-linien .boot { stroke: var(--linie-boot); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(8px * var(--i)) calc(5px * var(--i)); }
+.ebene-linien .zeppelin { stroke: var(--linie-zepp); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(2px * var(--i)) calc(5px * var(--i)); }
+.ebene-linien .bahn { stroke: #cfcfcf; stroke-width: calc(2.4px * var(--i)); }
+.ebene-linien .portal { stroke: var(--linie-portal); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(1px * var(--i)) calc(6px * var(--i)); }
+.ebene-linien path.unterlage { stroke: #000; stroke-width: calc(4px * var(--i)); opacity: .35; stroke-dasharray: none; }
 
 /* Marker: werden mit 1/Zoom gegenskaliert und bleiben gleich groß */
 .mk { position: absolute; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; pointer-events: auto; cursor: pointer;
@@ -147,11 +147,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --linie-flug: #6b3d12; --linie-boot: #0d3b48; --linie-zepp: #7a3410; --linie-portal: #5b1f7a; --freund: #1e6b1e; --feind: #a3150c; --umk: #8a5a00; --meer-hg: #1d5f70; }
 .design-holz .zl { font-family: "Cinzel Decorative", "Cinzel", serif; }
 .design-holz .ort { color: #3a2410; }
-.design-holz #ebene-linien path.unterlage { stroke: #f3e3c0; opacity: .5; }
+.design-holz .ebene-linien path.unterlage { stroke: #f3e3c0; opacity: .5; }
 .design-pergament { --label: #3b2412; --label-schatten: 0 0 2px #f1e2bc, 0 0 5px #f1e2bc; --gold-hell: #6a1e12;
   --linie-flug: #7a4a1a; --linie-boot: #1e4f73; --linie-zepp: #8a3a12; --linie-portal: #6a2a8a; --freund: #1e6b1e; --feind: #a3150c; --umk: #8a5a00; --meer-hg: #d9c597; }
 .design-pergament .ort { color: #3b2412; }
-.design-pergament #ebene-linien path.unterlage { stroke: #f1e2bc; opacity: .5; }
+.design-pergament .ebene-linien path.unterlage { stroke: #f1e2bc; opacity: .5; }
 .design-nacht { --label: #e6eef7; --gold-hell: #f2d48a; --meer-hg: #0e141e; }
 
 /* ---------- Mobil ---------- */
@@ -168,4 +168,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
   body.menue-offen #seite { transform: none; }
   #karte { left: 0; }
   #info { right: 8px; left: 8px; width: auto; top: auto; bottom: 8px; max-height: 50%; }
+}
+
+/* ---------- Druck ---------- */
+#druck-dialog { background: var(--ui-bg); color: var(--ui-text); border: 1px solid var(--gold); border-radius: 10px; padding: 16px 20px; width: min(460px, 94vw); }
+#druck-dialog::backdrop { background: #000a; }
+#druck-dialog h3 { margin: 0 0 6px; font-family: "Cinzel", serif; color: var(--gold); letter-spacing: 1px; }
+#druck-dialog fieldset { border: 1px solid #5a4a32; border-radius: 6px; margin: 10px 0; padding: 6px 10px 8px; }
+#druck-dialog legend { color: var(--ui-gedimmt); font-size: 13px; padding: 0 4px; }
+#druck-dialog fieldset label { display: flex; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; }
+#druck-dialog input[type=radio] { accent-color: var(--gold); }
+#druck-dialog .reihe { display: flex; gap: 16px; }
+#druck-dialog .reihe label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ui-gedimmt); }
+#druck-dialog select { font: inherit; padding: 5px 8px; background: #0f0c09; color: var(--ui-text); border: 1px solid #5a4a32; border-radius: 5px; }
+#druck-dialog .klein { font-size: 13px; color: var(--ui-gedimmt); line-height: 1.45; margin: 8px 0; }
+#druck-dialog #druck-info { color: var(--ui-text); }
+#druck-dialog .knoepfe { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+#druck-dialog .knoepfe button { padding: 7px 14px; border-radius: 5px; border: 1px solid #5a4a32; background: var(--ui-bg2); }
+#druck-dialog .knoepfe .haupt { border-color: var(--gold); background: #4a3a22; color: var(--ui-akzent); }
+
+#druck { display: none; }
+.seite { position: relative; overflow: hidden; overflow: clip; contain: strict; background: var(--meer-hg, #0d1a20); -webkit-print-color-adjust: exact; print-color-adjust: exact; break-after: page; }
+.seite:last-child { break-after: auto; }
+.seite-karte { position: absolute; left: 0; top: 0; overflow: hidden; overflow: clip; contain: strict; }
+.seite-karte .mk, .seite-karte .zl, .seite-karte .hs { cursor: default; }
+.seite-fuss { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: calc(10px * var(--m)); padding: 0 calc(12px * var(--m));
+  background: linear-gradient(#2c2318, #17120c); border-top: calc(2px * var(--m)) solid var(--gold); color: var(--ui-text); font-family: "Marcellus", serif;
+  font-size: calc(10px * var(--m)); line-height: 1.3; }
+.seite-fuss .logo { height: 80%; }
+.seite-fuss .gilde { font-family: "Cinzel Decorative", serif; font-weight: 700; font-size: calc(15px * var(--m)); color: #f0d78c; white-space: nowrap; }
+.seite-fuss .titel { font-family: "Cinzel", serif; font-size: calc(11px * var(--m)); color: var(--ui-gedimmt); white-space: nowrap; }
+.seite-fuss .legende { display: flex; flex-wrap: wrap; gap: calc(2px * var(--m)) calc(9px * var(--m)); flex: 1; justify-content: center; font-size: calc(9px * var(--m)); }
+.seite-fuss .legende span { display: inline-flex; align-items: center; gap: calc(3px * var(--m)); white-space: nowrap; }
+.seite-fuss .legende svg { width: calc(12px * var(--m)); height: calc(12px * var(--m)); }
+.seite-fuss .legende i { font-style: normal; font-weight: 700; }
+.seite-fuss .rechts { text-align: right; color: var(--ui-gedimmt); max-width: 30%; font-size: calc(9px * var(--m)); }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  body > :not(#druck) { display: none !important; }
+  #druck { display: block; }
 }

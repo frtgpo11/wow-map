@@ -32,11 +32,11 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] GitHub verbunden (Deploy-Key), Push läuft
 - [x] Daten: Zonen + Stufen, Hauptstädte, Orte, 34 Instanzen, Flugpunkte/-routen, Schiffe/Zeppeline/Bahn, Portal, Geistheiler
 - [x] Seite: Zoom/Pan/Touch, Ebenen, Detailstufen, Allianz/Horde, 4 Designs (Ingame, Holz, Pergament, Nacht), Suche, Teilen-Link, Handyansicht
-- [ ] Druck (A4/A3/A1/A0, quer = beide Kontinente, hoch = je ein Kontinent)
+- [x] Druck: Dialog mit A4–A0, aktueller Ausschnitt / ganz Azeroth quer / 2 Seiten hochkant zum Kleben; Ausgabe über Druckfenster („Als PDF speichern“)
 - [ ] Eigene Markierungen (Browser-Speicher + Export/Import)
 - [ ] Gasthäuser recherchieren (nicht in Leatrix/Client-Tabellen)
 - [ ] Berufe: Sammel-Rohstoffe als Flächen-Overlay je Zone; Stoff-/Drop-Suche (Gebiete/NPCs)
-- [ ] Holzdesign verfeinern (höhere Auflösung beim Hineinzoomen, Druckauflösung)
+- [ ] Holz-, Pergament-, Nachtdesign verfeinern (höhere Auflösung beim Hineinzoomen und für A1/A0-Druck; Ingame ist scharf)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen

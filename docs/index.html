@@ -60,7 +60,7 @@
 
   <section class="werkzeuge">
     <button id="teilen">🔗 Link zu dieser Ansicht kopieren</button>
-    <button id="drucken" disabled title="Folgt im nächsten Schritt">🖨 Drucken (folgt)</button>
+    <button id="drucken">🖨 Drucken / Poster als PDF</button>
   </section>
 
   <section class="quellen">
@@ -70,11 +70,11 @@
 </aside>
 
 <main id="karte" tabindex="0" aria-label="Karte">
-  <div id="welt">
-    <div id="ebene-bild"></div>
-    <svg id="ebene-deko" viewBox="0 0 1002 668" preserveAspectRatio="none"></svg>
-    <svg id="ebene-linien" viewBox="0 0 1002 668" preserveAspectRatio="none"></svg>
-    <div id="ebene-marker"></div>
+  <div id="welt" class="welt">
+    <div id="ebene-bild" class="ebene-bild"></div>
+    <svg id="ebene-deko" class="ebene-deko" viewBox="0 0 1002 668" preserveAspectRatio="none"></svg>
+    <svg id="ebene-linien" class="ebene-linien" viewBox="0 0 1002 668" preserveAspectRatio="none"></svg>
+    <div id="ebene-marker" class="ebene-marker"></div>
   </div>
   <div class="zoom-knoepfe">
     <button id="zoom-rein" title="Hineinzoomen">+</button>
@@ -84,6 +84,34 @@
   <div id="info" hidden></div>
   <div id="meldung" hidden></div>
 </main>
+
+<dialog id="druck-dialog">
+  <form method="dialog">
+    <h3>Drucken</h3>
+    <p class="klein">Gedruckt wird die Karte mit dem aktuellen Design, der Fraktion und den eingeschalteten Ebenen.</p>
+    <fieldset>
+      <legend>Inhalt</legend>
+      <label><input type="radio" name="inhalt" value="ansicht" checked> Aktueller Ausschnitt</label>
+      <label><input type="radio" name="inhalt" value="azeroth"> Ganz Azeroth, beide Kontinente (quer)</label>
+      <label><input type="radio" name="inhalt" value="kleben"> Je ein Kontinent hochkant, 2 Seiten zum Zusammenkleben</label>
+    </fieldset>
+    <div class="reihe">
+      <label>Format
+        <select name="format"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option>A0</option></select>
+      </label>
+      <label id="druck-ausrichtung">Ausrichtung
+        <select name="ausrichtung"><option value="quer">Quer</option><option value="hoch">Hoch</option></select>
+      </label>
+    </div>
+    <p class="klein" id="druck-info"></p>
+    <p class="klein">Im Druckfenster „Als PDF speichern“ wählen, Ränder „Keine“ und „Hintergrundgrafiken“ einschalten. A1 und A0 als PDF speichern und im Copyshop drucken lassen.</p>
+    <div class="knoepfe">
+      <button value="abbrechen" formnovalidate>Abbrechen</button>
+      <button value="drucken" class="haupt">Druckansicht öffnen</button>
+    </div>
+  </form>
+</dialog>
+<div id="druck"></div>
 
 <script src="daten/karten.js"></script>
 <script src="daten/orte.js"></script>

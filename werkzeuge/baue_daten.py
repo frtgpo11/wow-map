@@ -106,6 +106,7 @@ def main():
 
     # --- Instanzen ---------------------------------------------------------------
     lx_inst = [e for e in LX['symbole'] if e['typ'] in ('Dungeon', 'Raid', 'Dunraid')]
+    enc = [r for r in rows('DungeonEncounter') if r['DifficultyID'] == '0']
     for i in ERG['instanzen']:
         e = None
         if i.get('leatrix'):
@@ -127,6 +128,14 @@ def main():
             eintrag['stufe'] = [int(v) if v else None for v in e['stufe']]
         if e and 'zone' not in i:
             eintrag['zone'] = zonenname(e['karte'])
+        # Bosse aus dem Client (DungeonEncounter) für Instanzen/Teile mit 'map'
+        for t in [eintrag] + eintrag.get('teile', []):
+            if t.get('map'):
+                b = sorted((r for r in enc if r['MapID'] == str(t['map'])), key=lambda r: int(r['OrderIndex']))
+                t['bosse'] = [r['Name_lang'] for r in b]
+                del t['map']
+                if not eintrag['quelle'] or 'DungeonEncounter' not in eintrag['quelle']:
+                    eintrag['quelle'] = (eintrag['quelle'] + ' · ' if eintrag['quelle'] else '') + 'Bosse: ' + q_client + ' (DungeonEncounter)'
         O['instanzen'].append(eintrag)
 
     # --- Flugpunkte (Leatrix) + Routen (Client TaxiPath/TaxiPathNode) ---------------

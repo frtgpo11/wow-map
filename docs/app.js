@@ -319,7 +319,9 @@ function zeigeInfo(e) {
     const typ = { dungeon: 'Dungeon', raid: 'Schlachtzug', komplex: 'Instanzkomplex' }[e.typ];
     h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}${e.status ? `<span class="marke warn">${esc(e.status)}</span>` : ''}</h4><div class="typ">${typ}${e.zone ? ' · ' + esc(e.zone) : ''}</div><dl>` +
       zeile('Stufe', stufeTxt(e.stufe)) + zeile('Spieler', e.spieler) + zeile('Fraktion', e.fraktion ? fraktionName[e.fraktion] : '') + '</dl>';
-    if (e.teile) h += '<dl style="margin-top:8px">' + e.teile.map(t => zeile(t.typ === 'raid' ? 'Raid' : 'Dungeon', `${esc(t.name)} (${t.spieler})`)).join('') + '</dl>';
+    if (e.teile) h += '<dl style="margin-top:8px">' + e.teile.map(t => zeile(t.typ === 'raid' ? 'Raid' : 'Dungeon', `${esc(t.name)} (${t.spieler})`) +
+      (t.bosse ? zeile(`${t.bosse.length} Bosse`, `<span class="bosse">${t.bosse.map(esc).join(' · ')}</span>`) : '')).join('') + '</dl>';
+    if (e.bosse) h += `<dl>${zeile(`${e.bosse.length} Bosse`, `<span class="bosse">${e.bosse.map(esc).join(' · ')}</span>`)}</dl>`;
     if (e.ungefaehr) h += '<div class="hinweis"><b>Lage ungefähr</b></div>';
     if (e.hinweis) h += `<div class="hinweis">${esc(e.hinweis)}</div>`;
     h += q(e.quelle);

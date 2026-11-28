@@ -134,6 +134,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 14px; }
 #info dt { color: var(--ui-gedimmt); }
 #info dd { margin: 0; }
+#info .bosse { font-size: 13px; opacity: .85; }
 #info .hinweis { margin-top: 8px; font-size: 14px; line-height: 1.4; }
 #info .q { margin-top: 8px; font-size: 12px; color: var(--ui-gedimmt); }
 #info .zu { position: absolute; right: 8px; top: 6px; background: none; border: 0; font-size: 20px; color: var(--ui-gedimmt); }

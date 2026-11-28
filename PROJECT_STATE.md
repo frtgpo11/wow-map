@@ -15,7 +15,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Forever-Client: D:\Spiele\World of Warcraft\_forever_ (Produkt „wowf“, 1.60.1.71139).
 
 ## Beschlossene Entscheidungen (28.11.2026)
-- Sprache: alles Deutsch.
+- Sprache: alles Deutsch. Namen immer deutsch (Sturmwind statt Stormwind), auch wenn der Forever-Client englische Namen nutzt; nur belegte Übersetzungen (daten/deutsche_namen.json).
 - Fraktion: Standard Allianz, kleiner Umschalter auf Horde.
 - Designs: (1) Ingame-Karte, (2) Holzkarte nach Fotos, (3) weitere Stile (Pergament, Nacht, Team-CI) – Nutzer streicht später.
 - Kopf: WoW-Forever-Logo + Gildenname in möglichst WoW-naher Schrift (noch kein Gildenwappen).
@@ -33,13 +33,14 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Daten: Zonen + Stufen, Hauptstädte, Orte, 34 Instanzen, Flugpunkte/-routen, Schiffe/Zeppeline/Bahn, Portal, Geistheiler
 - [x] Seite: Zoom/Pan/Touch, Ebenen, Detailstufen, Allianz/Horde, 4 Designs (Ingame, Holz, Pergament, Nacht), Suche, Teilen-Link, Handyansicht
 - [x] Druck: Dialog mit A4–A0, aktueller Ausschnitt / ganz Azeroth quer / 2 Seiten hochkant zum Kleben; Ausgabe über Druckfenster („Als PDF speichern“)
-- [ ] Eigene Markierungen (Browser-Speicher + Export/Import)
+- [x] Eigene Markierungen: setzen (Knopf oder Rechtsklick), bearbeiten, verschieben, löschen; Browser-Speicher, Export/Import, im Teilen-Link und im Druck
 - [ ] Gasthäuser recherchieren (nicht in Leatrix/Client-Tabellen)
 - [ ] Berufe: Sammel-Rohstoffe als Flächen-Overlay je Zone; Stoff-/Drop-Suche (Gebiete/NPCs)
 - [ ] Holz-, Pergament-, Nachtdesign verfeinern (höhere Auflösung beim Hineinzoomen und für A1/A0-Druck; Ingame ist scharf)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen
+- Deutsche Namen kleinerer Orte ohne Beleg (z. B. Booty Bay, Everlook, Ratchet, Nighthaven, Aerie Peak, Stonard, Deathknell, Splintertreeposten) – bleiben vorerst wie im Client; Quelle für alte deutsche Ortsnamen gesucht.
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.

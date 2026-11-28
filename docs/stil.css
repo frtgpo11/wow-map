@@ -137,6 +137,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #info .bosse { font-size: 13px; opacity: .85; }
 #info .hinweis { margin-top: 8px; font-size: 14px; line-height: 1.4; }
 #info .q { margin-top: 8px; font-size: 12px; color: var(--ui-gedimmt); }
+#info .knopfreihe { display: flex; flex-wrap: wrap; gap: 6px; }
+#info .knopfreihe button, #info .knopf-zoom { padding: 5px 10px; border-radius: 5px; border: 1px solid #5a4a32; background: var(--ui-bg2); color: var(--ui-text); }
 #info .zu { position: absolute; right: 8px; top: 6px; background: none; border: 0; font-size: 20px; color: var(--ui-gedimmt); }
 .marke { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 3px; background: var(--gold); color: #1b1610; margin-left: 4px; }
 .marke.warn { background: #e0803a; }
@@ -170,10 +172,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #info { right: 8px; left: 8px; width: auto; top: auto; bottom: 8px; max-height: 50%; }
 }
 
+/* ---------- Eigene Markierungen ---------- */
+#mark-bereich button { padding: 7px 8px; border-radius: 5px; border: 1px solid #5a4a32; background: var(--ui-bg2); }
+#mark-bereich .breit { width: 100%; text-align: left; }
+#mark-bereich .zweier { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+body.setzen #mark-setzen { border-color: var(--gold); background: #4a3a22; color: var(--ui-akzent); }
+body.setzen #karte { cursor: crosshair; }
+#mark-liste { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+#mark-liste li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 4px; cursor: pointer; }
+#mark-liste li:hover { background: #ffffff14; }
+#mark-liste li svg { width: 18px; height: 18px; flex: none; }
+#mark-liste li .leer { color: var(--ui-gedimmt); font-size: 13px; cursor: default; }
+#mark-geteilt { margin-top: 8px; padding: 8px; border: 1px dashed var(--gold); border-radius: 6px; font-size: 13px; }
+#mark-geteilt button { margin-top: 6px; width: 100%; }
+.hilfe { margin-top: 8px; font-size: 13px; color: var(--ui-gedimmt); }
+.hilfe summary { cursor: pointer; color: var(--ui-text); }
+.hilfe p { margin: 6px 0; line-height: 1.45; }
+.mk.eigen svg { width: 26px; height: 26px; }
+.mk.eigen .nm { font-weight: 700; }
+.mk.geteilt svg { opacity: .85; outline: 1.5px dashed #fff; outline-offset: 1px; border-radius: 50%; }
+#mark-dialog .feld { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--ui-gedimmt); }
+#mark-dialog input, #mark-dialog textarea { font: inherit; font-size: 15px; padding: 7px 9px; background: #0f0c09; color: var(--ui-text); border: 1px solid #5a4a32; border-radius: 5px; resize: vertical; }
+#mark-dialog .auswahl { display: flex; flex-wrap: wrap; gap: 6px; }
+#mark-dialog .auswahl label { cursor: pointer; }
+#mark-dialog .auswahl input { position: absolute; opacity: 0; pointer-events: none; }
+#mark-dialog .auswahl span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 6px; border: 1px solid #5a4a32; background: var(--ui-bg2); }
+#mark-dialog .auswahl input:checked + span { border: 2px solid #f0d78c; background: #4a3a22; }
+#mark-dialog .auswahl input:focus-visible + span { outline: 2px solid #fff; }
+#mark-dialog .auswahl svg { width: 26px; height: 26px; }
+#mark-dialog .auswahl .farbe { width: 26px; height: 26px; border-radius: 50%; }
+#mark-dialog .knoepfe .luecke { flex: 1; }
+#mark-dialog .knoepfe .gefahr { border-color: #8e1b1b; color: #ffb4a8; }
+
 /* ---------- Druck ---------- */
-#druck-dialog { background: var(--ui-bg); color: var(--ui-text); border: 1px solid var(--gold); border-radius: 10px; padding: 16px 20px; width: min(460px, 94vw); }
-#druck-dialog::backdrop { background: #000a; }
-#druck-dialog h3 { margin: 0 0 6px; font-family: "Cinzel", serif; color: var(--gold); letter-spacing: 1px; }
+#druck-dialog, #mark-dialog { background: var(--ui-bg); color: var(--ui-text); border: 1px solid var(--gold); border-radius: 10px; padding: 16px 20px; width: min(460px, 94vw); }
+#druck-dialog::backdrop, #mark-dialog::backdrop { background: #000a; }
+#druck-dialog h3, #mark-dialog h3 { margin: 0 0 6px; font-family: "Cinzel", serif; color: var(--gold); letter-spacing: 1px; }
 #druck-dialog fieldset { border: 1px solid #5a4a32; border-radius: 6px; margin: 10px 0; padding: 6px 10px 8px; }
 #druck-dialog legend { color: var(--ui-gedimmt); font-size: 13px; padding: 0 4px; }
 #druck-dialog fieldset label { display: flex; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; }
@@ -183,9 +217,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #druck-dialog select { font: inherit; padding: 5px 8px; background: #0f0c09; color: var(--ui-text); border: 1px solid #5a4a32; border-radius: 5px; }
 #druck-dialog .klein { font-size: 13px; color: var(--ui-gedimmt); line-height: 1.45; margin: 8px 0; }
 #druck-dialog #druck-info { color: var(--ui-text); }
-#druck-dialog .knoepfe { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-#druck-dialog .knoepfe button { padding: 7px 14px; border-radius: 5px; border: 1px solid #5a4a32; background: var(--ui-bg2); }
-#druck-dialog .knoepfe .haupt { border-color: var(--gold); background: #4a3a22; color: var(--ui-akzent); }
+#druck-dialog .knoepfe, #mark-dialog .knoepfe { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+#druck-dialog .knoepfe button, #mark-dialog .knoepfe button { padding: 7px 14px; border-radius: 5px; border: 1px solid #5a4a32; background: var(--ui-bg2); }
+#druck-dialog .knoepfe .haupt, #mark-dialog .knoepfe .haupt { border-color: var(--gold); background: #4a3a22; color: var(--ui-akzent); }
 
 #druck { display: none; }
 .seite { position: relative; overflow: hidden; overflow: clip; contain: strict; background: var(--meer-hg, #0d1a20); -webkit-print-color-adjust: exact; print-color-adjust: exact; break-after: page; }

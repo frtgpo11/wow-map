@@ -39,16 +39,18 @@ const EBENEN = [
   { id: 'schiffe', name: 'Schiffe, Zeppeline & Bahn', sym: SYM.boot(FARBE.boot) },
   { id: 'portale', name: 'Portale', sym: SYM.portal(FARBE.portal) },
   { id: 'geistheiler', name: 'Geistheiler', sym: SYM.geist(FARBE.geist), hinweis: 'ab nahem Zoom' },
+  { id: 'eigene', name: 'Eigene Markierungen', sym: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" fill="#e0413a" stroke="#1b1610" stroke-width="1.4"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>' },
 ];
 const PRESETS = {
-  uebersicht: ['zonen', 'hauptstaedte'],
-  normal: ['zonen', 'hauptstaedte', 'siedlungen', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale'],
-  reisen: ['zonen', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale'],
+  uebersicht: ['zonen', 'hauptstaedte', 'eigene'],
+  normal: ['zonen', 'hauptstaedte', 'siedlungen', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale', 'eigene'],
+  reisen: ['zonen', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale', 'eigene'],
   alles: EBENEN.map(e => e.id),
 };
 
 /* ---------------- Zustand ---------------- */
 const Z = { s: 1, tx: 0, ty: 0, design: 'ingame', fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
+const MARK = { liste: [], geteilt: [] };   // eigene (gespeichert) und per Link geteilte Markierungen
 let elemente = [];   // {el, ebene, fraktion, minS, maxS, eintrag}
 const fit = () => Math.min(karte.clientWidth / W, karte.clientHeight / H);
 const sMin = () => fit() * 0.8, sMax = 48;
@@ -163,6 +165,11 @@ function baueMarker() {
   // Hauptstädte
   O.hauptstaedte.forEach(h => mk('hs', h.pos, SYM.stadt(FARBE[h.fraktion]) + `<span class="nm">${esc(h.name)}</span>`, 'hauptstaedte',
     { eintrag: { art: 'stadt', ...h }, maxS: 14 }));
+  // Eigene und geteilte Markierungen
+  MARK.liste.forEach(m => mk('mk eigen', m.pos, MSYM[m.sym](MFARBE[m.farbe]) + `<span class="nm">${esc(m.name)}</span>`, 'eigene',
+    { eintrag: { art: 'eigen', id: m.id } }));
+  MARK.geteilt.forEach((m, i) => mk('mk eigen geteilt', m.pos, MSYM[m.sym](MFARBE[m.farbe]) + `<span class="nm">${esc(m.name)}</span>`, 'eigene',
+    { eintrag: { art: 'geteilt', i } }));
   // Zonen-Beschriftung
   O.zonen.forEach(z => {
     const st = z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
@@ -325,6 +332,14 @@ function zeigeInfo(e) {
     if (e.ungefaehr) h += '<div class="hinweis"><b>Lage ungefähr</b></div>';
     if (e.hinweis) h += `<div class="hinweis">${esc(e.hinweis)}</div>`;
     h += q(e.quelle);
+  } else if (e.art === 'eigen' || e.art === 'geteilt') {
+    const m = e.art === 'eigen' ? MARK.liste.find(x => x.id === e.id) : MARK.geteilt[e.i];
+    if (!m) return;
+    h += `<h4>${esc(m.name)}</h4><div class="typ">${e.art === 'eigen' ? 'Eigene Markierung' : 'Geteilte Markierung (noch nicht übernommen)'}${m.zeit ? ' · ' + new Date(m.zeit).toLocaleDateString('de-DE') : ''}</div>` +
+      (m.notiz ? `<div class="hinweis" style="white-space:pre-wrap">${esc(m.notiz)}</div>` : '') +
+      `<div class="hinweis knopfreihe">` + (e.art === 'eigen'
+        ? `<button data-m="bearbeiten">Bearbeiten</button><button data-m="verschieben">Verschieben</button>`
+        : `<button data-m="uebernehmen">In meine Markierungen übernehmen</button>`) + `</div>`;
   } else if (e.art === 'stadt') {
     h += `<h4>${esc(e.name)}</h4><div class="typ">Hauptstadt · ${fraktionName[e.fraktion]}</div><div class="hinweis"><button class="knopf-zoom">Stadtplan zeigen</button></div>`;
   } else if (e.art === 'flug') {
@@ -341,6 +356,7 @@ function zeigeInfo(e) {
     if (e.art === 'zone') { const r = K.zonen.find(z => z.id === e.id).rect; gehZu(r[0] + r[2] / 2, r[1] + r[3] / 2, Math.min(karte.clientWidth / r[2], karte.clientHeight / r[3]) * 0.95); }
     else { const r = e.rect; gehZu(r[0] + r[2] / 2, r[1] + r[3] / 2, Math.min(karte.clientWidth / r[2], karte.clientHeight / r[3]) * 0.95); }
   };
+  box.querySelectorAll('[data-m]').forEach(b => b.onclick = () => markAktion(b.dataset.m, e));
 }
 
 /* ---------------- Seitenleiste ---------------- */
@@ -352,6 +368,7 @@ function anzahl(id) {
     flugrouten: O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
     schiffe: O.reisen.filter(r => r.art !== 'portal' && sichtbarFuerFraktion(r.fraktion)).length,
     portale: O.reisen.filter(r => r.art === 'portal' && sichtbarFuerFraktion(r.fraktion)).length, geistheiler: O.geistheiler.length,
+    eigene: MARK.liste.length + MARK.geteilt.length,
   };
   return c[id];
 }
@@ -388,7 +405,7 @@ document.querySelectorAll('#stufen-wahl button').forEach(b => b.onclick = () => 
 $('#menue-knopf').onclick = () => document.body.classList.toggle('menue-offen');
 
 /* ---------------- Suche ---------------- */
-const TYPEN = [['alle', 'Alle'], ['zone', 'Zonen'], ['ort', 'Städte & Orte'], ['dungeon', 'Dungeons'], ['raid', 'Raids'], ['flug', 'Flugpunkte'], ['reise', 'Reisen']];
+const TYPEN = [['alle', 'Alle'], ['eigen', 'Eigene'], ['zone', 'Zonen'], ['ort', 'Städte & Orte'], ['dungeon', 'Dungeons'], ['raid', 'Raids'], ['flug', 'Flugpunkte'], ['reise', 'Reisen']];
 let suchTyp = 'alle';
 const INDEX = [];
 function baueIndex() {
@@ -403,16 +420,22 @@ function baueIndex() {
   });
   O.flugpunkte.forEach(f => INDEX.push({ typ: 'flug', name: f.name, info: 'Flugpunkt · ' + fraktionName[f.fraktion], pos: f.pos, s: 8, eintrag: { art: 'flug', ...f }, ebene: 'flugpunkte', fraktion: f.fraktion }));
   O.reisen.forEach(r => INDEX.push({ typ: 'reise', name: r.name, info: r.zone, pos: r.pos, s: 9, eintrag: { ...r, art2: r.art, art: 'reise' }, ebene: r.art === 'portal' ? 'portale' : 'schiffe', fraktion: r.fraktion }));
-  INDEX.forEach(x => x.n = norm(x.name));
+  // Client-Namen (z. B. „Stormwind“) bleiben suchbar, angezeigt wird der deutsche Name
+  const alias = {};
+  const sammle = o => { if (Array.isArray(o)) o.forEach(sammle); else if (o && typeof o === 'object') { if (o.name_client) alias[o.name] = o.name_client; Object.values(o).forEach(sammle); } };
+  sammle(O);
+  INDEX.forEach(x => x.n = norm(x.name + (alias[x.name] ? ' ' + alias[x.name] : '')));
 }
 function suche() {
   const q = norm($('#suche').value.trim());
   const ul = $('#treffer');
   if (!q) { ul.innerHTML = ''; return; }
-  const treffer = INDEX.filter(x => (suchTyp === 'alle' || x.typ === suchTyp) && x.n.includes(q))
+  const pool = INDEX.concat(MARK.liste.map(m => ({ typ: 'eigen', name: m.name, info: 'Eigene Markierung', pos: m.pos, s: Math.max(Z.s, 4),
+    eintrag: { art: 'eigen', id: m.id }, ebene: 'eigene', n: norm(m.name + ' ' + (m.notiz || '')) })));
+  const treffer = pool.filter(x => (suchTyp === 'alle' || x.typ === suchTyp) && x.n.includes(q))
     .sort((a, b) => (a.n.startsWith(q) ? 0 : 1) - (b.n.startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name, 'de')).slice(0, 40);
-  ul.innerHTML = treffer.length ? treffer.map((t, i) => `<li data-i="${INDEX.indexOf(t)}">${esc(t.name)} <small>${esc(t.info)}</small></li>`).join('') : '<li><small>Nichts gefunden</small></li>';
-  ul.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => springe(INDEX[+li.dataset.i]));
+  ul.innerHTML = treffer.length ? treffer.map(t => `<li data-i="${pool.indexOf(t)}">${esc(t.name)} <small>${esc(t.info)}</small></li>`).join('') : '<li><small>Nichts gefunden</small></li>';
+  ul.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => springe(pool[+li.dataset.i]));
 }
 function springe(t) {
   if (t.ebene && !Z.ebenen.has(t.ebene)) { Z.ebenen.add(t.ebene); baueEbenen(); baueLinien(); }
@@ -447,6 +470,7 @@ function leseHash() {
   if (p.get('f') === 'horde') Z.fraktion = 'horde';
   if (p.get('p') && PRESETS[p.get('p')]) { Z.preset = p.get('p'); Z.ebenen = new Set(PRESETS[Z.preset]); }
   if (p.get('e')) { Z.preset = null; Z.ebenen = new Set(p.get('e').split(',').filter(x => EBENEN.some(e => e.id === x))); }
+  if (p.get('m')) MARK.geteilt = markDekodieren(p.get('m'));
   const v = (p.get('v') || '').split(',').map(Number);
   return v.length === 3 && v.every(isFinite) ? v : null;
 }
@@ -454,9 +478,167 @@ function meldung(t) { const m = $('#meldung'); m.textContent = t; m.hidden = fal
 $('#teilen').onclick = async () => {
   merkeHash();
   setTimeout(async () => {
-    try { await navigator.clipboard.writeText(location.href); meldung('Link kopiert – er öffnet genau diese Ansicht.'); }
-    catch { prompt('Link zum Kopieren:', location.href); }
+    const mit = Z.ebenen.has('eigene') && MARK.liste.length;
+    const url = location.href + (mit ? '&m=' + markKodieren(MARK.liste) : '');
+    try { await navigator.clipboard.writeText(url); meldung(mit ? `Link kopiert – mit ${MARK.liste.length} eigenen Markierung${MARK.liste.length > 1 ? 'en' : ''}.` : 'Link kopiert – er öffnet genau diese Ansicht.'); }
+    catch { prompt('Link zum Kopieren:', url); }
   }, 300);
+};
+
+/* ---------------- Eigene Markierungen ----------------
+   Gespeichert im localStorage dieses Browsers (Schlüssel MSPEICHER). Export/Import als JSON-Datei, Teilen über den Link (#…&m=…). */
+const MSPEICHER = 'wowmap.markierungen.v1';
+const MFARBE = { rot: '#e0413a', gold: '#f0c24a', gruen: '#3fbf5a', blau: '#4f8ff7', lila: '#b07cff', weiss: '#f4f1ea' };
+const MFARBNAME = { rot: 'Rot', gold: 'Gold', gruen: 'Grün', blau: 'Blau', lila: 'Lila', weiss: 'Weiß' };
+const pinRahmen = (c, innen) => `<svg viewBox="0 0 24 24"><path d="M12 1.5a7.5 7.5 0 0 1 7.5 7.5c0 5.4-7.5 13.5-7.5 13.5S4.5 14.4 4.5 9A7.5 7.5 0 0 1 12 1.5z" fill="${c}" stroke="#1b1610" stroke-width="1.4"/>${innen}</svg>`;
+const MSYM = {
+  pin: c => pinRahmen(c, '<circle cx="12" cy="9" r="2.8" fill="#1b1610"/>'),
+  stern: c => pinRahmen(c, '<path d="M12 4.6l1.35 2.75 3.03.44-2.19 2.13.52 3.02L12 11.5l-2.71 1.44.52-3.02-2.19-2.13 3.03-.44z" fill="#1b1610"/>'),
+  fahne: c => pinRahmen(c, '<path d="M9.3 14V4.8M9.3 5h6l-1.6 2.2 1.6 2.2h-6" fill="#1b1610" stroke="#1b1610" stroke-width="1.3" stroke-linejoin="round"/>'),
+  treff: c => pinRahmen(c, '<path d="M8.6 5.6l6.8 6.8M15.4 5.6l-6.8 6.8" stroke="#1b1610" stroke-width="2.2" stroke-linecap="round"/>'),
+  warn: c => pinRahmen(c, '<path d="M12 4.6v5.2" stroke="#1b1610" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12.6" r="1.4" fill="#1b1610"/>'),
+  truhe: c => pinRahmen(c, `<rect x="7.6" y="6.4" width="8.8" height="6.4" rx="1" fill="#1b1610"/><path d="M7.6 8.8h8.8" stroke="${c}" stroke-width="1"/><rect x="11.2" y="8.2" width="1.6" height="2" fill="${c}"/>`),
+};
+const MSYMNAME = { pin: 'Stecknadel', stern: 'Stern', fahne: 'Fahne', treff: 'Treffpunkt', warn: 'Achtung', truhe: 'Schatz' };
+function gueltig(m) {
+  return !!m && typeof m.name === 'string' && Array.isArray(m.pos) && m.pos.length === 2 && m.pos.every(Number.isFinite)
+    && m.pos[0] > -200 && m.pos[0] < W + 200 && m.pos[1] > -200 && m.pos[1] < H + 200;
+}
+function aufbereiten(m) {
+  return { id: m.id || 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: String(m.name).slice(0, 60) || 'Markierung',
+    notiz: String(m.notiz || '').slice(0, 500), sym: MSYM[m.sym] ? m.sym : 'pin', farbe: MFARBE[m.farbe] ? m.farbe : 'rot',
+    pos: [Math.round(m.pos[0] * 100) / 100, Math.round(m.pos[1] * 100) / 100], zeit: m.zeit || Date.now() };
+}
+try { MARK.liste = (JSON.parse(localStorage.getItem(MSPEICHER) || '[]') || []).filter(gueltig).map(aufbereiten); } catch { MARK.liste = []; }
+function markSpeichern() {
+  try { localStorage.setItem(MSPEICHER, JSON.stringify(MARK.liste)); }
+  catch { meldung('Speichern nicht möglich – der Browser blockiert den lokalen Speicher (privates Fenster?). Bitte exportieren.'); }
+  markNeuZeichnen();
+}
+function markNeuZeichnen() { baueMarker(); aktualisiereSichtbarkeit(); baueEbenen(); markListe(); }
+function markListe() {
+  const ul = $('#mark-liste');
+  ul.innerHTML = MARK.liste.length ? MARK.liste.map(m => `<li data-id="${m.id}">${MSYM[m.sym](MFARBE[m.farbe])}<span>${esc(m.name)}</span></li>`).join('')
+    : '<li><span class="leer">Noch keine Markierungen.</span></li>';
+  ul.querySelectorAll('li[data-id]').forEach(li => li.onclick = () => {
+    const m = MARK.liste.find(x => x.id === li.dataset.id);
+    if (!Z.ebenen.has('eigene')) { Z.ebenen.add('eigene'); baueEbenen(); aktualisiereSichtbarkeit(); }
+    gehZu(m.pos[0], m.pos[1], Math.max(Z.s, 4)); setTimeout(() => zeigeInfo({ art: 'eigen', id: m.id }), 460);
+    document.body.classList.remove('menue-offen');
+  });
+  const g = $('#mark-geteilt');
+  g.hidden = !MARK.geteilt.length;
+  if (MARK.geteilt.length) {
+    g.innerHTML = `Der Link enthält ${MARK.geteilt.length} geteilte Markierung${MARK.geteilt.length > 1 ? 'en' : ''} (gestrichelt). Sie werden erst gespeichert, wenn du sie übernimmst.<button id="mark-alle-uebernehmen">Alle übernehmen</button>`;
+    $('#mark-alle-uebernehmen').onclick = () => { const n = uebernehmen(MARK.geteilt); MARK.geteilt = []; markSpeichern(); meldung(`${n} Markierung${n === 1 ? '' : 'en'} übernommen.`); };
+  }
+}
+function uebernehmen(neue) {
+  let n = 0;
+  for (const m of neue) {
+    if (!gueltig(m)) continue;
+    const doppelt = MARK.liste.some(x => (m.id && x.id === m.id) || (x.name === m.name && Math.hypot(x.pos[0] - m.pos[0], x.pos[1] - m.pos[1]) < 0.05));
+    if (!doppelt) { MARK.liste.push(aufbereiten(m)); n++; }
+  }
+  return n;
+}
+// Teilen-Link: kompakt als [x, y, name, sym, farbe, notiz], UTF-8 → Base64url
+function markKodieren(liste) {
+  const daten = JSON.stringify(liste.map(m => [m.pos[0], m.pos[1], m.name, m.sym, m.farbe, m.notiz || '']));
+  let bin = ''; new TextEncoder().encode(daten).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function markDekodieren(t) {
+  try {
+    const bin = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+    const arr = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    return arr.map(a => ({ pos: [a[0], a[1]], name: a[2], sym: a[3], farbe: a[4], notiz: a[5] })).filter(gueltig).map(m => ({ ...aufbereiten(m), id: null })).slice(0, 200);
+  } catch { return []; }
+}
+// Setzen: Knopf + Klick/Tipp auf die Karte, oder rechte Maustaste
+let setzModus = null;  // null | { id } (id gesetzt = verschieben)
+function starteSetzen(id = null) {
+  setzModus = { id }; document.body.classList.add('setzen'); document.body.classList.remove('menue-offen');
+  meldung(id ? 'Neue Stelle auf der Karte anklicken (Esc bricht ab).' : 'Auf die Karte klicken oder tippen, wo die Markierung hin soll (Esc bricht ab).');
+}
+function beendeSetzen() { setzModus = null; document.body.classList.remove('setzen'); }
+const weltPunkt = (cx, cy) => { const r = karte.getBoundingClientRect(); return [(cx - r.left - Z.tx) / Z.s, (cy - r.top - Z.ty) / Z.s]; };
+$('#mark-setzen').onclick = () => { if (setzModus) beendeSetzen(); else starteSetzen(); };
+karte.addEventListener('click', e => {
+  if (!setzModus || gezogen || e.target.closest('.zoom-knoepfe, #info')) return;
+  e.stopPropagation(); e.preventDefault();
+  const pos = weltPunkt(e.clientX, e.clientY), id = setzModus.id;
+  beendeSetzen();
+  if (id) { const m = MARK.liste.find(x => x.id === id); if (m) { m.pos = aufbereiten({ ...m, pos }).pos; markSpeichern(); zeigeInfo({ art: 'eigen', id }); } }
+  else oeffneMarkDialog(null, pos);
+}, true);
+karte.addEventListener('contextmenu', e => {
+  if (e.target.closest('#info, .zoom-knoepfe')) return;
+  e.preventDefault(); beendeSetzen(); oeffneMarkDialog(null, weltPunkt(e.clientX, e.clientY));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && setzModus) { beendeSetzen(); meldung('Setzen abgebrochen.'); } });
+// Dialog
+const mdlg = $('#mark-dialog'), mform = mdlg.querySelector('form');
+$('#mark-symbole').innerHTML = Object.keys(MSYM).map(k => `<label title="${MSYMNAME[k]}"><input type="radio" name="sym" value="${k}"><span>${MSYM[k]('#f0c24a')}</span></label>`).join('');
+$('#mark-farben').innerHTML = Object.keys(MFARBE).map(k => `<label title="${MFARBNAME[k]}"><input type="radio" name="farbe" value="${k}"><span><i class="farbe" style="background:${MFARBE[k]}"></i></span></label>`).join('');
+let mBearbeitet = null;
+function oeffneMarkDialog(id, pos) {
+  const m = id ? MARK.liste.find(x => x.id === id) : null;
+  mBearbeitet = { id, pos: m ? m.pos : pos };
+  $('#meldung').hidden = true;
+  $('#mark-titel').textContent = m ? 'Markierung bearbeiten' : 'Neue Markierung';
+  mform.elements.name.value = m ? m.name : ''; mform.elements.notiz.value = m ? m.notiz : '';
+  let symVor = 'pin', farbVor = 'rot';
+  try { symVor = localStorage.getItem(MSPEICHER + '.sym') || symVor; farbVor = localStorage.getItem(MSPEICHER + '.farbe') || farbVor; } catch { }
+  mform.elements.sym.value = m ? m.sym : symVor;
+  mform.elements.farbe.value = m ? m.farbe : farbVor;
+  $('#mark-loeschen').hidden = !m;
+  mdlg.returnValue = ''; mdlg.showModal(); mform.elements.name.focus();
+}
+mdlg.addEventListener('close', () => {
+  const r = mdlg.returnValue, b = mBearbeitet; mBearbeitet = null;
+  if (!b) return;
+  if (r === 'loeschen') {
+    const m = MARK.liste.find(x => x.id === b.id);
+    if (m && confirm(`„${m.name}“ wirklich löschen? Das lässt sich nicht rückgängig machen.`)) {
+      MARK.liste = MARK.liste.filter(x => x.id !== b.id); markSpeichern(); $('#info').hidden = true; meldung('Markierung gelöscht.');
+    }
+    return;
+  }
+  if (r !== 'speichern') return;
+  const el = mform.elements;
+  const werte = { name: el.name.value.trim(), notiz: el.notiz.value.trim(), sym: el.sym.value, farbe: el.farbe.value };
+  try { localStorage.setItem(MSPEICHER + '.sym', werte.sym); localStorage.setItem(MSPEICHER + '.farbe', werte.farbe); } catch { }
+  let id = b.id;
+  if (id) { const i = MARK.liste.findIndex(x => x.id === id); MARK.liste[i] = aufbereiten({ ...MARK.liste[i], ...werte }); }
+  else { const m = aufbereiten({ ...werte, pos: b.pos }); MARK.liste.push(m); id = m.id; }
+  Z.ebenen.add('eigene');
+  markSpeichern(); zeigeInfo({ art: 'eigen', id });
+});
+function markAktion(was, e) {
+  if (was === 'bearbeiten') oeffneMarkDialog(e.id);
+  if (was === 'verschieben') { $('#info').hidden = true; starteSetzen(e.id); }
+  if (was === 'uebernehmen') { uebernehmen(MARK.geteilt.splice(e.i, 1)); markSpeichern(); $('#info').hidden = true; meldung('Markierung übernommen.'); }
+}
+// Export / Import
+$('#mark-export').onclick = () => {
+  if (!MARK.liste.length) { meldung('Noch keine Markierungen zum Exportieren.'); return; }
+  const datei = new Blob([JSON.stringify({ format: 'wow-map-markierungen', version: 1, exportiert: new Date().toISOString(), markierungen: MARK.liste }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(datei); a.download = `azeroth-markierungen-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#mark-import').onclick = () => $('#mark-datei').click();
+$('#mark-datei').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const liste = Array.isArray(d) ? d : d.markierungen;
+    if (!Array.isArray(liste)) throw new Error('kein Array');
+    const n = uebernehmen(liste); markSpeichern();
+    meldung(n ? `${n} Markierung${n === 1 ? '' : 'en'} importiert.` : 'Nichts Neues – alle Markierungen waren schon vorhanden.');
+  } catch { meldung('Die Datei ist keine gültige Markierungsdatei.'); }
 };
 
 /* ---------------- Drucken ----------------
@@ -551,7 +733,7 @@ document.body.className = `design-${Z.design} fraktion-${Z.fraktion}`;
 markiereAktiv('#design-wahl', 'design', Z.design);
 markiereAktiv('.fraktion-schalter', 'fraktion', Z.fraktion);
 markiereAktiv('#stufen-wahl', 'preset', Z.preset);
-baueBilder(); baueMarker(); baueLinien(); baueEbenen(); baueIndex();
+baueBilder(); baueMarker(); baueLinien(); baueEbenen(); baueIndex(); markListe();
 (function starteAnsicht() {
   if (!karte.clientWidth || !karte.clientHeight) { requestAnimationFrame(starteAnsicht); return; }  // Layout noch nicht fertig
   if (v) gehZu(v[0], v[1], v[2] * fit(), false); else ganzAzeroth(false);

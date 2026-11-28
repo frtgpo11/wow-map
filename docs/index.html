@@ -58,6 +58,25 @@
     <div id="ebenen"></div>
   </section>
 
+  <section id="mark-bereich">
+    <h3>Eigene Markierungen</h3>
+    <button id="mark-setzen" class="breit">📍 Markierung setzen</button>
+    <ul id="mark-liste"></ul>
+    <div id="mark-geteilt" hidden></div>
+    <div class="zweier">
+      <button id="mark-export">⬇ Exportieren</button>
+      <button id="mark-import">⬆ Importieren</button>
+    </div>
+    <input type="file" id="mark-datei" accept=".json,application/json" hidden>
+    <details class="hilfe">
+      <summary>Wo werden sie gespeichert?</summary>
+      <p>Nur in diesem Browser auf diesem Gerät (im lokalen Speicher des Browsers), nicht online. Andere sehen sie nicht.</p>
+      <p><b>Weg sind sie</b>, wenn du Browserdaten bzw. Website-Daten löschst, in einem privaten Fenster arbeitest oder einen anderen Browser oder PC nutzt. Die Online-Seite und die lokale Datei (offline) haben getrennte Speicher.</p>
+      <p><b>Sichern und weitergeben:</b> „Exportieren“ speichert eine Datei, die du mit „Importieren“ wieder einliest (auch bei anderen). Der Teilen-Link nimmt deine Markierungen mit.</p>
+      <p>Setzen: Knopf oben, dann auf die Karte tippen – oder am PC rechte Maustaste auf die Karte.</p>
+    </details>
+  </section>
+
   <section class="werkzeuge">
     <button id="teilen">🔗 Link zu dieser Ansicht kopieren</button>
     <button id="drucken">🖨 Drucken / Poster als PDF</button>
@@ -84,6 +103,22 @@
   <div id="info" hidden></div>
   <div id="meldung" hidden></div>
 </main>
+
+<dialog id="mark-dialog">
+  <form method="dialog">
+    <h3 id="mark-titel">Markierung</h3>
+    <label class="feld">Name<input name="name" maxlength="60" required placeholder="z. B. Treffpunkt Raid"></label>
+    <label class="feld">Notiz<textarea name="notiz" rows="3" maxlength="500" placeholder="optional"></textarea></label>
+    <div class="feld">Symbol<div id="mark-symbole" class="auswahl"></div></div>
+    <div class="feld">Farbe<div id="mark-farben" class="auswahl"></div></div>
+    <div class="knoepfe">
+      <button value="loeschen" id="mark-loeschen" class="gefahr" formnovalidate>Löschen</button>
+      <span class="luecke"></span>
+      <button value="abbrechen" formnovalidate>Abbrechen</button>
+      <button value="speichern" class="haupt">Speichern</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="druck-dialog">
   <form method="dialog">

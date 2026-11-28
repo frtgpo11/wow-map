@@ -1,0 +1,23 @@
+{
+ "regel": "Immer deutsche Namen, auch wenn der Forever-Client (deDE) den englischen Namen nutzt. Ersetzt wird nach dem Datenbau in allen Texten (ganze Wörter, längste zuerst). Nur belegte Übersetzungen eintragen.",
+ "quelle": "warcraft.wiki.gg/wiki/Localization_info (Spalte Deutsch), abgerufen 28.11.2026",
+ "ersetzen": {
+  "Vorgebirge von Hillsbrad": "Vorgebirge des Hügellands",
+  ", Hillsbrad": ", Vorgebirge des Hügellands",
+  "Marschen von Dustwallow": "Düstermarschen",
+  "Kral von Razorfen": "Kral der Klingenhauer",
+  "Hügel von Razorfen": "Hügel der Klingenhauer",
+  "Blackfathom-Tiefe": "Tiefschwarze Grotte",
+  "Blackrocktiefen": "Schwarzfelstiefen",
+  "Der Blackrock": "Der Schwarzfels",
+  "Thunder Bluff": "Donnerfels",
+  "Stormwind": "Sturmwind",
+  "Ironforge": "Eisenschmiede",
+  "Undercity": "Unterstadt",
+  "Ashenvale": "Eschental",
+  "Winterspring": "Winterquell",
+  "Moonglade": "Mondlichtung",
+  "Southshore": "Süderstade"
+ },
+ "offen": "Kleinere Orte ohne Beleg (z. B. Booty Bay, Everlook, Ratchet, Nighthaven, Aerie Peak, Stonard, Deathknell, Splintertree) bleiben vorerst wie im Client."
+}

@@ -30,3 +30,9 @@ Alle Spielgrafiken © Blizzard Entertainment – nichtkommerzielle Fan-Karte fü
 
 ## Drucken
 Seitenleiste → „Drucken / Poster als PDF“: Format A4–A0 und Inhalt wählen (aktueller Ausschnitt, ganz Azeroth quer, oder zwei Hochformatseiten Kalimdor/Östliche Königreiche im selben Maßstab zum Zusammenkleben). Im Druckfenster „Als PDF speichern“, Ränder „Keine“, Hintergrundgrafiken an. Gedruckt werden Design, Fraktion und Ebenen wie auf dem Bildschirm; Symbole wachsen mit dem Format.
+
+## Eigene Markierungen
+„Markierung setzen“ in der Seitenleiste, dann auf die Karte tippen – am PC geht auch Rechtsklick. Gespeichert wird nur im Browser (localStorage, Schlüssel `wowmap.markierungen.v1`), getrennt je Browser, Gerät und für Online-Seite bzw. lokale Datei. Löschen der Browserdaten oder ein privates Fenster löscht sie. Sichern/weitergeben per „Exportieren“ (JSON-Datei) und „Importieren“; der Teilen-Link nimmt sie mit (Parameter `m`), der Empfänger kann sie übernehmen.
+
+## Deutsche Namen
+Der deutsche Forever-Client nutzt für viele Orte englische Namen. `werkzeuge/baue_daten.py` ersetzt sie nach `daten/deutsche_namen.json` (nur belegte Übersetzungen); der Client-Name bleibt in `name_client` und ist suchbar.

@@ -12,6 +12,28 @@ W, H = 1002, 668
 BUILD = '1.60.1.71139'
 
 
+
+# --- Deutsche Namen (daten/deutsche_namen.json) ---------------------------------
+DN = json.load(open(os.path.join(PROJ, 'daten', 'deutsche_namen.json'), encoding='utf-8'))['ersetzen']
+_DN = sorted(DN.items(), key=lambda kv: -len(kv[0]))
+def deutsch_text(t):
+    for alt, neu in _DN:
+        vor = r'(?<![\wÄÖÜäöüß])' if alt[0].isalnum() else ''
+        t = re.sub(vor + re.escape(alt) + r'(?![\wÄÖÜäöüß])', neu, t)
+    return t
+def deutsch(o, schluessel=None):
+    """Ersetzt englische Namen in allen Texten; der Client-Name bleibt als name_client für die Suche."""
+    if isinstance(o, dict):
+        neu = {k: deutsch(v, k) for k, v in o.items()}
+        if isinstance(o.get('name'), str) and neu['name'] != o['name']:
+            neu['name_client'] = o['name']
+        return neu
+    if isinstance(o, list):
+        return [deutsch(v, schluessel) for v in o]
+    if isinstance(o, str) and schluessel not in ('bild', 'quelle', 'leatrix'):
+        return deutsch_text(o)
+    return o
+
 def rows(t):
     return list(csv.DictReader(open(os.path.join(DB, t + '.csv'), encoding='utf-8')))
 
@@ -214,6 +236,12 @@ def main():
         if e['typ'] == 'Spirit':
             O['geistheiler'].append({'pos': zone_zu_az(e['karte'], e['x'], e['y']), 'zone': zonenname(e['karte'])})
 
+    O = deutsch(O)
+    # Kartennamen (karten.js) ebenfalls eindeutschen
+    kp = os.path.join(PROJ, 'docs', 'daten', 'karten.js')
+    kt = open(kp, encoding='utf-8').read()
+    kj = json.loads(kt[kt.index('{'):kt.rindex('}') + 1])
+    open(kp, 'w', encoding='utf-8').write(kt[:kt.index('{')] + json.dumps(deutsch(kj), ensure_ascii=False) + kt[kt.rindex('}') + 1:])
     with open(os.path.join(PROJ, 'docs', 'daten', 'orte.js'), 'w', encoding='utf-8') as fh:
         fh.write('// automatisch erzeugt von werkzeuge/baue_daten.py – Ergänzungen in daten/ergaenzungen.json\n')
         fh.write('window.ORTE = ' + json.dumps(O, ensure_ascii=False) + ';\n')

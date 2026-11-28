@@ -28,14 +28,21 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 
 ## Aufgaben
 - [x] Spieltabellen (DB2, deutsch, Build 1.60.1.71139) von wago.tools nach daten/roh/db2 geladen
-- [ ] Kartengrafik (Weltkarten-Kacheln) per wago.tools-CASC laden und zusammensetzen; für tiefen Zoom ggf. Minimap-Kacheln über wow.export
-- [ ] GitHub: Nutzer trägt Deploy-Key (~/.ssh/wow_map_deploy.pub) mit Schreibrecht in frtgpo11/wow-map ein, dann erster Push
-- [ ] Forever-Daten recherchieren (Zonen, Instanzen, Flugpunkte, Verkehr, Portale, Gasthäuser, Rohstoffe)
-- [ ] Grundgerüst der Seite (Karte, Filter, Designumschalter)
-- [ ] Holzkarten-Design, weitere Designs
-- [ ] Suche, Markierungen, Teilen-Link, Druck, Handyansicht
+- [x] Kartengrafik deutsch aus lokalem Client (eigener CASC-Leser), nahtlos: Azeroth → Kontinente → Zonen → Stadtpläne
+- [x] GitHub verbunden (Deploy-Key), Push läuft
+- [x] Daten: Zonen + Stufen, Hauptstädte, Orte, 34 Instanzen, Flugpunkte/-routen, Schiffe/Zeppeline/Bahn, Portal, Geistheiler
+- [x] Seite: Zoom/Pan/Touch, Ebenen, Detailstufen, Allianz/Horde, 4 Designs (Ingame, Holz, Pergament, Nacht), Suche, Teilen-Link, Handyansicht
+- [ ] GitHub Pages einschalten (Nutzer: Settings → Pages → main /docs)
+- [ ] Druck (A4/A3/A1/A0, quer = beide Kontinente, hoch = je ein Kontinent)
+- [ ] Eigene Markierungen (Browser-Speicher + Export/Import)
+- [ ] Gasthäuser recherchieren (nicht in Leatrix/Client-Tabellen)
+- [ ] Berufe: Sammel-Rohstoffe als Flächen-Overlay je Zone; Stoff-/Drop-Suche (Gebiete/NPCs)
+- [ ] Holzdesign verfeinern (höhere Auflösung beim Hineinzoomen, Druckauflösung)
+- [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen
+- Ahn'Qiraj: in Leatrix vorhanden, aber nicht im Dungeonbrowser – in Forever offen? (auf Karte grau als „unklar“)
+- Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Computer-Use ist in dieser Sitzung nicht verfügbar; Datenweg läuft ohne GUI über wago.tools.
 

@@ -1,3 +1,7 @@
 referenz/
 *.zip
 Thumbs.db
+# aus dem lokalen Client/Add-ons erzeugt, jederzeit neu baubar (werkzeuge/)
+daten/roh/kacheln/
+daten/abgeleitet/
+__pycache__/

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Azeroth-Karte · WoW Forever · Overgeared and Underskilled</title>
+<link rel="icon" href="bilder/wow-forever.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body class="design-ingame fraktion-allianz">
+
+<header id="kopf">
+  <img class="logo" src="bilder/wow-forever.png" alt="World of Warcraft: Forever">
+  <div class="titel">
+    <div class="gilde">Overgeared and Underskilled</div>
+    <div class="untertitel">Azeroth-Karte für WoW Forever</div>
+  </div>
+  <div class="kopf-rechts">
+    <div class="fraktion-schalter" role="group" aria-label="Fraktion">
+      <button data-fraktion="allianz" class="aktiv" title="Allianz"><img src="bilder/allianz.png" alt=""><span>Allianz</span></button>
+      <button data-fraktion="horde" title="Horde"><img src="bilder/horde.png" alt=""><span>Horde</span></button>
+    </div>
+    <button id="menue-knopf" class="nur-mobil" aria-label="Filter öffnen">☰</button>
+  </div>
+</header>
+
+<aside id="seite">
+  <section>
+    <label class="suche">
+      <input id="suche" type="search" placeholder="Suchen: Zone, Dungeon, Ort, Flugpunkt …" autocomplete="off">
+    </label>
+    <div id="suche-filter" class="chips"></div>
+    <ul id="treffer"></ul>
+  </section>
+
+  <section>
+    <h3>Design</h3>
+    <div class="design-wahl" id="design-wahl">
+      <button data-design="ingame" class="aktiv">Ingame</button>
+      <button data-design="holz">Holzkarte</button>
+      <button data-design="pergament">Pergament</button>
+      <button data-design="nacht">Nacht</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Detailstufe</h3>
+    <div class="design-wahl" id="stufen-wahl">
+      <button data-preset="uebersicht">Übersicht</button>
+      <button data-preset="normal" class="aktiv">Normal</button>
+      <button data-preset="reisen">Reisen</button>
+      <button data-preset="alles">Alles</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Anzeigen</h3>
+    <div id="ebenen"></div>
+  </section>
+
+  <section class="werkzeuge">
+    <button id="teilen">🔗 Link zu dieser Ansicht kopieren</button>
+    <button id="drucken" disabled title="Folgt im nächsten Schritt">🖨 Drucken (folgt)</button>
+  </section>
+
+  <section class="quellen">
+    <h3>Quellen</h3>
+    <p id="quellen-text"></p>
+  </section>
+</aside>
+
+<main id="karte" tabindex="0" aria-label="Karte">
+  <div id="welt">
+    <div id="ebene-bild"></div>
+    <svg id="ebene-deko" viewBox="0 0 1002 668" preserveAspectRatio="none"></svg>
+    <svg id="ebene-linien" viewBox="0 0 1002 668" preserveAspectRatio="none"></svg>
+    <div id="ebene-marker"></div>
+  </div>
+  <div class="zoom-knoepfe">
+    <button id="zoom-rein" title="Hineinzoomen">+</button>
+    <button id="zoom-raus" title="Herauszoomen">−</button>
+    <button id="zoom-alles" title="Ganz Azeroth">⌂</button>
+  </div>
+  <div id="info" hidden></div>
+  <div id="meldung" hidden></div>
+</main>
+
+<script src="daten/karten.js"></script>
+<script src="daten/orte.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

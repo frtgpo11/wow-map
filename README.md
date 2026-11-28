@@ -1,0 +1,29 @@
+# Azeroth-Karte für WoW Forever · Gilde „Overgeared and Underskilled“
+
+Interaktive Karte nur mit Daten aus **World of Warcraft: Forever** (Build 1.60.1.71139), komplett deutsch.
+Online über GitHub Pages, offline per Doppelklick auf `docs/index.html`.
+
+## Bedienung
+- Mausrad / Ziehen / Doppelklick, am Handy Zwei-Finger-Zoom. ⌂ zeigt ganz Azeroth.
+- Oben rechts Allianz/Horde (Standard: Allianz). Links Designs, Detailstufen, Ebenen und Suche.
+- „Link zu dieser Ansicht kopieren“ teilt Ausschnitt, Design, Fraktion und Ebenen.
+
+## Datenquellen
+| Was | Woher |
+|---|---|
+| Kartengrafik, Zonen, Orte, Flugrouten | lokaler Forever-Client (CASC, deDE) + Spieltabellen von wago.tools (gleicher Build) |
+| Stufen, Instanzen, Flugpunkte, Schiffe/Zeppeline/Portale, Geistheiler | Add-on Leatrix Maps 1.60.35 (Forever) – nur Fakten übernommen |
+| Neue Raids, Hinweise zu neuen Dungeons | Dungeon- & Raid-Atlas des Teams; Pflege in `daten/ergaenzungen.json` |
+
+## Neu bauen
+Benötigt Python mit Pillow und numpy sowie den Forever-Client unter `D:\Spiele\World of Warcraft`.
+```
+python werkzeuge/hole_kacheln.py      # Kartenkacheln aus dem Client (deutsch)
+python werkzeuge/baue_karten.py       # Ingame-Karten + docs/daten/karten.js
+python werkzeuge/lies_leatrix.py      # Fakten aus Leatrix Maps
+python werkzeuge/baue_daten.py        # docs/daten/orte.js
+python werkzeuge/baue_designs.py      # Holz-, Pergament-, Nachtkarte
+```
+Lokal testen: `python -m http.server 8765 --directory docs`.
+
+Alle Spielgrafiken © Blizzard Entertainment – nichtkommerzielle Fan-Karte für die Gilde.

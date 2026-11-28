@@ -1,0 +1,473 @@
+/* Azeroth-Karte für WoW Forever – Gilde „Overgeared and Underskilled“
+   Läuft ohne Server: Daten kommen aus daten/karten.js und daten/orte.js (window.KARTEN, window.ORTE). */
+(() => {
+'use strict';
+const K = window.KARTEN, O = window.ORTE;
+const W = 1002, H = 668;
+const $ = s => document.querySelector(s);
+const karte = $('#karte'), welt = $('#welt');
+const ebBild = $('#ebene-bild'), ebMarker = $('#ebene-marker'), ebLinien = $('#ebene-linien'), ebDeko = $('#ebene-deko');
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/* ---------------- Symbole ---------------- */
+const SYM = {
+  dungeon: c => `<svg viewBox="0 0 24 24"><path d="M4 21V10a8 8 0 0 1 16 0v11z" fill="#1b1610" stroke="${c}" stroke-width="2"/><path d="M8.5 21v-8a3.5 3.5 0 0 1 7 0v8" fill="${c}"/></svg>`,
+  raid: c => `<svg viewBox="0 0 24 24"><path d="M12 2c5 0 8 3.4 8 7.6 0 2.6-1.2 4.3-2.8 5.3V19h-2.6v2h-5.2v-2H6.8v-4.1C5.2 13.9 4 12.2 4 9.6 4 5.4 7 2 12 2z" fill="#1b1610" stroke="${c}" stroke-width="1.8"/><circle cx="8.8" cy="10.5" r="2.1" fill="${c}"/><circle cx="15.2" cy="10.5" r="2.1" fill="${c}"/><path d="M11 14.5h2l-1 2z" fill="${c}"/></svg>`,
+  komplex: c => SYM.raid(c),
+  flug: c => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b1610" stroke="${c}" stroke-width="2"/><path d="M5 12.5c3-.3 4.6-2.2 7-5 2.4 2.8 4 4.7 7 5-2.6.6-4.5 1.6-7 4.6-2.5-3-4.4-4-7-4.6z" fill="${c}"/></svg>`,
+  boot: c => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b1610" stroke="${c}" stroke-width="2"/><path d="M12 5.5v11M9 8h6M6.5 12.5c.5 3 2.8 4.5 5.5 4.5s5-1.5 5.5-4.5" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="5.3" r="1.3" fill="${c}"/></svg>`,
+  zeppelin: c => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b1610" stroke="${c}" stroke-width="2"/><ellipse cx="12" cy="10" rx="6.5" ry="3.6" fill="${c}"/><path d="M10 14.5h4v2.2h-4z" fill="${c}"/></svg>`,
+  bahn: c => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b1610" stroke="${c}" stroke-width="2"/><rect x="7.5" y="6" width="9" height="9.5" rx="2" fill="${c}"/><path d="M8 18l2-2.5M16 18l-2-2.5" stroke="${c}" stroke-width="1.8"/><rect x="9" y="8" width="6" height="3" fill="#1b1610"/></svg>`,
+  portal: c => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b1610" stroke="${c}" stroke-width="2"/><path d="M12 6.5a5.5 5.5 0 1 1-5.2 7.3M12 9.3a2.7 2.7 0 1 1-2.6 3.6" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+  geist: c => `<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v11l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6L6 20V9a6 6 0 0 1 6-6z" fill="${c}" stroke="#1b1610" stroke-width="1.2"/><circle cx="10" cy="9.5" r="1.1" fill="#1b1610"/><circle cx="14" cy="9.5" r="1.1" fill="#1b1610"/></svg>`,
+  stadt: c => `<svg viewBox="0 0 24 24"><path d="M3 21V10h3V7h2v3h2V5h4v5h2V7h2v3h3v11h-7v-5h-4v5z" fill="${c}" stroke="#1b1610" stroke-width="1.2"/></svg>`,
+  zone: c => `<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="${c}" stroke-width="1.8"/><path d="M9 4v14M15 6v14" stroke="${c}" stroke-width="1.4"/></svg>`,
+  ort: c => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="${c}" stroke="#1b1610" stroke-width="1.5"/></svg>`,
+};
+const FARBE = { allianz: '#4f8ff7', horde: '#e0413a', neutral: '#e8c45a', beide: '#e8c45a',
+  dungeon: '#4fd1ff', raid: '#ff8c3a', boot: '#8fe3ff', zeppelin: '#ffb36b', bahn: '#d8d8d8', portal: '#d98cff', geist: '#cfefff' };
+
+/* ---------------- Ebenen ---------------- */
+const EBENEN = [
+  { id: 'zonen', name: 'Zonen & Stufen', sym: SYM.zone('#e8c45a') },
+  { id: 'hauptstaedte', name: 'Hauptstädte', sym: SYM.stadt('#e8c45a') },
+  { id: 'siedlungen', name: 'Orte & Dörfer', sym: SYM.ort('#f5ead0'), hinweis: 'ab mittlerem Zoom' },
+  { id: 'dungeons', name: 'Dungeons', sym: SYM.dungeon(FARBE.dungeon) },
+  { id: 'raids', name: 'Raids', sym: SYM.raid(FARBE.raid) },
+  { id: 'flugpunkte', name: 'Flugpunkte', sym: SYM.flug(FARBE.allianz) },
+  { id: 'flugrouten', name: 'Flugrouten', sym: '<svg viewBox="0 0 24 24"><path d="M3 18C8 6 16 6 21 10" fill="none" stroke="#e8c45a" stroke-width="2" stroke-dasharray="4 3"/></svg>' },
+  { id: 'schiffe', name: 'Schiffe, Zeppeline & Bahn', sym: SYM.boot(FARBE.boot) },
+  { id: 'portale', name: 'Portale', sym: SYM.portal(FARBE.portal) },
+  { id: 'geistheiler', name: 'Geistheiler', sym: SYM.geist(FARBE.geist), hinweis: 'ab nahem Zoom' },
+];
+const PRESETS = {
+  uebersicht: ['zonen', 'hauptstaedte'],
+  normal: ['zonen', 'hauptstaedte', 'siedlungen', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale'],
+  reisen: ['zonen', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale'],
+  alles: EBENEN.map(e => e.id),
+};
+
+/* ---------------- Zustand ---------------- */
+const Z = { s: 1, tx: 0, ty: 0, design: 'ingame', fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
+let elemente = [];   // {el, ebene, fraktion, minS, maxS, eintrag}
+const fit = () => Math.min(karte.clientWidth / W, karte.clientHeight / H);
+const sMin = () => fit() * 0.8, sMax = 48;
+
+/* ---------------- Hilfen ---------------- */
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = t => String(t).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const stufeTxt = st => !st ? '' : (st[0] === st[1] || !st[1]) ? `${st[0]}${st[1] ? '' : '+'}` : `${st[0]}–${st[1]}`;
+const fraktionName = { allianz: 'Allianz', horde: 'Horde', neutral: 'Neutral', umkaempft: 'Umkämpft', beide: 'Beide' };
+function beziehung(fr) {
+  if (fr === 'umkaempft' || fr === 'neutral' || !fr) return 'umk';
+  return fr === Z.fraktion ? 'freund' : 'feind';
+}
+const sichtbarFuerFraktion = fr => !fr || fr === 'neutral' || fr === 'beide' || fr === Z.fraktion;
+
+/* ---------------- Bilder je Design ---------------- */
+function bild(src, rect, extra = '') {
+  const im = new Image();
+  im.src = src; im.alt = ''; im.decoding = 'async'; im.draggable = false;
+  Object.assign(im.style, { left: rect[0] + 'px', top: rect[1] + 'px', width: rect[2] + 'px', height: rect[3] + 'px' });
+  if (extra) im.className = extra;
+  return im;
+}
+function baueBilder() {
+  ebBild.innerHTML = '';
+  if (Z.design === 'ingame') {
+    ebBild.append(bild(K.basis.bild, [0, 0, W, H]));
+    K.kontinente.forEach(k => ebBild.append(bild(k.bild, k.rect)));
+    K.zonen.forEach(z => ebBild.append(bild(z.bild, z.rect)));
+    K.staedte.forEach(s => ebBild.append(bild(s.bild, s.rect, 'stadtkarte')));
+  } else {
+    ebBild.append(bild(`karten/design_${Z.design}.webp`, [0, 0, W, H]));
+  }
+  baueDeko();
+}
+
+/* Dekoration (Holzkarte): Rahmen mit Knotenecken, Titel, Kompass, Mahlstrom, Wappen */
+function baueDeko() {
+  ebDeko.innerHTML = '';
+  if (Z.design !== 'holz' && Z.design !== 'pergament') return;
+  const holz = Z.design === 'holz';
+  const hell = holz ? '#ead7b0' : '#6b4a26', dunkel = holz ? '#4a2c14' : '#3b2412';
+  const knoten = (x, y, sx, sy) => {
+    let d = '';
+    for (const [a, b, c] of [[0, 0, 70], [10, 10, 50], [20, 20, 30], [30, 30, 10]]) {
+      d += `M${a} ${b}h${c}v${c}h-${c}z`;
+    }
+    d += 'M0 35h70M35 0v70M15 55h40M55 15v40';
+    return `<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="${d}" fill="none" stroke="${dunkel}" stroke-width="7"/><path d="${d}" fill="none" stroke="${hell}" stroke-width="4"/></g>`;
+  };
+  let s = `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="none" stroke="${dunkel}" stroke-width="6"/>
+    <rect x="6" y="6" width="${W - 12}" height="${H - 12}" fill="none" stroke="${hell}" stroke-width="3"/>
+    <rect x="16" y="16" width="${W - 32}" height="${H - 32}" fill="none" stroke="${hell}" stroke-width="1.2" opacity=".8"/>`;
+  s += knoten(10, 10, 1, 1) + knoten(W - 10, 10, -1, 1) + knoten(10, H - 10, 1, -1) + knoten(W - 10, H - 10, -1, -1);
+  // Mahlstrom
+  let spirale = '';
+  for (let i = 0; i < 5; i++) {
+    const r0 = 6 + i * 9;
+    spirale += `<path d="M${500 + r0} 335 A${r0} ${r0 * 0.8} 0 1 1 ${500 - r0 * 0.6} ${335 - r0 * 0.5}" fill="none" stroke="${holz ? '#9b1c1c' : '#7a2a18'}" stroke-width="${holz ? 5 - i * 0.6 : 2}" stroke-linecap="round" opacity="${holz ? 0.9 : 0.6}"/>`;
+  }
+  s += `<g>${spirale}</g><text x="500" y="392" text-anchor="middle" font-family="Cinzel Decorative" font-size="11" fill="${holz ? '#e7d2aa' : dunkel}" letter-spacing="2">DER MAHLSTROM</text>`;
+  // Kompassrose
+  s += `<g transform="translate(430 110)"><circle r="26" fill="${holz ? '#d9c39a' : 'none'}" stroke="${dunkel}" stroke-width="2"/>
+    <path d="M0-34 6-6 34 0 6 6 0 34-6 6-34 0-6-6z" fill="${dunkel}"/><path d="M0-34 6-6 0 0zM34 0 6 6 0 0zM0 34-6 6 0 0zM-34 0-6-6 0 0z" fill="${hell}"/>
+    <text y="-38" text-anchor="middle" font-family="Cinzel" font-size="10" fill="${holz ? '#ead7b0' : dunkel}">N</text></g>`;
+  // Titelplakette
+  s += `<g transform="translate(501 34)"><rect x="-90" y="-17" width="180" height="34" rx="6" fill="${holz ? '#d8bf92' : '#e6d2a4'}" stroke="${dunkel}" stroke-width="2.5"/>
+    <text y="9" text-anchor="middle" font-family="Cinzel Decorative" font-weight="700" font-size="24" fill="${dunkel}" letter-spacing="3">AZEROTH</text></g>`;
+  // Meere
+  const meer = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="Cinzel" font-size="12" letter-spacing="3" fill="${holz ? '#bfe3ea' : '#6b4a26'}" opacity=".85">${t}</text>`;
+  s += meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDSEE');
+  // Wappen
+  s += `<image href="bilder/horde.png" x="372" y="520" width="58" height="92" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>
+    <image href="bilder/allianz.png" x="860" y="535" width="66" height="84" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>`;
+  ebDeko.innerHTML = s;
+}
+
+/* ---------------- Marker ---------------- */
+function mk(cls, pos, html, ebene, opts = {}) {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.style.left = pos[0] + 'px'; el.style.top = pos[1] + 'px';
+  el.innerHTML = html;
+  ebMarker.append(el);
+  const e = { el, ebene, fraktion: opts.fraktion, minS: opts.minS || 0, maxS: opts.maxS || Infinity, eintrag: opts.eintrag, nameAb: opts.nameAb };
+  if (opts.eintrag) el.addEventListener('click', ev => { ev.stopPropagation(); zeigeInfo(opts.eintrag); });
+  elemente.push(e);
+  return e;
+}
+
+function baueMarker() {
+  ebMarker.innerHTML = ''; elemente = [];
+  // Siedlungen
+  O.siedlungen.forEach(o => mk('ort' + (o.gross ? ' gross' : ''), o.pos, esc(o.name), 'siedlungen', { minS: o.gross ? 3.2 : 5.5 }));
+  // Geistheiler
+  O.geistheiler.forEach(g => mk('mk klein', g.pos, SYM.geist(FARBE.geist), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos } }));
+  // Flugpunkte
+  O.flugpunkte.forEach(f => mk('mk klein', f.pos, SYM.flug(FARBE[f.fraktion]) + `<span class="nm">${esc(f.name.split(',')[0])}</span>`, 'flugpunkte',
+    { fraktion: f.fraktion, eintrag: { art: 'flug', ...f }, nameAb: 4, minS: 1.7 }));
+  // Reisen
+  O.reisen.forEach(r => mk('mk', r.pos, SYM[r.art](FARBE[r.art]) + `<span class="nm">${esc(r.name)}</span>`, r.art === 'portal' ? 'portale' : 'schiffe',
+    { fraktion: r.fraktion, eintrag: { ...r, art2: r.art, art: 'reise' }, nameAb: 6 }));
+  // Instanzen
+  O.instanzen.forEach(i => {
+    if (!i.pos) return;
+    const typ = i.typ === 'komplex' ? 'raid' : i.typ;
+    const ebene = i.typ === 'dungeon' ? 'dungeons' : i.typ === 'raid' ? 'raids' : 'komplex';
+    const st = stufeTxt(i.stufe);
+    mk('mk' + (i.ungefaehr ? ' ungefaehr' : ''), i.pos, SYM[i.typ === 'komplex' ? 'komplex' : typ](i.status === 'unklar' ? '#9a9a9a' : FARBE[typ]) +
+      `<span class="nm">${esc(i.name)}${st ? ' · ' + st : ''}</span>`, ebene, { fraktion: i.fraktion, eintrag: { art: 'instanz', ...i }, nameAb: 2.2 });
+  });
+  // Hauptstädte
+  O.hauptstaedte.forEach(h => mk('hs', h.pos, SYM.stadt(FARBE[h.fraktion]) + `<span class="nm">${esc(h.name)}</span>`, 'hauptstaedte',
+    { eintrag: { art: 'stadt', ...h }, maxS: 14 }));
+  // Zonen-Beschriftung
+  O.zonen.forEach(z => {
+    const st = z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
+    const e = mk('zl', z.label, `<div class="zn">${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>`, 'zonen',
+      { eintrag: { art: 'zone', ...z }, maxS: 18 });
+    e.zone = z;
+    e.zoneB = K.zonen.find(k => k.id === z.id).rect[2];
+  });
+}
+
+/* ---------------- Linien ---------------- */
+function pfad(pts) { return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'); }
+function baueLinien() {
+  let s = '';
+  if (Z.ebenen.has('flugrouten')) {
+    const r = O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion));
+    s += r.map(f => `<path class="flug unterlage" d="${pfad(f.linie)}"/><path class="flug" d="${pfad(f.linie)}"/>`).join('');
+  }
+  for (const l of O.reiselinien) {
+    const eb = l.art === 'portal' ? 'portale' : 'schiffe';
+    if (!Z.ebenen.has(eb) || !sichtbarFuerFraktion(l.fraktion)) continue;
+    const [a, b] = l.linie, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+    const d = `M${a[0]} ${a[1]}Q${mx - dy * 0.15} ${my + dx * 0.15} ${b[0]} ${b[1]}`;
+    s += `<path class="${l.art} unterlage" d="${d}"/><path class="${l.art}" d="${d}"><title>${esc(l.name)}</title></path>`;
+  }
+  ebLinien.innerHTML = s;
+}
+
+/* ---------------- Sichtbarkeit ---------------- */
+function aktualisiereSichtbarkeit() {
+  const s = Z.s;
+  for (const e of elemente) {
+    let an = (e.ebene === 'komplex' ? (Z.ebenen.has('dungeons') || Z.ebenen.has('raids')) : Z.ebenen.has(e.ebene))
+      && s >= e.minS && s <= e.maxS;
+    if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale')) an = sichtbarFuerFraktion(e.fraktion);
+    e.el.style.display = an ? '' : 'none';
+    if (an && e.nameAb) e.el.classList.toggle('ohne-name', s < e.nameAb);
+    if (an && e.zoneB) an = e.zoneB * s > 90;  // Zonenname erst, wenn die Zone groß genug ist
+    if (e.zone) { e.el.className = 'zl ' + beziehung(e.zone.fraktion); e.el.style.display = an ? '' : 'none'; }
+  }
+  document.querySelectorAll('.stadtkarte').forEach(im => { im.style.opacity = Math.max(0, Math.min(1, (s - 10) / 4)); });
+}
+
+/* ---------------- Ansicht ---------------- */
+function begrenze() {
+  const vw = karte.clientWidth, vh = karte.clientHeight, w = W * Z.s, h = H * Z.s, rand = 80;
+  Z.tx = w < vw ? (vw - w) / 2 : Math.min(rand, Math.max(vw - w - rand, Z.tx));
+  Z.ty = h < vh ? (vh - h) / 2 : Math.min(rand, Math.max(vh - h - rand, Z.ty));
+}
+let rafAusstehend = false, letzteS = 0;
+function zeichne() {
+  if (rafAusstehend) return;
+  rafAusstehend = true;
+  requestAnimationFrame(() => {
+    rafAusstehend = false;
+    begrenze();
+    welt.style.transform = `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.s})`;
+    welt.style.setProperty('--inv', Math.min(1, Math.max(0.55, Z.s / 1.8)) / Z.s);  // Symbole in der Übersicht etwas kleiner
+    welt.style.setProperty('--linv', 1 / Z.s);
+    if (Math.abs(Math.log(Z.s / (letzteS || 1))) > 0.02) { aktualisiereSichtbarkeit(); letzteS = Z.s; }
+    merkeHash();
+  });
+}
+function zoomUm(faktor, cx, cy) {
+  const s2 = Math.min(sMax, Math.max(sMin(), Z.s * faktor));
+  const wx = (cx - Z.tx) / Z.s, wy = (cy - Z.ty) / Z.s;
+  Z.s = s2; Z.tx = cx - wx * s2; Z.ty = cy - wy * s2;
+  zeichne();
+}
+function gehZu(x, y, s, sanft = true) {
+  const ziel = { s: Math.min(sMax, Math.max(sMin(), s)) };
+  ziel.tx = karte.clientWidth / 2 - x * ziel.s; ziel.ty = karte.clientHeight / 2 - y * ziel.s;
+  if (!sanft) { Object.assign(Z, ziel); zeichne(); return; }
+  const start = { s: Z.s, tx: Z.tx, ty: Z.ty }, t0 = performance.now(), dauer = 450;
+  const schritt = now => {
+    const t = Math.min(1, (now - t0) / dauer), k = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const ls = Math.exp(Math.log(start.s) + (Math.log(ziel.s) - Math.log(start.s)) * k);
+    // Mittelpunkt in Weltkoordinaten interpolieren, damit der Flug ruhig wirkt
+    const c0x = (karte.clientWidth / 2 - start.tx) / start.s, c0y = (karte.clientHeight / 2 - start.ty) / start.s;
+    const cx = c0x + (x - c0x) * k, cy = c0y + (y - c0y) * k;
+    Z.s = ls; Z.tx = karte.clientWidth / 2 - cx * ls; Z.ty = karte.clientHeight / 2 - cy * ls;
+    zeichne();
+    if (t < 1) requestAnimationFrame(schritt);
+  };
+  requestAnimationFrame(schritt);
+}
+function ganzAzeroth(sanft = true) { gehZu(W / 2, H / 2, fit(), sanft); }
+
+/* Maus, Touch, Tastatur */
+const zeiger = new Map();
+let pinch = null, gezogen = false;
+karte.addEventListener('pointerdown', e => {
+  if (e.target.closest('.zoom-knoepfe, #info')) return;
+  karte.setPointerCapture(e.pointerId);
+  zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  gezogen = false;
+  if (zeiger.size === 2) {
+    const [a, b] = [...zeiger.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: Z.s };
+  }
+  karte.classList.add('ziehen');
+});
+karte.addEventListener('pointermove', e => {
+  if (!zeiger.has(e.pointerId)) return;
+  const alt = zeiger.get(e.pointerId), neu = { x: e.clientX, y: e.clientY };
+  zeiger.set(e.pointerId, neu);
+  const r = karte.getBoundingClientRect();
+  if (zeiger.size === 2 && pinch) {
+    const [a, b] = [...zeiger.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+    Z.tx += (neu.x - alt.x) / 2; Z.ty += (neu.y - alt.y) / 2;
+    zoomUm((pinch.s * d / pinch.d) / Z.s, cx, cy);
+  } else {
+    if (Math.abs(neu.x - alt.x) + Math.abs(neu.y - alt.y) > 0) gezogen = true;
+    Z.tx += neu.x - alt.x; Z.ty += neu.y - alt.y; zeichne();
+  }
+});
+const ende = e => { zeiger.delete(e.pointerId); if (zeiger.size < 2) pinch = null; if (!zeiger.size) karte.classList.remove('ziehen'); };
+karte.addEventListener('pointerup', ende); karte.addEventListener('pointercancel', ende);
+karte.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = karte.getBoundingClientRect();
+  zoomUm(Math.pow(1.0018, -e.deltaY * (e.deltaMode === 1 ? 30 : 1)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+karte.addEventListener('dblclick', e => { const r = karte.getBoundingClientRect(); zoomUm(2, e.clientX - r.left, e.clientY - r.top); });
+karte.addEventListener('click', e => { if (!gezogen && !e.target.closest('#info, .mk, .zl, .hs')) $('#info').hidden = true; });
+karte.addEventListener('keydown', e => {
+  const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+  if (m) { Z.tx += m[0]; Z.ty += m[1]; zeichne(); e.preventDefault(); }
+  if (e.key === '+' || e.key === '=') zoomUm(1.4, karte.clientWidth / 2, karte.clientHeight / 2);
+  if (e.key === '-') zoomUm(1 / 1.4, karte.clientWidth / 2, karte.clientHeight / 2);
+});
+$('#zoom-rein').onclick = () => zoomUm(1.6, karte.clientWidth / 2, karte.clientHeight / 2);
+$('#zoom-raus').onclick = () => zoomUm(1 / 1.6, karte.clientWidth / 2, karte.clientHeight / 2);
+$('#zoom-alles').onclick = () => ganzAzeroth();
+window.addEventListener('resize', () => {
+  if (!karte.clientWidth) return;
+  if (!(Z.s > 0) || Z.s < sMin()) ganzAzeroth(false); else zeichne();
+});
+
+/* ---------------- Info-Karte ---------------- */
+function zeile(k, v) { return v || v === 0 ? `<dt>${k}</dt><dd>${v}</dd>` : ''; }
+function zeigeInfo(e) {
+  const box = $('#info');
+  let h = '<button class="zu" aria-label="Schließen">×</button>';
+  const q = t => t ? `<div class="q">Quelle: ${esc(t)}</div>` : '';
+  if (e.art === 'zone') {
+    h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">Zone</div><dl>` +
+      zeile('Stufe', e.stufe ? stufeTxt(e.stufe) : '–') + zeile('Gebiet', fraktionName[e.fraktion]) + zeile('Angeln ab', e.angeln) + '</dl>' +
+      (e.schematisch ? '<div class="hinweis">Liegt auf einer eigenen Karte. Die Lage hier ist schematisch.</div>' : '') +
+      `<div class="hinweis"><button class="knopf-zoom">Hineinzoomen</button></div>` + q(O.quellen.leatrix + ' (Stufen) · ' + O.quellen.client);
+  } else if (e.art === 'instanz') {
+    const typ = { dungeon: 'Dungeon', raid: 'Schlachtzug', komplex: 'Instanzkomplex' }[e.typ];
+    h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}${e.status ? `<span class="marke warn">${esc(e.status)}</span>` : ''}</h4><div class="typ">${typ}${e.zone ? ' · ' + esc(e.zone) : ''}</div><dl>` +
+      zeile('Stufe', stufeTxt(e.stufe)) + zeile('Spieler', e.spieler) + zeile('Fraktion', e.fraktion ? fraktionName[e.fraktion] : '') + '</dl>';
+    if (e.teile) h += '<dl style="margin-top:8px">' + e.teile.map(t => zeile(t.typ === 'raid' ? 'Raid' : 'Dungeon', `${esc(t.name)} (${t.spieler})`)).join('') + '</dl>';
+    if (e.ungefaehr) h += '<div class="hinweis"><b>Lage ungefähr</b></div>';
+    if (e.hinweis) h += `<div class="hinweis">${esc(e.hinweis)}</div>`;
+    h += q(e.quelle);
+  } else if (e.art === 'stadt') {
+    h += `<h4>${esc(e.name)}</h4><div class="typ">Hauptstadt · ${fraktionName[e.fraktion]}</div><div class="hinweis"><button class="knopf-zoom">Stadtplan zeigen</button></div>`;
+  } else if (e.art === 'flug') {
+    h += `<h4>${esc(e.name)}</h4><div class="typ">Flugpunkt · ${fraktionName[e.fraktion]}</div>` + q(O.quellen.leatrix);
+  } else if (e.art === 'reise') {
+    h += `<h4>${esc(e.name)}</h4><div class="typ">${{ boot: 'Schiff', zeppelin: 'Zeppelin', bahn: 'Tiefenbahn', portal: 'Portal' }[e.art2 || e.art] || 'Reise'} · ${esc(e.zone)} · ${fraktionName[e.fraktion]}</div>` + q(O.quellen.leatrix);
+  } else if (e.art === 'geist') {
+    h += `<h4>Geistheiler</h4><div class="typ">${esc(e.zone)}</div>` + q(O.quellen.leatrix);
+  }
+  box.innerHTML = h; box.hidden = false;
+  box.querySelector('.zu').onclick = () => { box.hidden = true; };
+  const kz = box.querySelector('.knopf-zoom');
+  if (kz) kz.onclick = () => {
+    if (e.art === 'zone') { const r = K.zonen.find(z => z.id === e.id).rect; gehZu(r[0] + r[2] / 2, r[1] + r[3] / 2, Math.min(karte.clientWidth / r[2], karte.clientHeight / r[3]) * 0.95); }
+    else { const r = e.rect; gehZu(r[0] + r[2] / 2, r[1] + r[3] / 2, Math.min(karte.clientWidth / r[2], karte.clientHeight / r[3]) * 0.95); }
+  };
+}
+
+/* ---------------- Seitenleiste ---------------- */
+function anzahl(id) {
+  const c = {
+    zonen: O.zonen.length, hauptstaedte: O.hauptstaedte.length, siedlungen: O.siedlungen.length,
+    dungeons: O.instanzen.filter(i => i.typ === 'dungeon').length, raids: O.instanzen.filter(i => i.typ === 'raid').length,
+    flugpunkte: O.flugpunkte.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
+    flugrouten: O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
+    schiffe: O.reisen.filter(r => r.art !== 'portal' && sichtbarFuerFraktion(r.fraktion)).length,
+    portale: O.reisen.filter(r => r.art === 'portal' && sichtbarFuerFraktion(r.fraktion)).length, geistheiler: O.geistheiler.length,
+  };
+  return c[id];
+}
+function baueEbenen() {
+  $('#ebenen').innerHTML = EBENEN.map(e => `<label class="ebene" title="${esc(e.hinweis || '')}"><input type="checkbox" data-ebene="${e.id}" ${Z.ebenen.has(e.id) ? 'checked' : ''}>
+    <span class="sym">${e.sym}</span><span>${e.name}</span><span class="anz">${anzahl(e.id)}</span></label>`).join('');
+  $('#ebenen').querySelectorAll('input').forEach(i => i.onchange = () => {
+    i.checked ? Z.ebenen.add(i.dataset.ebene) : Z.ebenen.delete(i.dataset.ebene);
+    Z.preset = null; markiereAktiv('#stufen-wahl', 'preset', null);
+    baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
+  });
+}
+function markiereAktiv(sel, attr, wert) { document.querySelectorAll(`${sel} button`).forEach(b => b.classList.toggle('aktiv', b.dataset[attr] === wert)); }
+function setzeDesign(d) {
+  Z.design = d;
+  document.body.className = document.body.className.replace(/design-\w+/, 'design-' + d);
+  markiereAktiv('#design-wahl', 'design', d);
+  baueBilder(); merkeHash();
+}
+function setzeFraktion(f) {
+  Z.fraktion = f;
+  document.body.className = document.body.className.replace(/fraktion-\w+/, 'fraktion-' + f);
+  markiereAktiv('.fraktion-schalter', 'fraktion', f);
+  baueEbenen(); baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
+}
+function setzePreset(p) {
+  Z.preset = p; Z.ebenen = new Set(PRESETS[p]);
+  markiereAktiv('#stufen-wahl', 'preset', p);
+  baueEbenen(); baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
+}
+document.querySelectorAll('#design-wahl button').forEach(b => b.onclick = () => setzeDesign(b.dataset.design));
+document.querySelectorAll('.fraktion-schalter button').forEach(b => b.onclick = () => setzeFraktion(b.dataset.fraktion));
+document.querySelectorAll('#stufen-wahl button').forEach(b => b.onclick = () => setzePreset(b.dataset.preset));
+$('#menue-knopf').onclick = () => document.body.classList.toggle('menue-offen');
+
+/* ---------------- Suche ---------------- */
+const TYPEN = [['alle', 'Alle'], ['zone', 'Zonen'], ['ort', 'Städte & Orte'], ['dungeon', 'Dungeons'], ['raid', 'Raids'], ['flug', 'Flugpunkte'], ['reise', 'Reisen']];
+let suchTyp = 'alle';
+const INDEX = [];
+function baueIndex() {
+  O.zonen.forEach(z => INDEX.push({ typ: 'zone', name: z.name, info: z.stufe ? 'Stufe ' + stufeTxt(z.stufe) : 'Zone', pos: z.label, s: 5, eintrag: { art: 'zone', ...z }, ebene: 'zonen' }));
+  O.hauptstaedte.forEach(h => INDEX.push({ typ: 'ort', name: h.name, info: 'Hauptstadt', pos: h.pos, s: 12, eintrag: { art: 'stadt', ...h }, ebene: 'hauptstaedte' }));
+  O.siedlungen.forEach(o => INDEX.push({ typ: 'ort', name: o.name, info: 'Ort', pos: o.pos, s: 9, ebene: 'siedlungen' }));
+  O.instanzen.forEach(i => {
+    if (!i.pos) return;
+    const typ = i.typ === 'komplex' ? 'raid' : i.typ;
+    INDEX.push({ typ, name: i.name, info: (i.typ === 'raid' ? 'Raid' : i.typ === 'komplex' ? 'Instanzen' : 'Dungeon') + (i.stufe ? ' · ' + stufeTxt(i.stufe) : ''), pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: i.typ === 'dungeon' ? 'dungeons' : 'raids' });
+    (i.teile || []).forEach(t => INDEX.push({ typ: t.typ, name: t.name, info: 'im ' + i.name, pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: t.typ === 'dungeon' ? 'dungeons' : 'raids' }));
+  });
+  O.flugpunkte.forEach(f => INDEX.push({ typ: 'flug', name: f.name, info: 'Flugpunkt · ' + fraktionName[f.fraktion], pos: f.pos, s: 8, eintrag: { art: 'flug', ...f }, ebene: 'flugpunkte', fraktion: f.fraktion }));
+  O.reisen.forEach(r => INDEX.push({ typ: 'reise', name: r.name, info: r.zone, pos: r.pos, s: 9, eintrag: { ...r, art2: r.art, art: 'reise' }, ebene: r.art === 'portal' ? 'portale' : 'schiffe', fraktion: r.fraktion }));
+  INDEX.forEach(x => x.n = norm(x.name));
+}
+function suche() {
+  const q = norm($('#suche').value.trim());
+  const ul = $('#treffer');
+  if (!q) { ul.innerHTML = ''; return; }
+  const treffer = INDEX.filter(x => (suchTyp === 'alle' || x.typ === suchTyp) && x.n.includes(q))
+    .sort((a, b) => (a.n.startsWith(q) ? 0 : 1) - (b.n.startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name, 'de')).slice(0, 40);
+  ul.innerHTML = treffer.length ? treffer.map((t, i) => `<li data-i="${INDEX.indexOf(t)}">${esc(t.name)} <small>${esc(t.info)}</small></li>`).join('') : '<li><small>Nichts gefunden</small></li>';
+  ul.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => springe(INDEX[+li.dataset.i]));
+}
+function springe(t) {
+  if (t.ebene && !Z.ebenen.has(t.ebene)) { Z.ebenen.add(t.ebene); baueEbenen(); baueLinien(); }
+  if (t.fraktion && !sichtbarFuerFraktion(t.fraktion)) meldung(`Hinweis: ${t.name} gehört zur ${fraktionName[t.fraktion]} – oben umschalten, um ihn auf der Karte zu sehen.`);
+  gehZu(t.pos[0], t.pos[1], Math.max(Z.s, t.s));
+  if (t.eintrag) setTimeout(() => zeigeInfo(t.eintrag), 460);
+  document.body.classList.remove('menue-offen');
+  setTimeout(aktualisiereSichtbarkeit, 480);
+}
+$('#suche-filter').innerHTML = TYPEN.map(([k, n]) => `<button data-typ="${k}" class="${k === 'alle' ? 'aktiv' : ''}">${n}</button>`).join('');
+document.querySelectorAll('#suche-filter button').forEach(b => b.onclick = () => { suchTyp = b.dataset.typ; markiereAktiv('#suche-filter', 'typ', suchTyp); suche(); });
+$('#suche').addEventListener('input', suche);
+$('#suche').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = $('#treffer li[data-i]'); if (li) li.click(); } });
+
+/* ---------------- Teilen-Link (Ansicht im Adress-Anker) ---------------- */
+let hashTimer = null;
+function merkeHash() {
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => {
+    const cx = (karte.clientWidth / 2 - Z.tx) / Z.s, cy = (karte.clientHeight / 2 - Z.ty) / Z.s;
+    const p = new URLSearchParams();
+    p.set('v', `${cx.toFixed(1)},${cy.toFixed(1)},${(Z.s / fit()).toFixed(2)}`);
+    if (Z.design !== 'ingame') p.set('d', Z.design);
+    if (Z.fraktion !== 'allianz') p.set('f', Z.fraktion);
+    if (Z.preset) { if (Z.preset !== 'normal') p.set('p', Z.preset); } else p.set('e', [...Z.ebenen].join(','));
+    history.replaceState(null, '', '#' + p.toString());
+  }, 250);
+}
+function leseHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('d') && ['ingame', 'holz', 'pergament', 'nacht'].includes(p.get('d'))) Z.design = p.get('d');
+  if (p.get('f') === 'horde') Z.fraktion = 'horde';
+  if (p.get('p') && PRESETS[p.get('p')]) { Z.preset = p.get('p'); Z.ebenen = new Set(PRESETS[Z.preset]); }
+  if (p.get('e')) { Z.preset = null; Z.ebenen = new Set(p.get('e').split(',').filter(x => EBENEN.some(e => e.id === x))); }
+  const v = (p.get('v') || '').split(',').map(Number);
+  return v.length === 3 && v.every(isFinite) ? v : null;
+}
+function meldung(t) { const m = $('#meldung'); m.textContent = t; m.hidden = false; clearTimeout(m._t); m._t = setTimeout(() => m.hidden = true, 3500); }
+$('#teilen').onclick = async () => {
+  merkeHash();
+  setTimeout(async () => {
+    try { await navigator.clipboard.writeText(location.href); meldung('Link kopiert – er öffnet genau diese Ansicht.'); }
+    catch { prompt('Link zum Kopieren:', location.href); }
+  }, 300);
+};
+
+/* ---------------- Start ---------------- */
+$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>Neue Raids: Dungeon- &amp; Raid-Atlas des Teams. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
+const v = leseHash();
+document.body.className = `design-${Z.design} fraktion-${Z.fraktion}`;
+markiereAktiv('#design-wahl', 'design', Z.design);
+markiereAktiv('.fraktion-schalter', 'fraktion', Z.fraktion);
+markiereAktiv('#stufen-wahl', 'preset', Z.preset);
+baueBilder(); baueMarker(); baueLinien(); baueEbenen(); baueIndex();
+(function starteAnsicht() {
+  if (!karte.clientWidth || !karte.clientHeight) { requestAnimationFrame(starteAnsicht); return; }  // Layout noch nicht fertig
+  if (v) gehZu(v[0], v[1], v[2] * fit(), false); else ganzAzeroth(false);
+  aktualisiereSichtbarkeit();
+})();
+})();

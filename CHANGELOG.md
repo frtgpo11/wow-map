@@ -4,3 +4,5 @@
 - Projekt angelegt (nach _vorlage), Stilfotos nach referenz/holzkarte verschoben.
 - wow.export 0.2.21 nach C:\Daten\Projekte\Tools\wow.export installiert.
 - Git-Repo angelegt (Remote frtgpo11/wow-map, eigener Deploy-Key), DB2-Tabellen des Forever-Builds geladen.
+- Kartengrafik aus dem lokalen Client (deutsch), Build-Skripte in werkzeuge/.
+- Erste Version der Seite in docs/: Ingame-, Holz-, Pergament- und Nachtdesign; Ebenen, Allianz/Horde, Suche, Teilen-Link, Handyansicht.

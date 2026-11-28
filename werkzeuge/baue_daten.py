@@ -1,0 +1,215 @@
+"""Baut docs/daten/orte.js (window.ORTE) aus Client-Tabellen (DB2, Build 1.60.1.71139, deDE),
+Leatrix-Maps-Fakten (daten/abgeleitet/leatrix.json) und redaktionellen Ergänzungen (daten/ergaenzungen.json).
+
+Alle Positionen in Azeroth-Pixeln (1002 x 668), passend zu docs/daten/karten.js.
+"""
+import csv, json, os, math, re
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+PROJ = os.path.join(HIER, '..')
+DB = os.path.join(PROJ, 'daten', 'roh', 'db2')
+W, H = 1002, 668
+BUILD = '1.60.1.71139'
+
+
+def rows(t):
+    return list(csv.DictReader(open(os.path.join(DB, t + '.csv'), encoding='utf-8')))
+
+
+def lade_js(pfad, var):
+    s = open(pfad, encoding='utf-8').read()
+    return json.loads(s[s.index('=') + 1:s.rindex(';')])
+
+
+K = lade_js(os.path.join(PROJ, 'docs', 'daten', 'karten.js'), 'KARTEN')
+LX = json.load(open(os.path.join(PROJ, 'daten', 'abgeleitet', 'leatrix.json'), encoding='utf-8'))
+ERG = json.load(open(os.path.join(PROJ, 'daten', 'ergaenzungen.json'), encoding='utf-8'))
+
+uimaps = {r['ID']: r for r in rows('UiMap')}
+rects = {str(e['id']): e['rect'] for e in K['zonen'] + K['staedte'] + K['kontinente']}
+az = {r['MapID']: r for r in rows('UiMapAssignment') if r['UiMapID'] == '947'}
+
+
+def zone_zu_az(uimap, x, y):
+    r = rects.get(str(uimap))
+    if not r or x is None or y is None:
+        return None
+    return [round(r[0] + x / 100 * r[2], 2), round(r[1] + y / 100 * r[3], 2)]
+
+
+def welt_zu_az(mapid, x, y):
+    a = az.get(str(mapid))
+    if not a:
+        return None
+    f = lambda k: float(a[k])
+    u = f('UiMin_0') + (f('Region_4') - y) / (f('Region_4') - f('Region_1')) * (f('UiMax_0') - f('UiMin_0'))
+    v = f('UiMin_1') + (f('Region_3') - x) / (f('Region_3') - f('Region_0')) * (f('UiMax_1') - f('UiMin_1'))
+    return [round(u * W, 2), round(v * H, 2)]
+
+
+def zonenname(uimap):
+    u = uimaps.get(str(uimap))
+    return u['Name_lang'] if u else None
+
+
+def fraktion_zone(uimap):
+    """FactionGroupMask der Zone (AreaTable über UiMapAssignment.AreaID): 2 = Allianz, 4 = Horde."""
+    a = next((r for r in rows('UiMapAssignment') if r['UiMapID'] == str(uimap)), None)
+    if not a:
+        return 'umkaempft'
+    at = next((r for r in rows('AreaTable') if r['ID'] == a['AreaID']), None)
+    m = int(at['FactionGroupMask']) if at else 0
+    return {2: 'allianz', 4: 'horde'}.get(m, 'umkaempft')
+
+
+def schwerpunkt(bild):
+    from PIL import Image
+    im = Image.open(os.path.join(PROJ, 'docs', bild)).getchannel('A').resize((100, 67))
+    sx = sy = n = 0
+    for y in range(67):
+        for x in range(100):
+            if im.getpixel((x, y)) > 200:
+                sx += x; sy += y; n += 1
+    return (sx / n / 100, sy / n / 67) if n else (0.5, 0.5)
+
+
+def main():
+    q_client = f'Spielclient WoW Forever {BUILD} (deDE)'
+    q_lx = LX['quelle']
+    O = {'stand': ERG['stand'], 'quellen': {'client': q_client, 'leatrix': q_lx}, 'zonen': [], 'hauptstaedte': [],
+         'siedlungen': [], 'instanzen': [], 'flugpunkte': [], 'flugrouten': [], 'reisen': [], 'geistheiler': []}
+
+    # --- Zonen ---------------------------------------------------------------
+    for z in K['zonen']:
+        st = LX['stufen'].get(str(z['id']), {})
+        cx, cy = schwerpunkt(z['bild'])
+        r = z['rect']
+        O['zonen'].append({'id': z['id'], 'name': z['name'], 'kontinent': z['kontinent'],
+                           'stufe': [st.get('min'), st.get('max')] if st.get('min') else None,
+                           'angeln': st.get('angeln'), 'fraktion': fraktion_zone(z['id']),
+                           'label': [round(r[0] + cx * r[2], 2), round(r[1] + cy * r[3], 2)],
+                           'neu': z['id'] in ERG['neue_zonen'], 'schematisch': z.get('schematisch', False)})
+
+    # --- Hauptstädte -----------------------------------------------------------
+    for s in K['staedte']:
+        r = s['rect']
+        fr = ERG['hauptstaedte'][str(s['id'])]
+        O['hauptstaedte'].append({'id': s['id'], 'name': s['name'], 'fraktion': fr,
+                                  'pos': [round(r[0] + r[2] / 2, 2), round(r[1] + r[3] / 2, 2)], 'bild': s['bild'], 'rect': r})
+
+    # --- Siedlungen (AreaPOI: 4 = Ort, 6 = Dorf; 5 = Hauptstadt wird oben behandelt) ---
+    for p in rows('AreaPOI'):
+        if p['Icon'] not in ('4', '6') or p['ContinentID'] not in ('0', '1'):
+            continue
+        pos = welt_zu_az(p['ContinentID'], float(p['Pos_0']), float(p['Pos_1']))
+        O['siedlungen'].append({'name': p['Name_lang'], 'pos': pos, 'gross': p['Icon'] == '4'})
+
+    # --- Instanzen ---------------------------------------------------------------
+    lx_inst = [e for e in LX['symbole'] if e['typ'] in ('Dungeon', 'Raid', 'Dunraid')]
+    for i in ERG['instanzen']:
+        e = None
+        if i.get('leatrix'):
+            e = next((x for x in lx_inst if x['name'] == i['leatrix']), None)
+            if not e:
+                raise SystemExit('Leatrix-Eintrag fehlt: ' + i['leatrix'])
+        pos = zone_zu_az(e['karte'], e['x'], e['y']) if e else None
+        quelle = q_lx if e else None
+        if i.get('welt'):
+            m, x, y = i['welt']
+            pos, quelle = welt_zu_az(m, x, y), q_client + ' – ' + i.get('quelle_welt', '')
+        if i.get('zonenpos'):
+            uid, x, y = i['zonenpos']
+            pos, quelle = zone_zu_az(uid, x, y), i.get('quelle', 'Dungeon- & Raid-Atlas (Team)')
+        eintrag = {k: v for k, v in i.items() if k not in ('leatrix', 'zonenpos', 'welt', 'quelle_welt')}
+        eintrag['pos'] = pos
+        eintrag['quelle'] = quelle
+        if e and 'stufe' not in i and e.get('stufe'):
+            eintrag['stufe'] = [int(v) if v else None for v in e['stufe']]
+        if e and 'zone' not in i:
+            eintrag['zone'] = zonenname(e['karte'])
+        O['instanzen'].append(eintrag)
+
+    # --- Flugpunkte (Leatrix) + Routen (Client TaxiPath/TaxiPathNode) ---------------
+    tn = rows('TaxiNodes')
+    knoten = {}
+    for t in tn:
+        if t['ContinentID'] in ('0', '1'):
+            knoten[t['ID']] = welt_zu_az(t['ContinentID'], float(t['Pos_0']), float(t['Pos_1']))
+    fp_ids = {}
+    for e in LX['symbole']:
+        if not e['typ'].startswith('Flight'):
+            continue
+        pos = zone_zu_az(e['karte'], e['x'], e['y'])
+        if not pos:
+            continue
+        best = min(knoten.items(), key=lambda kv: math.dist(kv[1], pos))
+        fr = {'FlightA': 'allianz', 'FlightH': 'horde', 'FlightN': 'neutral'}[e['typ']]
+        tid = best[0] if math.dist(best[1], pos) < 2.5 else None
+        O['flugpunkte'].append({'name': e['name'], 'fraktion': fr, 'pos': pos, 'taxi': int(tid) if tid else None})
+        if tid:
+            fp_ids.setdefault(tid, set()).add(fr)
+    pfade = {}
+    for p in rows('TaxiPathNode'):
+        pfade.setdefault(p['PathID'], []).append(p)
+    gesehen = set()
+    for tp in rows('TaxiPath'):
+        a, b = tp['FromTaxiNode'], tp['ToTaxiNode']
+        if a not in fp_ids or b not in fp_ids:
+            continue
+        frs = fp_ids[a] | fp_ids[b]
+        fr = 'neutral' if frs == {'neutral'} else ('allianz' if 'allianz' in frs and 'horde' not in frs else
+                                                   'horde' if 'horde' in frs and 'allianz' not in frs else 'beide')
+        schluessel = tuple(sorted((a, b)))
+        if schluessel in gesehen:
+            continue
+        gesehen.add(schluessel)
+        pts = sorted(pfade.get(tp['ID'], []), key=lambda p: int(p['NodeIndex']))
+        linie = [welt_zu_az(p['ContinentID'], float(p['Loc_0']), float(p['Loc_1'])) for p in pts if p['ContinentID'] in ('0', '1')]
+        linie = [linie[i] for i in range(0, len(linie), 3)] + linie[-1:]  # ausdünnen
+        O['flugrouten'].append({'von': int(a), 'nach': int(b), 'fraktion': fr, 'linie': linie})
+
+    # --- Schiffe, Zeppeline, Bahn, Portale -----------------------------------------------
+    art = lambda n: 'zeppelin' if n.startswith('Zeppelin') else 'bahn' if n.startswith('Bahn') else 'portal' if n.startswith('Portal') else 'boot'
+    for e in LX['symbole']:
+        if not (e['typ'].startswith('Travel') or e['typ'].startswith('Portal')):
+            continue
+        fr = {'A': 'allianz', 'H': 'horde', 'N': 'neutral'}[e['typ'][-1]]
+        O['reisen'].append({'art': art(e['name']), 'name': e['name'], 'fraktion': fr, 'pos': zone_zu_az(e['karte'], e['x'], e['y']),
+                            'zone': zonenname(e['karte']), 'zone_id': e['karte'], 'zielzone': e.get('ziel')})
+    # Verbindungslinien: Anleger A (Zone a -> b) mit Gegenstück B (Zone b -> a, gleiche Art) verbinden
+    O['reiselinien'] = []
+    paare = set()
+    for i, r in enumerate(O['reisen']):
+        if not r['zielzone']:
+            continue
+        kand = [(j, q) for j, q in enumerate(O['reisen']) if j != i and q['art'] == r['art']
+                and q['zone_id'] == r['zielzone'] and q['zielzone'] == r['zone_id']]
+        if not kand:  # Rundrouten (z. B. Southshore -> Auberdine -> Menethil): nächster Anleger gleicher Art in der Zielzone
+            kand = [(j, q) for j, q in enumerate(O['reisen']) if j != i and q['art'] == r['art'] and q['zone_id'] == r['zielzone']]
+        if kand:
+            j, q = min(kand, key=lambda jq: math.dist(jq[1]['pos'], r['pos']))
+            key = tuple(sorted((i, j)))
+            if key not in paare:
+                paare.add(key)
+                O['reiselinien'].append({'art': r['art'], 'fraktion': r['fraktion'] if r['fraktion'] == q['fraktion'] else 'neutral',
+                                         'linie': [r['pos'], q['pos']], 'name': r['name']})
+        elif r['art'] == 'portal':
+            ziel = next((h['pos'] for h in O['hauptstaedte'] if h['id'] == r['zielzone']), None)
+            if ziel:
+                O['reiselinien'].append({'art': 'portal', 'fraktion': r['fraktion'], 'linie': [r['pos'], ziel], 'name': r['name']})
+        else:
+            print('ohne Gegenstück:', r['name'], r['zone'])
+
+    # --- Geistheiler -------------------------------------------------------------------
+    for e in LX['symbole']:
+        if e['typ'] == 'Spirit':
+            O['geistheiler'].append({'pos': zone_zu_az(e['karte'], e['x'], e['y']), 'zone': zonenname(e['karte'])})
+
+    with open(os.path.join(PROJ, 'docs', 'daten', 'orte.js'), 'w', encoding='utf-8') as fh:
+        fh.write('// automatisch erzeugt von werkzeuge/baue_daten.py – Ergänzungen in daten/ergaenzungen.json\n')
+        fh.write('window.ORTE = ' + json.dumps(O, ensure_ascii=False) + ';\n')
+    print({k: len(v) for k, v in O.items() if isinstance(v, list)})
+
+
+if __name__ == '__main__':
+    main()

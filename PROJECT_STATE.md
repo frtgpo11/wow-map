@@ -47,5 +47,10 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Computer-Use ist in dieser Sitzung nicht verfügbar; Datenweg läuft ohne GUI über wago.tools.
 
+## Vorschläge (30.11.2026, nach Ansicht von warcraftmaps.com/worldmap und wowforevermap.com)
+- Design „Gelände“: Draufsicht aus den Minimap-Kacheln des Forever-Clients (wie die Ansicht auf wowforevermap.com), scharf bis tief hinein.
+- Design „Gemälde“: eigener Stil in Richtung warcraftmaps.com (dunkles, strukturiertes Meer, gemalter Mahlstrom, kräftiges Gelände) – eigene Umsetzung, keine Übernahme ihrer Grafik.
+- Funktionen: „Meine Stufe“ → passende Zonen hervorheben; Reiseplaner A→B (Flug, Boot, Zeppelin); Zonengrenzen ein/aus; Höhlen/Untergrund; Briefkästen; Sammelpunkte (Kräuter/Erz) als Flächen; Startdialog „Was willst du tun?“; Tastenkürzel-Legende.
+
 ## Zurückgestellt
 - Reiseplaner A→B (nur falls wenig Aufwand).

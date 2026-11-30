@@ -22,7 +22,10 @@ python werkzeuge/hole_kacheln.py      # Kartenkacheln aus dem Client (deutsch)
 python werkzeuge/baue_karten.py       # Ingame-Karten + docs/daten/karten.js
 python werkzeuge/lies_leatrix.py      # Fakten aus Leatrix Maps
 python werkzeuge/baue_daten.py        # docs/daten/orte.js
-python werkzeuge/baue_designs.py      # Holz-, Pergament-, Nachtkarte
+python werkzeuge/baue_designs.py      # Holz-, Pergament-, Nachtkarte (8-fach, Kacheln; ~6 GB RAM)
+python werkzeuge/hole_minimap.py      # Gelände-Kacheln (Minimap) aus dem Client
+python werkzeuge/baue_gelaende.py     # Gelände im Kartenraum zusammensetzen
+python werkzeuge/baue_gemaelde.py     # Design „Gemälde“
 ```
 Lokal testen: `python -m http.server 8765 --directory docs`.
 

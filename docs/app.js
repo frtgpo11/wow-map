@@ -115,6 +115,11 @@ function ladeKacheln(bereich = null) {
 /* Dekoration (Holzkarte): Rahmen mit Knotenecken, Titel, Kompass, Mahlstrom, Wappen */
 function baueDeko() {
   ebDeko.innerHTML = '';
+  if (Z.design === 'gemaelde') {   // nur Meeresnamen, gemalt-dezent
+    const m = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="Marcellus" font-style="italic" font-size="12" letter-spacing="2.5" fill="#d6e6ee" opacity=".72" style="paint-order:stroke" stroke="#0a1a2a" stroke-width="2.5" stroke-opacity=".45">${t}</text>`;
+    ebDeko.innerHTML = m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südsee') + m(500, 452, 'Der Mahlstrom');
+    return;
+  }
   if (Z.design !== 'holz' && Z.design !== 'pergament') return;
   const holz = Z.design === 'holz';
   const hell = holz ? '#ead7b0' : '#6b4a26', dunkel = holz ? '#4a2c14' : '#3b2412';
@@ -492,7 +497,7 @@ function merkeHash() {
 }
 function leseHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.get('d') && ['ingame', 'holz', 'pergament', 'nacht'].includes(p.get('d'))) Z.design = p.get('d');
+  if (p.get('d') && ['ingame', 'holz', 'pergament', 'nacht', 'gemaelde'].includes(p.get('d'))) Z.design = p.get('d');
   if (p.get('f') === 'horde') Z.fraktion = 'horde';
   if (p.get('p') && PRESETS[p.get('p')]) { Z.preset = p.get('p'); Z.ebenen = new Set(PRESETS[Z.preset]); }
   if (p.get('e')) { Z.preset = null; Z.ebenen = new Set(p.get('e').split(',').filter(x => EBENEN.some(e => e.id === x))); }

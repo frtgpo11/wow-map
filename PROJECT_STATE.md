@@ -37,6 +37,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Gasthäuser recherchieren (nicht in Leatrix/Client-Tabellen)
 - [ ] Berufe: Sammel-Rohstoffe als Flächen-Overlay je Zone; Stoff-/Drop-Suche (Gebiete/NPCs)
 - [x] Holz-, Pergament-, Nachtdesign in 8-facher Auflösung (Kacheln, nachgeladen beim Zoomen/Drucken), eingebrannte Client-Beschriftung aus der Gravur entfernt
+- [x] Design „Gemälde“ (30.11.2026): echtes Forever-Gelände aus den Minimap-Kacheln, gemaltes Meer, Mahlstrom-Wirbel, Relief – eigener Stil in Richtung warcraftmaps.com, keine fremde Grafik
 - [ ] Beschriftungen, die sich überlappen, entzerren (z. B. Orgrimmar / Ragefireabgrund)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
@@ -49,7 +50,6 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 
 ## Vorschläge (30.11.2026, nach Ansicht von warcraftmaps.com/worldmap und wowforevermap.com)
 - Design „Gelände“: Draufsicht aus den Minimap-Kacheln des Forever-Clients (wie die Ansicht auf wowforevermap.com), scharf bis tief hinein.
-- Design „Gemälde“: eigener Stil in Richtung warcraftmaps.com (dunkles, strukturiertes Meer, gemalter Mahlstrom, kräftiges Gelände) – eigene Umsetzung, keine Übernahme ihrer Grafik.
 - Funktionen: „Meine Stufe“ → passende Zonen hervorheben; Reiseplaner A→B (Flug, Boot, Zeppelin); Zonengrenzen ein/aus; Höhlen/Untergrund; Briefkästen; Sammelpunkte (Kräuter/Erz) als Flächen; Startdialog „Was willst du tun?“; Tastenkürzel-Legende.
 
 ## Zurückgestellt

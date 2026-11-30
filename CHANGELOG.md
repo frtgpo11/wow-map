@@ -1,5 +1,8 @@
 # Changelog
 
+## 30.11.2026
+- Neues Design „Gemälde“: Gelände aus den Minimap-Kacheln des Forever-Clients (werkzeuge/hole_minimap.py, baue_gelaende.py), malerisch bearbeitet mit dunklem Meer, Flachwasser, Gischt und Mahlstrom (baue_gemaelde.py); 8-fache Auflösung als Kacheln.
+
 ## 28.11.2026
 - Projekt angelegt (nach _vorlage), Stilfotos nach referenz/holzkarte verschoben.
 - wow.export 0.2.21 nach C:\Daten\Projekte\Tools\wow.export installiert.

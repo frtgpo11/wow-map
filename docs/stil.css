@@ -155,6 +155,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .design-pergament .ort { color: #3b2412; }
 .design-pergament .ebene-linien path.unterlage { stroke: #f1e2bc; opacity: .5; }
 .design-nacht { --label: #e6eef7; --gold-hell: #f2d48a; --meer-hg: #0e141e; }
+.design-gemaelde { --label: #fff6dc; --label-schatten: 0 0 3px #000, 0 0 7px #000c, 1px 1px 2px #000; --gold-hell: #ffd98a; --meer-hg: #0a1a2c;
+  --linie-flug: #ffe3a0; --linie-boot: #a8e6ff; }
+.design-gemaelde .zl .zn { letter-spacing: 1.5px; }
 
 /* ---------- Mobil ---------- */
 @media (max-width: 800px) {

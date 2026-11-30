@@ -34,8 +34,9 @@ const EBENEN = [
   { id: 'siedlungen', name: 'Orte & Dörfer', sym: SYM.ort('#f5ead0'), hinweis: 'ab mittlerem Zoom' },
   { id: 'dungeons', name: 'Dungeons', sym: SYM.dungeon(FARBE.dungeon) },
   { id: 'raids', name: 'Raids', sym: SYM.raid(FARBE.raid) },
-  { id: 'flugpunkte', name: 'Flugpunkte', sym: SYM.flug(FARBE.allianz) },
-  { id: 'flugrouten', name: 'Flugrouten', sym: '<svg viewBox="0 0 24 24"><path d="M3 18C8 6 16 6 21 10" fill="none" stroke="#e8c45a" stroke-width="2" stroke-dasharray="4 3"/></svg>' },
+  // Flugpunkte und -routen in der Farbe der gewählten Fraktion (Allianz blau, Horde rot)
+  { id: 'flugpunkte', name: 'Flugpunkte', get sym() { return SYM.flug(FARBE[Z.fraktion]); } },
+  { id: 'flugrouten', name: 'Flugrouten', get sym() { return `<svg viewBox="0 0 24 24"><path d="M3 18C8 6 16 6 21 10" fill="none" stroke="${FARBE[Z.fraktion]}" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`; } },
   { id: 'schiffe', name: 'Schiffe, Zeppeline & Bahn', sym: SYM.boot(FARBE.boot) },
   { id: 'portale', name: 'Portale', sym: SYM.portal(FARBE.portal) },
   { id: 'geistheiler', name: 'Geistheiler', sym: SYM.geist(FARBE.geist), hinweis: 'ab nahem Zoom' },
@@ -196,7 +197,7 @@ function mk(cls, pos, html, ebene, opts = {}) {
   el.style.left = pos[0] + 'px'; el.style.top = pos[1] + 'px';
   el.innerHTML = html;
   ebMarker.append(el);
-  const e = { el, ebene, fraktion: opts.fraktion, minS: opts.minS || 0, maxS: opts.maxS || Infinity, eintrag: opts.eintrag, nameAb: opts.nameAb };
+  const e = { el, pos, ebene, fraktion: opts.fraktion, minS: opts.minS || 0, maxS: opts.maxS || Infinity, eintrag: opts.eintrag, nameAb: opts.nameAb };
   if (opts.eintrag) el.addEventListener('click', ev => { ev.stopPropagation(); zeigeInfo(opts.eintrag); });
   elemente.push(e);
   return e;
@@ -243,11 +244,15 @@ function baueMarker() {
 
 /* ---------------- Linien ---------------- */
 function pfad(pts) { return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'); }
+/* Alle Routen liegen in einer Gruppe mit Maske: Unter Namen (Zonen, Städte, Orte, Symbolnamen) setzen die Linien aus.
+   Flugrouten zuerst (unten, dezent), darüber Schiff/Zeppelin/Bahn/Portal. */
+const MASKE_ID = 'namen-maske';
 function baueLinien() {
   let s = '';
   if (Z.ebenen.has('flugrouten')) {
     const r = O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion));
-    s += r.map(f => `<path class="flug unterlage" d="${pfad(f.linie)}"/><path class="flug" d="${pfad(f.linie)}"/>`).join('');
+    s += r.map(f => `<path class="flug f-${f.fraktion} unterlage" d="${pfad(f.linie)}"/>`).join('') +
+         r.map(f => `<path class="flug f-${f.fraktion}" d="${pfad(f.linie)}"/>`).join('');
   }
   for (const l of O.reiselinien) {
     const eb = l.art === 'portal' ? 'portale' : 'schiffe';
@@ -256,7 +261,35 @@ function baueLinien() {
     const d = `M${a[0]} ${a[1]}Q${mx - dy * 0.15} ${my + dx * 0.15} ${b[0]} ${b[1]}`;
     s += `<path class="${l.art} unterlage" d="${d}"/><path class="${l.art}" d="${d}"><title>${esc(l.name)}</title></path>`;
   }
-  ebLinien.innerHTML = s;
+  ebLinien.innerHTML = `<defs><mask id="${MASKE_ID}" maskUnits="userSpaceOnUse" x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}">` +
+    `<rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="#fff"/><g class="loecher"></g></mask></defs>` +
+    `<g mask="url(#${MASKE_ID})">${s}</g>`;
+  fuelleMaske(ebLinien, namenRechtecke(invFuer(Z.s)));
+}
+/* Symbolgröße relativ zur Karte bei Zoom s (wie --inv in zeichne()) */
+const invFuer = s => Math.min(1, Math.max(0.55, s / 1.8)) / s;
+/* Rechtecke aller sichtbaren Namen in Kartenpixeln. Rechnet mit den ungedrehten Maßen (offsetWidth …) und der
+   Marker-Transformation scale(inv) translate(-50%, -50%), damit es auch für den Druck (anderes inv) stimmt. */
+function namenRechtecke(inv) {
+  const r = [], rand = 2;
+  for (const e of elemente) {
+    const el = e.el;
+    if (el.style.display === 'none' || !el.offsetWidth) continue;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    let x, y, bw, bh;
+    if (el.classList.contains('mk')) {
+      const nm = el.querySelector('.nm');
+      if (!nm || !nm.offsetWidth) continue;
+      x = nm.offsetLeft - w / 2; y = nm.offsetTop - h / 2; bw = nm.offsetWidth; bh = nm.offsetHeight;
+    } else { x = -w / 2; y = -h / 2; bw = w; bh = h; }
+    r.push([e.pos[0] + (x - rand) * inv, e.pos[1] + (y - rand) * inv, (bw + 2 * rand) * inv, (bh + 2 * rand) * inv]);
+  }
+  return r;
+}
+function fuelleMaske(svg, rechtecke) {
+  const g = svg.querySelector('mask .loecher');
+  if (g) g.innerHTML = rechtecke.map(([x, y, w, h]) =>
+    `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${(h / 3).toFixed(2)}" fill="#000"/>`).join('');
 }
 
 /* ---------------- Sichtbarkeit ---------------- */
@@ -272,6 +305,7 @@ function aktualisiereSichtbarkeit() {
     if (e.zone) { e.el.className = 'zl ' + beziehung(e.zone.fraktion); e.el.style.display = an ? '' : 'none'; }
   }
   document.querySelectorAll('.stadtkarte').forEach(im => { im.style.opacity = Math.max(0, Math.min(1, (s - 10) / 4)); });
+  fuelleMaske(ebLinien, namenRechtecke(invFuer(s)));
 }
 
 /* ---------------- Ansicht ---------------- */
@@ -288,7 +322,7 @@ function zeichne() {
     rafAusstehend = false;
     begrenze();
     welt.style.transform = `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.s})`;
-    welt.style.setProperty('--inv', Math.min(1, Math.max(0.55, Z.s / 1.8)) / Z.s);  // Symbole in der Übersicht etwas kleiner
+    welt.style.setProperty('--inv', invFuer(Z.s));  // Symbole in der Übersicht etwas kleiner
     welt.style.setProperty('--linv', 1 / Z.s);
     ebDeko.style.display = Z.s > 5 ? 'none' : '';   // Rahmen/Wappen nur in der Übersicht (stark vergrößert überfordert das SVG den Browser)
     ladeKacheln();
@@ -746,11 +780,16 @@ function baueDruck(opt) {
   for (const sd of d.seiten) {
     const sEq = sd.s / d.m;                       // entspricht diesem Bildschirm-Zoom → gleiche Inhaltsdichte
     Z.s = sEq; aktualisiereSichtbarkeit();
+    const invDruck = invFuer(sEq) * sEq * d.m / sd.s;   // Symbolfaktor wie am Bildschirm bei sEq, mal Formatfaktor m
+    const loecher = namenRechtecke(invDruck);   // Namen sind im Druck um d.m größer → eigene Maske je Seite
     const w = welt.cloneNode(true);
     w.removeAttribute('id'); w.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    { const mid = `${MASKE_ID}-druck-${d.seiten.indexOf(sd)}`, lin = w.querySelector('.ebene-linien');
+      lin.querySelector('mask')?.setAttribute('id', mid); lin.querySelector('g[mask]')?.setAttribute('mask', `url(#${mid})`);
+      fuelleMaske(lin, loecher); }
     w.querySelectorAll('.ebene-bild img').forEach(i => { i.style.display = ''; });   // im Druck alle Stufen (feinste liegt oben)
     w.style.transform = `translate(${sd.tx}px, ${sd.ty}px) scale(${sd.s})`;
-    w.style.setProperty('--inv', Math.min(1, Math.max(0.55, sEq / 1.8)) * d.m / sd.s);
+    w.style.setProperty('--inv', invDruck);
     w.style.setProperty('--linv', d.m / sd.s);
     const seite = document.createElement('div');
     seite.className = 'seite';
@@ -810,4 +849,5 @@ baueBilder(); baueMarker(); baueLinien(); baueEbenen(); baueIndex(); markListe()
   if (v) gehZu(v[0], v[1], v[2] * fit(), false); else ganzAzeroth(false);
   aktualisiereSichtbarkeit();
 })();
+document.fonts.ready.then(() => fuelleMaske(ebLinien, namenRechtecke(invFuer(Z.s))));  // Namen ändern mit der Schrift ihre Breite
 })();

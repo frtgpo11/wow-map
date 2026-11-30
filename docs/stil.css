@@ -24,8 +24,12 @@
   --label: #fff3cf;
   --label-schatten: 0 0 3px #000, 0 0 6px #000, 1px 1px 2px #000;
   --linie-flug: #ffe08a;
+  --linie-flug-allianz: #9cc6ff;   /* Flugrouten in Fraktionsfarben wie die Flugpunkte, hell genug fürs Gelände */
+  --linie-flug-horde: #ff7a6e;
+  --linie-flug-neutral: #ffd35a;
   --linie-boot: #8fe3ff;
   --linie-zepp: #ffb36b;
+  --linie-bahn: #d8d8d8;
   --linie-portal: #d98cff;
   --dungeon: #4fd1ff;
   --raid: #ff8c3a;
@@ -87,13 +91,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ebene-bild { isolation: isolate; z-index: 0; }
 .ebene-bild img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .ebene-deko, .ebene-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ebene-linien path { fill: none; stroke-linecap: round; --i: var(--linv, 1); }
-.ebene-linien .flug { stroke: var(--linie-flug); stroke-width: calc(1.6px * var(--i)); stroke-dasharray: calc(5px * var(--i)) calc(4px * var(--i)); opacity: .8; }
-.ebene-linien .boot { stroke: var(--linie-boot); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(8px * var(--i)) calc(5px * var(--i)); }
-.ebene-linien .zeppelin { stroke: var(--linie-zepp); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(2px * var(--i)) calc(5px * var(--i)); }
-.ebene-linien .bahn { stroke: #cfcfcf; stroke-width: calc(2.4px * var(--i)); }
-.ebene-linien .portal { stroke: var(--linie-portal); stroke-width: calc(2.2px * var(--i)); stroke-dasharray: calc(1px * var(--i)) calc(6px * var(--i)); }
-.ebene-linien path.unterlage { stroke: #000; stroke-width: calc(4px * var(--i)); opacity: .35; stroke-dasharray: none; }
+/* Routen – Zoomregel (Beschluss 30.11.2026): Die Stärke hängt an der Karte (--w in Kartenpixeln, ausgelegt auf A0 quer:
+   1 Kartenpixel ≈ 1,19 mm) und wächst beim Zoomen mit. Am Bildschirm gilt eine Untergrenze (--min) und eine Obergrenze (--max)
+   in Bildschirm-px; --i (= --linv = 1/Zoom, im Druck Formatfaktor/Maßstab) rechnet sie in Kartenpixel um.
+   Strichmuster in Vielfachen der Stärke, damit jede Art auch ohne Farbe erkennbar bleibt. */
+.ebene-linien path { fill: none; stroke-linecap: round; --i: var(--linv, 1);
+  --sw: clamp(calc(var(--min) * var(--i) * 1px), calc(var(--w) * 1px), calc(var(--max) * var(--i) * 1px)); stroke-width: var(--sw); }
+.ebene-linien .flug { --w: .6; --min: 1.3; --max: 3.5; stroke: var(--linie-flug-allianz); opacity: .85;
+  stroke-dasharray: calc(var(--sw) * 3) calc(var(--sw) * 2.5); }
+.ebene-linien .flug.f-horde { stroke: var(--linie-flug-horde); }
+.ebene-linien .flug.f-neutral { stroke: var(--linie-flug-neutral); }
+.ebene-linien .boot { --w: 1.1; --min: 2; --max: 6; stroke: var(--linie-boot); opacity: .9;
+  stroke-dasharray: calc(var(--sw) * 5) calc(var(--sw) * 3); }
+.ebene-linien .zeppelin { --w: 1.1; --min: 2; --max: 6; stroke: var(--linie-zepp); opacity: .9;
+  stroke-dasharray: calc(var(--sw) * 5) calc(var(--sw) * 2.2) calc(var(--sw) * .01) calc(var(--sw) * 2.2); }
+.ebene-linien .bahn { --w: 1.2; --min: 2.2; --max: 6; stroke: var(--linie-bahn); opacity: .9; }
+.ebene-linien .portal { --w: 1; --min: 2; --max: 5; stroke: var(--linie-portal); opacity: .9;
+  stroke-dasharray: calc(var(--sw) * .01) calc(var(--sw) * 2.2); }
+.ebene-linien path.unterlage { stroke: #000; stroke-width: calc(var(--sw) * 2); opacity: .3; stroke-dasharray: none; }
+.ebene-linien path.flug.unterlage { opacity: .45; }
 
 /* Marker: werden mit 1/Zoom gegenskaliert und bleiben gleich groß */
 .mk { position: absolute; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; pointer-events: auto; cursor: pointer;
@@ -163,7 +179,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .design-pergament .ebene-linien path.unterlage { stroke: #f1e2bc; opacity: .5; }
 .design-nacht { --label: #e6eef7; --gold-hell: #f2d48a; --meer-hg: #0e141e; }
 .design-gemaelde { --label: #fff6dc; --label-schatten: 0 0 3px #000, 0 0 7px #000c, 1px 1px 2px #000; --gold-hell: #ffd98a; --meer-hg: #0a1a2c;
-  --linie-flug: #ffe3a0; --linie-boot: #a8e6ff; }
+  --linie-flug: #ffe3a0; --linie-boot: #eef6ff; }
 .design-gemaelde .zl .zn { letter-spacing: 1.5px; }
 .design-holzfoto { --meer-hg: #2e6f86; --linie-flug: #fff0b8; }
 

@@ -50,11 +50,12 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Nur Gemälde ist wählbar (30.11.2026, `DESIGNS_AKTIV` in app.js); Knöpfe und Karten aller anderen Designs (inkl. Ingame und Holzkarte (Foto)) sind ausgeblendet, Dateien und Renderer bleiben erhalten.
 
 **(b) Routen und Flugpunkte**
-- [ ] Flugpunkte und Flugrouten sind zwei getrennt schaltbare Ebenen.
-- [ ] Fraktionsfarben: Allianz blau, Horde rot, neutral gelb; Allianz-Ansicht zeigt keine Horde-Flugpunkte/-routen.
-- [ ] Linienstärken folgen der Zoomregel (an der Karte, mit Unter- und Obergrenze) und sind auf A0 ausgelegt.
-- [ ] Jede Routenart (Flug, Schiff, Zeppelin, Bahn, Portal) ist auch ohne Farbe am Strich erkennbar.
-- [ ] Routen sind dezent, liegen unter Symbolen und Schrift und setzen an Namen aus.
+- [x] Flugpunkte und Flugrouten sind zwei getrennt schaltbare Ebenen.
+- [x] Fraktionsfarben: Allianz blau, Horde rot, neutral gelb; Allianz-Ansicht zeigt keine Horde-Flugpunkte/-routen (Legende färbt mit).
+- [x] Linienstärken folgen der Zoomregel (an der Karte, mit Unter- und Obergrenze) und sind auf A0 ausgelegt (A0: Schiff 1,3 mm, Bahn 1,4 mm, Portal 1,2 mm, Flug 0,7 mm).
+- [x] Jede Routenart ist auch ohne Farbe am Strich erkennbar: Flug kurz gestrichelt, Schiff lang gestrichelt, Zeppelin Strich-Punkt, Bahn durchgezogen, Portal gepunktet.
+- [x] Routen sind dezent, liegen unter Symbolen und Schrift und setzen an Namen aus (SVG-Maske, auch im Druck).
+- Hinweis: Die Flugpunkt-Symbole selbst sind noch klein – Größe und Ingame-Optik folgen in (c).
 
 **(c) Symbole und Schrift**
 - [ ] Musterblatt mit 3–4 freien WoW-nahen Schriften (plus Original lokal zum Vergleich) gezeigt, Auswahl getroffen.

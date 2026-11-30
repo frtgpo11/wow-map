@@ -39,8 +39,10 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
   - Größe: `--inv` (in `zeichne()`) hält die Symbole beim Zoomen bildschirmkonstant.
 - **Routen:**
   - `baueLinien()` zeichnet zu jeder Route einen Pfad `unterlage` (dunkler Schatten) und darüber die Linie.
-  - Stärke und Strichmuster stehen in `stil.css` bei `.ebene-linien .flug/.boot/.zeppelin/.bahn/.portal/.unterlage`. Die Werte sind in Bildschirm-px, multipliziert mit `--i` (= `--linv` = 1/Z.s), damit die Linien beim Zoomen gleich dick bleiben.
-  - Farben je Design: CSS-Variablen `--linie-flug/-boot/-zepp/-portal` in `.design-<name>`.
+  - Zoomregel (seit 30.11.2026): Jede Routenart hat in `stil.css` `--w` (Stärke in Kartenpixeln, ausgelegt auf A0 quer, 1 Kartenpixel ≈ 1,19 mm), `--min` und `--max` (Bildschirm-px). Daraus wird `--sw = clamp(min·--i, w, max·--i)`; `--i` = `--linv` = 1/Z.s (im Druck m/s). Strichmuster sind Vielfache von `--sw`.
+  - Flugrouten tragen die Klasse `f-<fraktion>`; Farben `--linie-flug-allianz/-horde/-neutral`.
+  - Lücken an Namen: Alle Routen liegen in `<g mask>`; `namenRechtecke(inv)` berechnet die Namensflächen aus den ungedrehten Maßen der Marker, `fuelleMaske()` schreibt sie in die Maske. Läuft in `aktualisiereSichtbarkeit()`, nach `baueLinien()` und je Druckseite mit eigener Masken-ID.
+  - Farben je Design: CSS-Variablen `--linie-flug/-boot/-zepp/-bahn/-portal` in `.design-<name>`.
 - **Designs:**
   - Knopfleiste in index.html, `setzeDesign()`, Klasse `design-<name>` an `body`. Dort hängen alle designspezifischen Farben (Variablen, Labels, Unterlage).
   - Namen: `ingame`, `holz`, `pergament`, `nacht`, `gemaelde`; dazu `holzfoto`, nur privat und nur lokal sichtbar.

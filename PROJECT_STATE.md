@@ -36,7 +36,8 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Eigene Markierungen: setzen (Knopf oder Rechtsklick), bearbeiten, verschieben, löschen; Browser-Speicher, Export/Import, im Teilen-Link und im Druck
 - [ ] Gasthäuser recherchieren (nicht in Leatrix/Client-Tabellen)
 - [ ] Berufe: Sammel-Rohstoffe als Flächen-Overlay je Zone; Stoff-/Drop-Suche (Gebiete/NPCs)
-- [ ] Holz-, Pergament-, Nachtdesign verfeinern (höhere Auflösung beim Hineinzoomen und für A1/A0-Druck; Ingame ist scharf)
+- [x] Holz-, Pergament-, Nachtdesign in 8-facher Auflösung (Kacheln, nachgeladen beim Zoomen/Drucken), eingebrannte Client-Beschriftung aus der Gravur entfernt
+- [ ] Beschriftungen, die sich überlappen, entzerren (z. B. Orgrimmar / Ragefireabgrund)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen

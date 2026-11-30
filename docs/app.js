@@ -84,7 +84,32 @@ function baueBilder() {
   } else {
     ebBild.append(bild(`karten/design_${Z.design}.webp`, [0, 0, W, H]));
   }
+  kachelnDa = new Set();
   baueDeko();
+  ladeKacheln();
+}
+
+/* Designs in voller Auflösung: Raster aus KACHELN x KACHELN Bildern (werkzeuge/baue_designs.py),
+   nur geladen, wenn die Übersicht (3 Pixel je Kartenpixel) nicht mehr reicht – und nur, was zu sehen ist. */
+const KACHELN = 8, KW = W / KACHELN, KH = H / KACHELN;
+let kachelnDa = new Set();
+function ladeKacheln(bereich = null) {
+  if (Z.design === 'ingame') return [];
+  if (!bereich) {
+    if (Z.s * (window.devicePixelRatio || 1) < 2.6) return [];
+    bereich = [-Z.tx / Z.s, -Z.ty / Z.s, karte.clientWidth / Z.s, karte.clientHeight / Z.s];
+  }
+  const neu = [];
+  const s0 = Math.max(0, Math.floor(bereich[0] / KW)), s1 = Math.min(KACHELN - 1, Math.floor((bereich[0] + bereich[2]) / KW));
+  const z0 = Math.max(0, Math.floor(bereich[1] / KH)), z1 = Math.min(KACHELN - 1, Math.floor((bereich[1] + bereich[3]) / KH));
+  for (let z = z0; z <= z1; z++) for (let sp = s0; sp <= s1; sp++) {
+    const k = sp + '_' + z;
+    if (kachelnDa.has(k)) continue;
+    kachelnDa.add(k);
+    const im = bild(`karten/design_${Z.design}/${k}.webp`, [sp * KW, z * KH, KW + 0.04, KH + 0.04], 'kachel');  // minimal überlappen gegen Haarlinien
+    ebBild.append(im); neu.push(im);
+  }
+  return neu;
 }
 
 /* Dekoration (Holzkarte): Rahmen mit Knotenecken, Titel, Kompass, Mahlstrom, Wappen */
@@ -229,6 +254,7 @@ function zeichne() {
     welt.style.transform = `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.s})`;
     welt.style.setProperty('--inv', Math.min(1, Math.max(0.55, Z.s / 1.8)) / Z.s);  // Symbole in der Übersicht etwas kleiner
     welt.style.setProperty('--linv', 1 / Z.s);
+    ladeKacheln();
     if (Math.abs(Math.log(Z.s / (letzteS || 1))) > 0.02) { aktualisiereSichtbarkeit(); letzteS = Z.s; }
     merkeHash();
   });
@@ -672,6 +698,7 @@ function baueDruck(opt) {
   const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('') +
     (Z.ebenen.has('zonen') ? `<span>Stufe: <i style="color:var(--freund)">freundlich</i> · <i style="color:var(--feind)">feindlich</i> · <i style="color:var(--umk)">umkämpft</i></span>` : '');
   const heute = new Date().toLocaleDateString('de-DE');
+  if (Z.design !== 'ingame') for (const sd of d.seiten) ladeKacheln([-sd.tx / sd.s, -sd.ty / sd.s, d.kw / sd.s, d.kh / sd.s]);  // volle Auflösung für den Druck
   const altS = Z.s;
   for (const sd of d.seiten) {
     const sEq = sd.s / d.m;                       // entspricht diesem Bildschirm-Zoom → gleiche Inhaltsdichte
@@ -706,7 +733,7 @@ function druckInfo() {
   const d = druckSeiten(o), [l, k] = FORMATE[o.format];
   const masse = o.inhalt === 'kleben' ? `2 Seiten ${o.format} hoch (${k} × ${l} mm), zusammen ${l} × ${2 * k} mm`
     : `1 Seite ${o.format} ${d.pw > d.ph ? 'quer' : 'hoch'} (${d.pw} × ${d.ph} mm)`;
-  const warn = Z.design !== 'ingame' && ['A1', 'A0'].includes(o.format) ? ' Hinweis: Das gewählte Design ist für dieses Format noch nicht ganz scharf, die Ingame-Karte schon.' : '';
+  const warn = Z.design !== 'ingame' && ['A1', 'A0'].includes(o.format) ? ' Hinweis: Große Formate laden die volle Auflösung nach, das dauert einen Moment.' : '';
   $('#druck-info').textContent = masse + '.' + warn;
 }
 $('#drucken').onclick = () => {

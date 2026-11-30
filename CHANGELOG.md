@@ -9,6 +9,7 @@
 - GitHub Pages eingeschaltet (frtgpo11.github.io/wow-map).
 - Ahn'Qiraj als „noch nicht verfügbar“ markiert (im Client, nicht spielbar, ohne Termin).
 - Ahn'Qiraj: Ruinen (20) und Tempel (40) mit Bosslisten aus dem Client (DungeonEncounter).
+- Designs Holz/Pergament/Nacht scharf bis A0: 8-fache Auflösung als 8×8-Kacheln, nur sichtbare werden nachgeladen; eingebrannte (teils englische) Beschriftung der Zonenkarten per Retusche aus der Gravur entfernt (werkzeuge/text_retusche.py).
 - Deutsche Namen statt englischer Client-Namen (Sturmwind, Eisenschmiede, Donnerfels, Unterstadt, Eschental, Winterquell, Mondlichtung, Düstermarschen, Vorgebirge des Hügellands, Süderstade, Schwarzfels …), Quelle warcraft.wiki.gg; Client-Namen bleiben suchbar.
 - Eigene Markierungen: 6 Symbole, 6 Farben, Notiz; Speicher im Browser, Export/Import als Datei, Teilen-Link mit Markierungen.
 - Druckfunktion: A4–A0, Ausschnitt, ganz Azeroth quer oder 2 Hochformatseiten zum Kleben; Fuß mit Gilde, Legende, Stand, Quellen.

@@ -158,6 +158,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .design-gemaelde { --label: #fff6dc; --label-schatten: 0 0 3px #000, 0 0 7px #000c, 1px 1px 2px #000; --gold-hell: #ffd98a; --meer-hg: #0a1a2c;
   --linie-flug: #ffe3a0; --linie-boot: #a8e6ff; }
 .design-gemaelde .zl .zn { letter-spacing: 1.5px; }
+.design-holzfoto { --meer-hg: #2e6f86; --linie-flug: #fff0b8; }
 
 /* ---------- Mobil ---------- */
 @media (max-width: 800px) {

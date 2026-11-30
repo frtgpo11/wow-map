@@ -431,6 +431,8 @@ function setzePreset(p) {
   baueEbenen(); baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
 }
 document.querySelectorAll('#design-wahl button').forEach(b => b.onclick = () => setzeDesign(b.dataset.design));
+// Holzkarte (Foto): privates Bild, liegt nur lokal (nicht auf GitHub) – Knopf nur zeigen, wenn die Datei da ist
+{ const probe = new Image(); probe.onload = () => { $('[data-design=holzfoto]').hidden = false; }; probe.src = 'karten/design_holzfoto.webp'; }
 document.querySelectorAll('.fraktion-schalter button').forEach(b => b.onclick = () => setzeFraktion(b.dataset.fraktion));
 document.querySelectorAll('#stufen-wahl button').forEach(b => b.onclick = () => setzePreset(b.dataset.preset));
 $('#menue-knopf').onclick = () => document.body.classList.toggle('menue-offen');
@@ -497,7 +499,7 @@ function merkeHash() {
 }
 function leseHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.get('d') && ['ingame', 'holz', 'pergament', 'nacht', 'gemaelde'].includes(p.get('d'))) Z.design = p.get('d');
+  if (p.get('d') && ['ingame', 'holz', 'pergament', 'nacht', 'gemaelde', 'holzfoto'].includes(p.get('d'))) Z.design = p.get('d');
   if (p.get('f') === 'horde') Z.fraktion = 'horde';
   if (p.get('p') && PRESETS[p.get('p')]) { Z.preset = p.get('p'); Z.ebenen = new Set(PRESETS[Z.preset]); }
   if (p.get('e')) { Z.preset = null; Z.ebenen = new Set(p.get('e').split(',').filter(x => EBENEN.some(e => e.id === x))); }

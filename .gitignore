@@ -6,3 +6,8 @@ daten/roh/kacheln/
 daten/abgeleitet/
 __pycache__/
 daten/roh/minimap/
+
+# Holzkarte (gekauftes Kunstwerk) – nur privat, nie veröffentlichen
+daten/privat/
+docs/karten/design_holzfoto.webp
+docs/karten/design_holzfoto/

@@ -39,3 +39,6 @@ Seitenleiste → „Drucken / Poster als PDF“: Format A4–A0 und Inhalt wähl
 
 ## Deutsche Namen
 Der deutsche Forever-Client nutzt für viele Orte englische Namen. `werkzeuge/baue_daten.py` ersetzt sie nach `daten/deutsche_namen.json` (nur belegte Übersetzungen); der Client-Name bleibt in `name_client` und ist suchbar.
+
+## Holzkarte (Foto) – nur privat
+Foto der gekauften Holzkarte, nur für den eigenen Rechner (nicht veröffentlichen). Bau: `python werkzeuge/baue_holzfoto_stapel.py` (Fotos ausrichten, stapeln, entzerren → `daten/privat/holzfoto_gerade.jpg`), dann `python werkzeuge/baue_holzfoto.py`. Die Ausgabe liegt in `docs/karten/design_holzfoto*` und ist per `.gitignore` ausgeschlossen; der Knopf „Holzkarte (Foto)“ erscheint nur, wenn diese Dateien da sind. Zum Öffnen `docs\index.html` lokal starten.

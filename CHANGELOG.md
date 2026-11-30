@@ -1,6 +1,7 @@
 # Changelog
 
 ## 30.11.2026
+- Privates Design „Holzkarte (Foto)“ aus den eigenen Fotos (werkzeuge/baue_holzfoto_stapel.py, baue_holzfoto.py); Bilder nur lokal, nicht im Repository.
 - Neues Design „Gemälde“: Gelände aus den Minimap-Kacheln des Forever-Clients (werkzeuge/hole_minimap.py, baue_gelaende.py), malerisch bearbeitet mit dunklem Meer, Flachwasser, Gischt und Mahlstrom (baue_gemaelde.py); 8-fache Auflösung als Kacheln.
 
 ## 28.11.2026

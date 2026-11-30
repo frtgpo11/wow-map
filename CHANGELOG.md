@@ -1,6 +1,8 @@
 # Changelog
 
 ## 30.11.2026
+- Grilling zum ersten fertigen Design: Gemälde als A0-Poster, Beschlüsse und Abnahme-Checkliste in PROJECT_STATE.md.
+- Schritt (a): Designwahl ausgeblendet, nur noch Gemälde (Standard). Steuerung über `DESIGNS_AKTIV` in app.js; Dateien und Renderer der übrigen Designs bleiben. Alte Teilen-Links auf andere Designs landen bei Gemälde.
 - Übergabe für schlanke Folge-Chats: TECHNIK.md (Aufbau, Viewer, Renderer, Fallen, Restfehler), Fokus „ein Design nach dem anderen“ in PROJECT_STATE.md.
 - Designs Holz, Pergament, Nacht, Gemälde komplett neu aus echten Client-Geländedaten (werkzeuge/hole_hoehen.py, karte_felder.py, stile.py): Höhen, Wasserpegel (MH2O) und Gebiets-IDs aus den ADT-Dateien; exakte Küsten, Seen, Flüsse und Zonengrenzen, kantenglatte Höhenlinien, gravierte Gebirgs- und Waldsymbole.
 - Holzkarte im Stil der eigenen Holzkarte, aber geografisch exakt, mit deutscher Gravurschrift (Uncial Antiqua, OFL).

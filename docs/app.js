@@ -49,7 +49,10 @@ const PRESETS = {
 };
 
 /* ---------------- Zustand ---------------- */
-const Z = { s: 1, tx: 0, ty: 0, design: 'ingame', fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
+/* Wählbare Designs. Beschluss 30.11.2026: vorerst nur Gemälde; die übrigen (ingame, holz, pergament, nacht, holzfoto)
+   bleiben im Code und in den Dateien, sind aber samt Knöpfen ausgeblendet. Zum Wiedereinblenden hier eintragen. */
+const DESIGNS_AKTIV = ['gemaelde'];
+const Z = { s: 1, tx: 0, ty: 0, design: DESIGNS_AKTIV[0], fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
 const MARK = { liste: [], geteilt: [] };   // eigene (gespeichert) und per Link geteilte Markierungen
 let elemente = [];   // {el, ebene, fraktion, minS, maxS, eintrag}
 const fit = () => Math.min(karte.clientWidth / W, karte.clientHeight / H);
@@ -459,9 +462,13 @@ function setzePreset(p) {
   markiereAktiv('#stufen-wahl', 'preset', p);
   baueEbenen(); baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
 }
-document.querySelectorAll('#design-wahl button').forEach(b => b.onclick = () => setzeDesign(b.dataset.design));
-// Holzkarte (Foto): privates Bild, liegt nur lokal (nicht auf GitHub) – Knopf nur zeigen, wenn die Datei da ist
-{ const probe = new Image(); probe.onload = () => { $('[data-design=holzfoto]').hidden = false; }; probe.src = 'karten/design_holzfoto.webp'; }
+document.querySelectorAll('#design-wahl button').forEach(b => {
+  b.onclick = () => setzeDesign(b.dataset.design);
+  if (!DESIGNS_AKTIV.includes(b.dataset.design)) b.hidden = true;
+});
+$('#design-bereich').hidden = DESIGNS_AKTIV.length < 2;  // eine einzige Wahl braucht keinen Schalter
+// Holzkarte (Foto): privates Bild, liegt nur lokal (nicht auf GitHub) – Knopf nur zeigen, wenn aktiv und die Datei da ist
+if (DESIGNS_AKTIV.includes('holzfoto')) { const probe = new Image(); probe.onload = () => { $('[data-design=holzfoto]').hidden = false; }; probe.src = 'karten/design_holzfoto.webp'; }
 document.querySelectorAll('.fraktion-schalter button').forEach(b => b.onclick = () => setzeFraktion(b.dataset.fraktion));
 document.querySelectorAll('#stufen-wahl button').forEach(b => b.onclick = () => setzePreset(b.dataset.preset));
 $('#menue-knopf').onclick = () => document.body.classList.toggle('menue-offen');
@@ -520,7 +527,7 @@ function merkeHash() {
     const cx = (karte.clientWidth / 2 - Z.tx) / Z.s, cy = (karte.clientHeight / 2 - Z.ty) / Z.s;
     const p = new URLSearchParams();
     p.set('v', `${cx.toFixed(1)},${cy.toFixed(1)},${(Z.s / fit()).toFixed(2)}`);
-    if (Z.design !== 'ingame') p.set('d', Z.design);
+    if (Z.design !== DESIGNS_AKTIV[0]) p.set('d', Z.design);
     if (Z.fraktion !== 'allianz') p.set('f', Z.fraktion);
     if (Z.preset) { if (Z.preset !== 'normal') p.set('p', Z.preset); } else p.set('e', [...Z.ebenen].join(','));
     history.replaceState(null, '', '#' + p.toString());
@@ -528,7 +535,7 @@ function merkeHash() {
 }
 function leseHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.get('d') && ['ingame', 'holz', 'pergament', 'nacht', 'gemaelde', 'holzfoto'].includes(p.get('d'))) Z.design = p.get('d');
+  if (p.get('d') && DESIGNS_AKTIV.includes(p.get('d'))) Z.design = p.get('d');  // alte Links auf ausgeblendete Designs landen beim Standard
   if (p.get('f') === 'horde') Z.fraktion = 'horde';
   if (p.get('p') && PRESETS[p.get('p')]) { Z.preset = p.get('p'); Z.ebenen = new Set(PRESETS[Z.preset]); }
   if (p.get('e')) { Z.preset = null; Z.ebenen = new Set(p.get('e').split(',').filter(x => EBENEN.some(e => e.id === x))); }

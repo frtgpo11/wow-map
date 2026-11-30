@@ -5,7 +5,7 @@ Stand 30.11.2026. Für neue Chats: erst `CLAUDE.md`, `PROJECT_STATE.md`, dann di
 ## Arbeitsweise (ab 30.11.2026)
 - **Ein Feature nach dem anderen**, jeweils in einem eigenen, schlanken Chat.
 - Als Nächstes: **ein einziges Design** fertig und gut machen. Dazu gehören Optik, alle Symbole (Icons) und die Linienstärken aller Routen (Flug, Schiff, Zeppelin, Bahn, Portal). Die anderen Designs bleiben, wie sie sind.
-- Welches Design zuerst, ist noch offen. Siehe die offene Frage in `PROJECT_STATE.md`.
+- Entschieden (30.11.2026): zuerst **Gemälde** als A0-Poster. Beschlüsse und Abnahme-Checkliste stehen in `PROJECT_STATE.md`.
 - Ergebnis immer selbst im Browser prüfen: Übersicht, Zoom 4, Zoom 14 und Druckvorschau.
 
 ## Aufbau
@@ -44,6 +44,7 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 - **Designs:**
   - Knopfleiste in index.html, `setzeDesign()`, Klasse `design-<name>` an `body`. Dort hängen alle designspezifischen Farben (Variablen, Labels, Unterlage).
   - Namen: `ingame`, `holz`, `pergament`, `nacht`, `gemaelde`; dazu `holzfoto`, nur privat und nur lokal sichtbar.
+  - Wählbar ist nur, was in `DESIGNS_AKTIV` (app.js, oben) steht – derzeit nur `gemaelde`. Bei nur einem Eintrag ist der ganze Bereich „Design“ (`#design-bereich`) ausgeblendet. Zum Wiedereinblenden einfach Namen ergänzen.
 - **Bildkacheln / Auflösungsstufen:**
   - Jedes eigene Design hat eine Übersicht `karten/design_<n>.webp` (3006 × 2004) und Kacheln `karten/design_<n>/<S>/<spalte>_<zeile>.webp`. Bei Stufe S liegen S × S Kacheln vor, jede 1002 × 668 px groß.
   - `docs/daten/stufen.js` (online, Stufen 8 und 16) und `docs/daten/hd.js` (nur lokal, gitignored, Stufen > 16 und holzfoto) sagen dem Viewer, welche Stufen es gibt.

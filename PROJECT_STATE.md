@@ -28,9 +28,50 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Extras: eigene Markierungen (Browser-Speicher + Export/Import), Teilen-Link, Handyansicht.
 - Tools zentral in C:\Daten\Projekte\Tools.
 
+## Beschlossen am 30.11.2026 (Grilling zum ersten fertigen Design)
+- Hauptzweck: großes, „fulminantes“ Wandposter zum Ausdrucken; Bildschirm ist zweitrangig. Referenzformat A0 quer (ganz Azeroth), kleinere Formate werden davon skaliert.
+- Es bleiben nur zwei Designs: **Gemälde** (jetzt) und **Holzkarte (Foto)** (später). Alle anderen (Ingame, Holz, Pergament, Nacht) und vorerst auch Holzkarte (Foto) werden ausgeblendet – Knöpfe und Karten. Renderer und Dateien bleiben, damit sie später wieder rein können.
+- Linien, Symbole und Schrift hängen an der Karte (wachsen beim Zoomen mit, wie auf dem Poster), mit Untergrenze für die Übersicht und Obergrenze für tiefen Zoom.
+- Symbole: Ingame-Symbole aus dem Forever-Client (Lücken aus Forever-Add-ons mit Quelle). Jedes Symbol steht immer mit Namen da. Dungeon und Raid klar unterscheidbar.
+- Schrift: Original-WoW-Schrift (Friz Quadrata / Morpheus aus dem Client) nur lokal, gitignored; online freie Ersatzschrift. Auswahl über ein Musterblatt, das der Nutzer mit den Mitbewohnern ansieht. GitHub bleibt.
+- Flugpunkte und Flugrouten sind getrennte Ebenen, in Fraktionsfarben (Allianz blau, Horde rot, neutral gelb).
+- Routen dezent: Flugrouten dünn/halbtransparent, Schiff/Zeppelin/Bahn etwas kräftiger, immer unter Symbolen und Schrift; Linien setzen an Namen aus.
+- Standardinhalt Poster – an: Zonennamen + Stufen, Hauptstädte, Dungeons/Raids, Allianz-Flugpunkte, Schiffe/Zeppeline/Bahn/Portale. Aus (zuschaltbar): Flugrouten, Geistheiler, kleine Orte, eigene Markierungen.
+- Fraktion: Standard Allianz, Horde per Knopf; in Allianz-Ansicht Horde-Flugpunkte/-routen ganz ausgeblendet.
+- Sichtbare Designfehler (überlappende Beschriftungen, Restfehler) werden in dieser Etappe behoben.
+- Abnahme: Nutzer und Mitbewohner gemeinsam. Copyshop-Probedruck erst ganz am Ende als eigene Etappe, danach weiterer Feinschliff.
+
 ## Aktueller Fokus (30.11.2026)
 - Ab jetzt ein Feature nach dem anderen, je Feature ein eigener Chat (Technik und Einstieg: TECHNIK.md).
-- Nächster Schritt: ein einziges Design richtig gut machen – Optik, alle Symbole stimmen, Linienstärke aller Routen (Flug, Schiff, Zeppelin, Bahn, Portal) usw. Die übrigen Designs bleiben bis dahin unverändert.
+- Etappe 1: Design **Gemälde** als A0-Poster fertig machen, Schritte (a)–(d) in dieser Reihenfolge, je Schritt Screenshots zur Ansicht.
+
+### Abnahme-Checkliste Etappe 1 – Gemälde-Poster
+**(a) Aufräumen**
+- [x] Nur Gemälde ist wählbar (30.11.2026, `DESIGNS_AKTIV` in app.js); Knöpfe und Karten aller anderen Designs (inkl. Ingame und Holzkarte (Foto)) sind ausgeblendet, Dateien und Renderer bleiben erhalten.
+
+**(b) Routen und Flugpunkte**
+- [ ] Flugpunkte und Flugrouten sind zwei getrennt schaltbare Ebenen.
+- [ ] Fraktionsfarben: Allianz blau, Horde rot, neutral gelb; Allianz-Ansicht zeigt keine Horde-Flugpunkte/-routen.
+- [ ] Linienstärken folgen der Zoomregel (an der Karte, mit Unter- und Obergrenze) und sind auf A0 ausgelegt.
+- [ ] Jede Routenart (Flug, Schiff, Zeppelin, Bahn, Portal) ist auch ohne Farbe am Strich erkennbar.
+- [ ] Routen sind dezent, liegen unter Symbolen und Schrift und setzen an Namen aus.
+
+**(c) Symbole und Schrift**
+- [ ] Musterblatt mit 3–4 freien WoW-nahen Schriften (plus Original lokal zum Vergleich) gezeigt, Auswahl getroffen.
+- [ ] Original-WoW-Schrift lokal (gitignored), Ersatzschrift online, automatische Umschaltung.
+- [ ] Ingame-Symbole aus dem Forever-Client für Dungeon, Raid, Flugmeister, Schiff, Zeppelin, Bahn, Portal, Hauptstadt (Lücken aus Add-ons, Quelle notiert).
+- [ ] Jedes Symbol hat seinen Namen daneben, lesbar in der gewählten Schrift.
+- [ ] Symbole und Schrift folgen derselben Zoomregel wie die Linien und stechen auf der Karte groß hervor.
+
+**(d) Beschriftung und Restfehler**
+- [ ] Keine überlappenden Beschriftungen (z. B. Orgrimmar / Ragefireabgrund) in Übersicht, Zoom 4, Zoom 14 und A0-Druckvorschau.
+- [ ] Kerbe/Wasserfläche im Südwesten Kalimdors behoben.
+- [ ] Strich im Meer östlich von Winterquell behoben.
+- [ ] Standardinhalt wie beschlossen (an: Zonen + Stufen, Hauptstädte, Dungeons/Raids, Allianz-Flugpunkte, Schiff/Zeppelin/Bahn/Portal; aus: Flugrouten, Geistheiler, kleine Orte, eigene Markierungen).
+
+**Abnahme**
+- [ ] Selbst geprüft: Übersicht, Zoom 4, Zoom 14, A0-Druckvorschau (Screenshots vorgelegt).
+- [ ] Nutzer und Mitbewohner haben am Bildschirm und in der A0-Druckvorschau abgenommen.
 
 ## Aufgaben
 - [x] Spieltabellen (DB2, deutsch, Build 1.60.1.71139) von wago.tools nach daten/roh/db2 geladen
@@ -46,14 +87,17 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Design „Gemälde“ (30.11.2026): echtes Forever-Gelände aus den Minimap-Kacheln, gemaltes Meer, Mahlstrom-Wirbel, Relief – eigener Stil in Richtung warcraftmaps.com, keine fremde Grafik
 - [x] Design „Holzkarte (Foto)“ nur lokal (30.11.2026): 7 Fotos ausgerichtet und gestapelt (Spiegelungen weg), entzerrt, per Ankerpunkten auf die Spielkarte verformt; Knopf erscheint nur, wenn die Bilder lokal vorhanden sind
 - [x] Alle eigenen Designs neu und hochauflösend aus echten Geländedaten (30.11.2026); Holzkarte exakt mit deutscher Gravurschrift
-- [ ] Ein Design fertigstellen (welches: offen) – Optik, Symbole, Routenstärken; danach die nächsten
+- [ ] Etappe 1: Gemälde als A0-Poster fertigstellen (Checkliste oben)
+- [ ] Später: Copyshop-Probedruck A0, danach Feinschliff
+- [ ] Später: Knopf „beide Fraktionen“ zugleich anzeigen
+- [ ] Später: Holzkarte (Foto) gerade ziehen, Elemente der Holzkarte erkennen und als wiederverwendbare Bausteine speichern, damit auf die korrekte Forever-Geografie umbauen (nicht zu Forever gehörende Kontinente entfernen)
+- [ ] Später: Bilder aus dem Add-on „Open Map“ für ein lückenlos zoombares Design nutzen (Weltkarte bis ins Detail)
+- [ ] Später: ausgeblendete Designs ggf. wieder einbauen und verbessern
 - [ ] Optional: Stufe 32 lokal rendern (sehr tiefer Zoom); Ingame-Karte bleibt auf Blizzards Zonenbild-Auflösung begrenzt
 - [ ] Beschriftungen, die sich überlappen, entzerren (z. B. Orgrimmar / Ragefireabgrund)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen
-- Welches Design wird als erstes fertiggestellt (Ingame, Holz, Pergament, Nacht, Gemälde)?
-- Altes privates Design „Holzkarte (Foto)“ behalten oder entfernen, seit die Holzkarte exakt neu gebaut ist?
 - Deutsche Namen kleinerer Orte ohne Beleg (z. B. Booty Bay, Everlook, Ratchet, Nighthaven, Aerie Peak, Stonard, Deathknell, Splintertreeposten) – bleiben vorerst wie im Client; Quelle für alte deutsche Ortsnamen gesucht.
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron.

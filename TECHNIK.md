@@ -1,0 +1,97 @@
+# Technik & Übergabe
+
+Stand 30.11.2026. Für neue Chats: erst `CLAUDE.md`, `PROJECT_STATE.md`, dann diese Datei lesen. Hier steht, wie die Karte gebaut ist, wo man was ändert und welche Fallen es gibt.
+
+## Arbeitsweise (ab 30.11.2026)
+- **Ein Feature nach dem anderen**, jeweils in einem eigenen, schlanken Chat.
+- Als Nächstes: **ein einziges Design** fertig und gut machen. Dazu gehören Optik, alle Symbole (Icons) und die Linienstärken aller Routen (Flug, Schiff, Zeppelin, Bahn, Portal). Die anderen Designs bleiben, wie sie sind.
+- Welches Design zuerst, ist noch offen. Siehe die offene Frage in `PROJECT_STATE.md`.
+- Ergebnis immer selbst im Browser prüfen: Übersicht, Zoom 4, Zoom 14 und Druckvorschau.
+
+## Aufbau
+```
+werkzeuge/   Python-Bauskripte (Client lesen, Daten bauen, Designs rendern)
+daten/       roh/ (DB2-CSV, Kacheln, Minimap – teils gitignored), abgeleitet/ (gitignored, neu baubar),
+             deutsche_namen.json, ergaenzungen.json, privat/ (gitignored, Holzkarten-Fotos)
+docs/        die Seite (GitHub Pages): index.html, app.js, stil.css, daten/*.js, karten/, bilder/, schriften/
+referenz/    Fotos der gekauften Holzkarte (gitignored, nur Stilvorlage)
+```
+Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localhost:8765/. Ein Doppelklick auf `docs/index.html` geht auch.
+
+## Koordinaten
+- Karten-Pixelraum: **1002 × 668** (`W`, `H` in app.js) = Azeroth-Weltkarte (UiMap 947). Alle Positionen in `orte.js` und `karten.js` liegen in diesem Raum.
+- Spielwelt → Azeroth-Pixel: linear über UiMapAssignment.
+- Die Insel Zephras (Karte 2991, eigene Welt) wird schematisch über Zone 2521 westlich von Lordaeron eingeblendet.
+
+## Viewer (`docs/app.js`, `docs/stil.css`, `docs/index.html`)
+- **Zoom/Pan:** `#welt` bekommt `transform: translate(tx,ty) scale(s)`. Der Zustand steht in `Z` (s, tx, ty, design, fraktion, ebenen, preset). Höchster Zoom: `sMax = 48`.
+- **Ebenen im DOM:**
+  - `#ebene-bild`: Kartenbilder
+  - `#ebene-linien`: SVG-Routen
+  - `#ebene-marker`: HTML-Marker
+  - `#ebene-deko`: SVG mit Rahmen, Meeresnamen, Mahlstrom und Titel. Ab `Z.s > 5` wird sie ausgeblendet, weil der Browser sie sonst nicht mehr schafft.
+- **Symbole (Icons):**
+  - Kartensymbole: `SYM` (app.js, oben). Das sind Inline-SVGs mit 24er-viewBox, je Typ eine Funktion mit Farbe: dungeon, raid, komplex, flug, boot, zeppelin, bahn, portal, geist, stadt, zone, ort.
+  - Farben: `FARBE`.
+  - Ebenen-Legende: `EBENEN[].sym`.
+  - Eigene Markierungen: `MSYM` / `MFARBE`.
+  - Die Marker entstehen in `baueMarker()` über `mk(klasse, pos, html, ebene, {minS, maxS, nameAb, fraktion, eintrag})`. `minS`/`maxS` steuern, ab bzw. bis zu welchem Zoom ein Marker sichtbar ist; `nameAb` steuert, ab wann der Name daneben erscheint.
+  - Größe: `--inv` (in `zeichne()`) hält die Symbole beim Zoomen bildschirmkonstant.
+- **Routen:**
+  - `baueLinien()` zeichnet zu jeder Route einen Pfad `unterlage` (dunkler Schatten) und darüber die Linie.
+  - Stärke und Strichmuster stehen in `stil.css` bei `.ebene-linien .flug/.boot/.zeppelin/.bahn/.portal/.unterlage`. Die Werte sind in Bildschirm-px, multipliziert mit `--i` (= `--linv` = 1/Z.s), damit die Linien beim Zoomen gleich dick bleiben.
+  - Farben je Design: CSS-Variablen `--linie-flug/-boot/-zepp/-portal` in `.design-<name>`.
+- **Designs:**
+  - Knopfleiste in index.html, `setzeDesign()`, Klasse `design-<name>` an `body`. Dort hängen alle designspezifischen Farben (Variablen, Labels, Unterlage).
+  - Namen: `ingame`, `holz`, `pergament`, `nacht`, `gemaelde`; dazu `holzfoto`, nur privat und nur lokal sichtbar.
+- **Bildkacheln / Auflösungsstufen:**
+  - Jedes eigene Design hat eine Übersicht `karten/design_<n>.webp` (3006 × 2004) und Kacheln `karten/design_<n>/<S>/<spalte>_<zeile>.webp`. Bei Stufe S liegen S × S Kacheln vor, jede 1002 × 668 px groß.
+  - `docs/daten/stufen.js` (online, Stufen 8 und 16) und `docs/daten/hd.js` (nur lokal, gitignored, Stufen > 16 und holzfoto) sagen dem Viewer, welche Stufen es gibt.
+  - `waehleStufe()` / `ladeKacheln()` laden nur die sichtbaren Kacheln. `stufenAufraeumen()` blendet gröbere Stufen aus, sobald feinere die Ansicht decken.
+  - `.ebene-bild { isolation: isolate }` ist nötig, sonst verdecken die Kacheln die Beschriftung.
+- **Ingame-Design:** Blizzards Zonenbilder (`karten/z_*.webp`, `k_*`, `s_*` = Zonen, Kontinente, Städte), gebaut von `baue_karten.py`. Schärfer geht es nicht, die Auflösung ist durch Blizzards Grafik begrenzt.
+- **Beschriftung der eigenen Designs:**
+  - Zonennamen und Orte sind HTML-Text, Meeresnamen stehen im Deko-SVG. Nichts davon ist ins Bild gerechnet, deshalb bleibt alles bei jedem Zoom scharf.
+  - Holz nutzt die Schrift Uncial Antiqua (`docs/schriften/`, OFL); die übrigen Designs nutzen Cinzel und Marcellus.
+- **Cache:** Skripte und CSS in index.html tragen `?v=2026113001`. Nach Änderungen an app.js, stil.css oder den Daten-JS hochzählen, sonst zeigt der Browser alte Stände.
+- **Weitere Funktionen:** Suche (`INDEX`, `TYPEN`), Teilen-Link (Hash), eigene Markierungen (localStorage `wowmap.markierungen.v1`, Link-Parameter `m`), Druck (`FORMATE`, `druckSeiten`, `baueDruck`; der Druck wählt die Stufe nach `sd.s*3`).
+
+## Daten (`docs/daten/orte.js`, `karten.js`)
+- Gebaut von `werkzeuge/baue_daten.py` aus:
+  - DB2-CSV (`daten/roh/db2/`, wago.tools, Build 1.60.1.71139, deDE)
+  - Leatrix Maps 1.60.35 (`lies_leatrix.py` → `daten/abgeleitet/leatrix.json`)
+  - `daten/ergaenzungen.json` (neue Raids, AQ, Hinweise)
+- Inhalt von `orte.js`: `zonen`, `siedlungen`, `hauptstaedte`, `instanzen`, `flugpunkte`, `flugrouten`, `reisen`, `reiselinien`, `geistheiler`.
+- Deutsche Namen: `deutsche()` / `deutsche_text()` in baue_daten.py ersetzen nach `daten/deutsche_namen.json` (Quelle warcraft.wiki.gg, Localization_info). Der Client-Name bleibt als `name_client` erhalten und ist suchbar.
+
+## Design-Renderer (`werkzeuge/`)
+1. `hole_minimap.py`: holt die Minimap-Kacheln aus dem Client nach `daten/roh/minimap/<map>/` (gitignored).
+2. `hole_hoehen.py`: liest aus den ADT-Dateien des Clients Höhen (MCVT), Gebiets-IDs (MCNK 0x34) und Wasserpegel (MH2O) und schreibt sie nach `daten/abgeleitet/hoehe_<map>.npz`, für die Karten 0, 1 und 2991.
+3. `karte_felder.py`: `felder(S, spalte, zeile, R)` liefert für eine Kachel die Felder Höhe, Land, Zone, Grenze, Minimap und Meter je Pixel.
+   - `AUSGESCHLOSSEN` enthält Entwicklergebiete (GM-Insel, Gilneas, Gillijims Insel).
+   - Eine Sonderregel behandelt die schwebende Insel Zephras.
+4. `stile.py`: eine Funktion je Design (`holz`, `pergament`, `nacht`, `gemaelde`), dazu `DESIGNS` und `RAND`.
+   - Hilfsfunktionen: Rauschen, `linie`, `kuesten_abstand`, `relief`, `hoehenlinien`, `symbole`, `zeichne_berge`, `zeichne_baeume`.
+   - Alle Kacheln teilen dasselbe globale Rauschen und denselben Rand, deshalb gibt es keine sichtbaren Nähte.
+   - Aufrufe:
+     - `python werkzeuge/stile.py holz 8`: einzelnes Design, ganze Stufe.
+     - `python werkzeuge/stile.py holz,pergament,nacht,gemaelde 16`: mehrere Designs.
+     - `python werkzeuge/stile.py holz probe <spalte> <zeile> <S>`: Probekachel (Umgebungsvariable `PROBE`).
+   - Stufe 16 braucht für alle Designs mehrere Minuten (12 Prozesse). Lange Läufe im Hintergrund starten.
+5. Danach schreibt `schreibe_hd()` die Dateien `stufen.js` und `hd.js` neu. Zuletzt die `?v=` in index.html hochzählen.
+
+Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). Stufe 32 wäre etwa viermal so groß und bleibt deshalb nur lokal (gitignored).
+
+## Bekannte Fallen
+- **Git-Identität:** Das Repo hat keine eigene. Committen mit `git -c user.name=… -c user.email=…`, die Werte wie im Projekt `../AH-Uebersicht`. Pushen klappt per SSH bzw. Deploy-Key.
+- **Python-Patches:** Für Änderungen an Python-Dateien nicht mit Bash-Heredocs arbeiten, die Escapes brechen. Mit dem Edit-Tool arbeiten oder ein Patch-Skript als Datei schreiben.
+- **Hintergrundjobs:** Nicht mit `&` starten, sondern mit `run_in_background`, sonst werden sie beendet.
+- **Wasser:** Flache Gewässer erkennt man nur über die MH2O-Pegel, nicht über „Höhe > 0“. Un'Goro liegt unter dem Meeresspiegel.
+- **Flüsse mit Gefälle:** Den unteren Pegel nehmen, sonst entstehen rechteckige Wasserflächen.
+- **areaId:** Steht bei Offset 0x34, nicht 0x3C.
+- **Holzkarte (Foto):** Ein gekauftes Kunstwerk. Nur lokal, nie pushen und nie weitergeben (siehe CLAUDE.md und .gitignore).
+
+## Bekannte Restfehler (offen)
+- Kleine rechteckige Kerbe bzw. Wasserfläche im Südwesten Kalimdors; dünner Strich im Meer östlich von Winterquell.
+- Überlappende Beschriftungen, z. B. Orgrimmar und Ragefireabgrund.
+- Kleine Orte ohne belegten deutschen Namen bleiben beim Client-Namen (Booty Bay, Everlook, Ratchet …).

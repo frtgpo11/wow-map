@@ -25,9 +25,10 @@ python werkzeuge/baue_daten.py        # docs/daten/orte.js
 python werkzeuge/hole_minimap.py      # Gelände-Draufsicht (Minimap-Kacheln) aus dem Client
 python werkzeuge/hole_hoehen.py       # Höhen, Wasserpegel (MH2O) und Gebiets-IDs aus den ADT-Dateien
 python werkzeuge/stile.py holz,pergament,nacht,gemaelde 8    # eigene Designs, Stufe 8 (online)
-python werkzeuge/stile.py holz,pergament,nacht,gemaelde 16   # Stufe 16, nur lokal (daten/hd.js, nicht gepusht)
+python werkzeuge/stile.py holz,pergament,nacht,gemaelde 16   # Stufe 16 (online)
+python werkzeuge/stile.py holz 32                           # optional, nur lokal (docs/daten/hd.js, gitignored)
 ```
-Lokal testen: `python -m http.server 8765 --directory docs`.
+Lokal testen: `python -m http.server 8765 --directory docs`. Technik und Aufbau: [TECHNIK.md](TECHNIK.md).
 
 Alle Spielgrafiken © Blizzard Entertainment – nichtkommerzielle Fan-Karte für die Gilde.
 

@@ -15,6 +15,9 @@ offene Fragen, Vorschläge, Zurückgestellt.
 - Wenn Ziel oder Erfolgskriterien fehlen, frag einmal danach.
 - Ausnahme zur Vorlage: Dieses Projekt wird nach GitHub gepusht (frtgpo11/wow-map, GitHub Pages).
 
+- Technik, Aufbau, Bauschritte und bekannte Fallen stehen in `TECHNIK.md` – vor Arbeiten an Seite oder Designs lesen.
+- Ein Feature nach dem anderen; jede Änderung vor Abgabe selbst im Browser prüfen (Übersicht, Zoom 4, Zoom 14, Druckvorschau).
+
 ## Fachregeln
 - Nur Daten aus „World of Warcraft: Forever“. Nichts aus Classic/Retail ungeprüft übernehmen; jede Angabe braucht eine Forever-Quelle (Client-Export, Wowhead /forever, AllTheThings forever-DB, Forever-Add-on-Daten).
 - Alles auf Deutsch. Namen immer deutsch, auch wenn der deutsche Forever-Client den englischen Namen nutzt (Sturmwind statt Stormwind). Übersetzungen nur mit Beleg, gepflegt in `daten/deutsche_namen.json`; ohne Beleg bleibt der Client-Name.

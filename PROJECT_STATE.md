@@ -39,6 +39,8 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Holz-, Pergament-, Nachtdesign in 8-facher Auflösung (Kacheln, nachgeladen beim Zoomen/Drucken), eingebrannte Client-Beschriftung aus der Gravur entfernt
 - [x] Design „Gemälde“ (30.11.2026): echtes Forever-Gelände aus den Minimap-Kacheln, gemaltes Meer, Mahlstrom-Wirbel, Relief – eigener Stil in Richtung warcraftmaps.com, keine fremde Grafik
 - [x] Design „Holzkarte (Foto)“ nur lokal (30.11.2026): 7 Fotos ausgerichtet und gestapelt (Spiegelungen weg), entzerrt, per Ankerpunkten auf die Spielkarte verformt; Knopf erscheint nur, wenn die Bilder lokal vorhanden sind
+- [x] Alle eigenen Designs neu und hochauflösend aus echten Geländedaten (30.11.2026); Holzkarte exakt mit deutscher Gravurschrift
+- [ ] Optional: Stufe 32 lokal rendern (sehr tiefer Zoom); Ingame-Karte bleibt auf Blizzards Zonenbild-Auflösung begrenzt
 - [ ] Beschriftungen, die sich überlappen, entzerren (z. B. Orgrimmar / Ragefireabgrund)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 

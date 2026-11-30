@@ -94,7 +94,7 @@ def main():
     from PIL import Image
     im = Image.fromarray(rgb)
     im.resize(UEBERSICHT, Image.LANCZOS).save(os.path.join(PROJ, 'docs', 'karten', 'design_holzfoto.webp'), 'WEBP', quality=88, method=6)
-    ordner = os.path.join(PROJ, 'docs', 'karten', 'design_holzfoto'); os.makedirs(ordner, exist_ok=True)
+    ordner = os.path.join(PROJ, 'docs', 'karten', 'design_holzfoto', '8'); os.makedirs(ordner, exist_ok=True)   # Raster 8 x 8
     kw, kh = W * S // KACHELN, H * S // KACHELN
     for z in range(KACHELN):
         for s in range(KACHELN):

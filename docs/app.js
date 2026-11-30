@@ -89,27 +89,55 @@ function baueBilder() {
   ladeKacheln();
 }
 
-/* Designs in voller Auflösung: Raster aus KACHELN x KACHELN Bildern (werkzeuge/baue_designs.py),
-   nur geladen, wenn die Übersicht (3 Pixel je Kartenpixel) nicht mehr reicht – und nur, was zu sehen ist. */
-const KACHELN = 8, KW = W / KACHELN, KH = H / KACHELN;
+/* Designs in Stufen: Übersicht (3 Pixel je Kartenpixel), Stufen 8/16 (online, daten/stufen.js) und höhere
+   Stufen nur lokal (daten/hd.js setzt window.HD = { holz: [32], … }). Kacheln 1002 x 668 im Raster S x S (werkzeuge/stile.py);
+   geladen wird nur, was zu sehen ist. */
+const STUFEN = window.STUFEN || {}, HD = window.HD || {};
 let kachelnDa = new Set();
-function ladeKacheln(bereich = null) {
+function waehleStufe(bedarf) {
+  const stufen = [...new Set([8].concat(STUFEN[Z.design] || [], HD[Z.design] || []))].sort((a, b) => a - b);
+  return stufen.filter(s => s <= Math.max(8, bedarf * 1.25)).pop();
+}
+function ladeKacheln(bereich = null, bedarf = null) {
   if (Z.design === 'ingame') return [];
+  const bedarfFix = !!bereich;
   if (!bereich) {
-    if (Z.s * (window.devicePixelRatio || 1) < 2.6) return [];
+    bedarf = Z.s * (window.devicePixelRatio || 1);
+    if (bedarf < 2.6) { stufenAufraeumen(); return []; }
     bereich = [-Z.tx / Z.s, -Z.ty / Z.s, karte.clientWidth / Z.s, karte.clientHeight / Z.s];
   }
-  const neu = [];
-  const s0 = Math.max(0, Math.floor(bereich[0] / KW)), s1 = Math.min(KACHELN - 1, Math.floor((bereich[0] + bereich[2]) / KW));
-  const z0 = Math.max(0, Math.floor(bereich[1] / KH)), z1 = Math.min(KACHELN - 1, Math.floor((bereich[1] + bereich[3]) / KH));
+  const S = waehleStufe(bedarf), KW = W / S, KH = H / S, neu = [];
+  const s0 = Math.max(0, Math.floor(bereich[0] / KW)), s1 = Math.min(S - 1, Math.floor((bereich[0] + bereich[2]) / KW));
+  const z0 = Math.max(0, Math.floor(bereich[1] / KH)), z1 = Math.min(S - 1, Math.floor((bereich[1] + bereich[3]) / KH));
   for (let z = z0; z <= z1; z++) for (let sp = s0; sp <= s1; sp++) {
-    const k = sp + '_' + z;
+    const k = `${S}/${sp}_${z}`;
     if (kachelnDa.has(k)) continue;
     kachelnDa.add(k);
     const im = bild(`karten/design_${Z.design}/${k}.webp`, [sp * KW, z * KH, KW + 0.04, KH + 0.04], 'kachel');  // minimal überlappen gegen Haarlinien
+    im.style.zIndex = S; im.dataset.stufe = S; im.dataset.r = [sp * KW, z * KH, KW, KH].join(',');
+    im.onload = () => stufenAufraeumen();
     ebBild.append(im); neu.push(im);
   }
+  if (!bedarfFix) stufenAufraeumen();
   return neu;
+}
+/* Gröbere Ebenen ausblenden, sobald die aktuelle Stufe den sichtbaren Bereich vollständig abdeckt
+   (stark hochskalierte Großbilder lassen manche Browser leer). Beim Herauszoomen wieder einblenden. */
+let aktStufe = 0;
+function stufenAufraeumen() {
+  if (Z.design === 'ingame') return;
+  const bedarf = Z.s * (window.devicePixelRatio || 1);
+  const S = bedarf < 2.6 ? 0 : waehleStufe(bedarf);
+  const v = [-Z.tx / Z.s, -Z.ty / Z.s, karte.clientWidth / Z.s, karte.clientHeight / Z.s];
+  const schneidet = r => r[0] < v[0] + v[2] && r[0] + r[2] > v[0] && r[1] < v[1] + v[3] && r[1] + r[3] > v[1];
+  let vollstaendig = S > 0;
+  for (const im of ebBild.querySelectorAll('img.kachel')) {
+    if (+im.dataset.stufe === S && schneidet(im.dataset.r.split(',').map(Number)) && !(im.complete && im.naturalWidth)) vollstaendig = false;
+  }
+  for (const im of ebBild.querySelectorAll('img')) {
+    const st = im.classList.contains('kachel') ? +im.dataset.stufe : 0;
+    im.style.display = (st < S && vollstaendig) || st > S ? 'none' : '';
+  }
 }
 
 /* Dekoration (Holzkarte): Rahmen mit Knotenecken, Titel, Kompass, Mahlstrom, Wappen */
@@ -141,17 +169,17 @@ function baueDeko() {
     const r0 = 6 + i * 9;
     spirale += `<path d="M${500 + r0} 335 A${r0} ${r0 * 0.8} 0 1 1 ${500 - r0 * 0.6} ${335 - r0 * 0.5}" fill="none" stroke="${holz ? '#9b1c1c' : '#7a2a18'}" stroke-width="${holz ? 5 - i * 0.6 : 2}" stroke-linecap="round" opacity="${holz ? 0.9 : 0.6}"/>`;
   }
-  s += `<g>${spirale}</g><text x="500" y="392" text-anchor="middle" font-family="Cinzel Decorative" font-size="11" fill="${holz ? '#e7d2aa' : dunkel}" letter-spacing="2">DER MAHLSTROM</text>`;
+  s += `<g>${spirale}</g><text x="500" y="392" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel Decorative'}" font-size="${holz ? 13 : 11}" fill="${holz ? '#e7d2aa' : dunkel}" letter-spacing="2">${holz ? 'Der Mahlstrom' : 'DER MAHLSTROM'}</text>`;
   // Kompassrose
   s += `<g transform="translate(430 110)"><circle r="26" fill="${holz ? '#d9c39a' : 'none'}" stroke="${dunkel}" stroke-width="2"/>
     <path d="M0-34 6-6 34 0 6 6 0 34-6 6-34 0-6-6z" fill="${dunkel}"/><path d="M0-34 6-6 0 0zM34 0 6 6 0 0zM0 34-6 6 0 0zM-34 0-6-6 0 0z" fill="${hell}"/>
     <text y="-38" text-anchor="middle" font-family="Cinzel" font-size="10" fill="${holz ? '#ead7b0' : dunkel}">N</text></g>`;
   // Titelplakette
   s += `<g transform="translate(501 34)"><rect x="-90" y="-17" width="180" height="34" rx="6" fill="${holz ? '#d8bf92' : '#e6d2a4'}" stroke="${dunkel}" stroke-width="2.5"/>
-    <text y="9" text-anchor="middle" font-family="Cinzel Decorative" font-weight="700" font-size="24" fill="${dunkel}" letter-spacing="3">AZEROTH</text></g>`;
+    <text y="9" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel Decorative'}" font-weight="${holz ? 400 : 700}" font-size="24" fill="${dunkel}" letter-spacing="3">AZEROTH</text></g>`;
   // Meere
-  const meer = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="Cinzel" font-size="12" letter-spacing="3" fill="${holz ? '#bfe3ea' : '#6b4a26'}" opacity=".85">${t}</text>`;
-  s += meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDSEE');
+  const meer = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel'}" font-size="${holz ? 14 : 12}" letter-spacing="${holz ? 2 : 3}" fill="${holz ? '#174451' : '#6b4a26'}" opacity="${holz ? 0.8 : 0.85}">${t}</text>`;
+  s += (holz ? meer(470, 470, 'Das Große Meer') + meer(70, 330, 'Das Verhüllte Meer', -80) + meer(950, 330, 'Das Verbotene Meer', 80) + meer(500, 625, 'Die Südsee') : meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDSEE'));
   // Wappen
   s += `<image href="bilder/horde.png" x="372" y="520" width="58" height="92" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>
     <image href="bilder/allianz.png" x="860" y="535" width="66" height="84" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>`;
@@ -259,6 +287,7 @@ function zeichne() {
     welt.style.transform = `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.s})`;
     welt.style.setProperty('--inv', Math.min(1, Math.max(0.55, Z.s / 1.8)) / Z.s);  // Symbole in der Übersicht etwas kleiner
     welt.style.setProperty('--linv', 1 / Z.s);
+    ebDeko.style.display = Z.s > 5 ? 'none' : '';   // Rahmen/Wappen nur in der Übersicht (stark vergrößert überfordert das SVG den Browser)
     ladeKacheln();
     if (Math.abs(Math.log(Z.s / (letzteS || 1))) > 0.02) { aktualisiereSichtbarkeit(); letzteS = Z.s; }
     merkeHash();
@@ -705,13 +734,14 @@ function baueDruck(opt) {
   const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('') +
     (Z.ebenen.has('zonen') ? `<span>Stufe: <i style="color:var(--freund)">freundlich</i> · <i style="color:var(--feind)">feindlich</i> · <i style="color:var(--umk)">umkämpft</i></span>` : '');
   const heute = new Date().toLocaleDateString('de-DE');
-  if (Z.design !== 'ingame') for (const sd of d.seiten) ladeKacheln([-sd.tx / sd.s, -sd.ty / sd.s, d.kw / sd.s, d.kh / sd.s]);  // volle Auflösung für den Druck
+  if (Z.design !== 'ingame') for (const sd of d.seiten) ladeKacheln([-sd.tx / sd.s, -sd.ty / sd.s, d.kw / sd.s, d.kh / sd.s], sd.s * 3);  // volle Auflösung für den Druck
   const altS = Z.s;
   for (const sd of d.seiten) {
     const sEq = sd.s / d.m;                       // entspricht diesem Bildschirm-Zoom → gleiche Inhaltsdichte
     Z.s = sEq; aktualisiereSichtbarkeit();
     const w = welt.cloneNode(true);
     w.removeAttribute('id'); w.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    w.querySelectorAll('.ebene-bild img').forEach(i => { i.style.display = ''; });   // im Druck alle Stufen (feinste liegt oben)
     w.style.transform = `translate(${sd.tx}px, ${sd.ty}px) scale(${sd.s})`;
     w.style.setProperty('--inv', Math.min(1, Math.max(0.55, sEq / 1.8)) * d.m / sd.s);
     w.style.setProperty('--linv', d.m / sd.s);

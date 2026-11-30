@@ -1,6 +1,9 @@
 # Changelog
 
 ## 30.11.2026
+- Designs Holz, Pergament, Nacht, Gemälde komplett neu aus echten Client-Geländedaten (werkzeuge/hole_hoehen.py, karte_felder.py, stile.py): Höhen, Wasserpegel (MH2O) und Gebiets-IDs aus den ADT-Dateien; exakte Küsten, Seen, Flüsse und Zonengrenzen, kantenglatte Höhenlinien, gravierte Gebirgs- und Waldsymbole.
+- Holzkarte im Stil der eigenen Holzkarte, aber geografisch exakt, mit deutscher Gravurschrift (Uncial Antiqua, OFL).
+- Auflösungsstufen 8 und 16 online (bis A0 scharf), höhere Stufen nur lokal (daten/hd.js); gröbere Ebenen werden beim Zoomen ausgeblendet.
 - Privates Design „Holzkarte (Foto)“ aus den eigenen Fotos (werkzeuge/baue_holzfoto_stapel.py, baue_holzfoto.py); Bilder nur lokal, nicht im Repository.
 - Neues Design „Gemälde“: Gelände aus den Minimap-Kacheln des Forever-Clients (werkzeuge/hole_minimap.py, baue_gelaende.py), malerisch bearbeitet mit dunklem Meer, Flachwasser, Gischt und Mahlstrom (baue_gemaelde.py); 8-fache Auflösung als Kacheln.
 

@@ -36,7 +36,9 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
   - Ebenen-Legende: `EBENEN[].sym`.
   - Eigene Markierungen: `MSYM` / `MFARBE`.
   - Die Marker entstehen in `baueMarker()` über `mk(klasse, pos, html, ebene, {minS, maxS, nameAb, fraktion, eintrag})`. `minS`/`maxS` steuern, ab bzw. bis zu welchem Zoom ein Marker sichtbar ist; `nameAb` steuert, ab wann der Name daneben erscheint.
-  - Größe: `--inv` (in `zeichne()`) hält die Symbole beim Zoomen bildschirmkonstant.
+  - Gemälde nutzt Ingame-Medaillons statt der SVGs: `MED` (app.js) mit `RING` (Ringfarben), `LFG` (Instanzname → Dungeonbild), `STADTBILD`; Bilder `docs/bilder/symbole/*.webp`, erzeugt von `hole_symbole.py` (`VERWENDET`). Neue Instanz mit Client-Bild: in `LFG` und `VERWENDET` eintragen.
+  - Größe (Zoomregel seit 30.11.2026): `--inv = invFuer(s) = symFaktor(s)/s`, `symFaktor = clamp(SYM_MIN, SYM_A·s, SYM_MAX)`. CSS-Grundgrößen in stil.css sind auf A0 ausgelegt (1 px ≈ 0,26 mm). Im Druck: `aktualisiereSichtbarkeit(true)` zeigt alle Namen.
+  - Schriften: `WoW Titel` (Morpheus lokal → Metamorphous → Cinzel) und `WoW Text` (Friz Quadrata lokal → Marcellus) per `@font-face`-Fallback in stil.css.
 - **Routen:**
   - `baueLinien()` zeichnet zu jeder Route einen Pfad `unterlage` (dunkler Schatten) und darüber die Linie.
   - Zoomregel (seit 30.11.2026): Jede Routenart hat in `stil.css` `--w` (Stärke in Kartenpixeln, ausgelegt auf A0 quer, 1 Kartenpixel ≈ 1,19 mm), `--min` und `--max` (Bildschirm-px). Daraus wird `--sw = clamp(min·--i, w, max·--i)`; `--i` = `--linv` = 1/Z.s (im Druck m/s). Strichmuster sind Vielfache von `--sw`.
@@ -66,6 +68,12 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
   - `daten/ergaenzungen.json` (neue Raids, AQ, Hinweise)
 - Inhalt von `orte.js`: `zonen`, `siedlungen`, `hauptstaedte`, `instanzen`, `flugpunkte`, `flugrouten`, `reisen`, `reiselinien`, `geistheiler`.
 - Deutsche Namen: `deutsche()` / `deutsche_text()` in baue_daten.py ersetzen nach `daten/deutsche_namen.json` (Quelle warcraft.wiki.gg, Localization_info). Der Client-Name bleibt als `name_client` erhalten und ist suchbar.
+
+## Client-Dateien über Pfad, Schriften, Symbole
+- `casc_lokal.Casc().fid(pfad)` / `.lese_pfad(pfad)` finden Dateien über den Namens-Hash im Root (Jenkins hashlittle2), z. B. `Fonts\FRIZQT__.TTF`, `Interface\LFGFrame\LFGIcon-Deadmines.blp`. Eine Listfile ist nicht nötig, man muss den Pfad aber kennen.
+- `python werkzeuge/hole_symbole.py`: Blizzard-Schriften → `docs/schriften/privat/` (Lizenzschrift, gitignored, nie pushen), Symbole BLP → PNG → `daten/roh/symbole/` (gitignored).
+- `ObjectIconsAtlas.blp` nutzt BLP-Kodierung 3, die Pillow nicht liest (bisher nicht gebraucht).
+- Musterblatt zur Auswahl: `docs/muster/index.html` (gitignored, lokal unter /muster/).
 
 ## Design-Renderer (`werkzeuge/`)
 1. `hole_minimap.py`: holt die Minimap-Kacheln aus dem Client nach `daten/roh/minimap/<map>/` (gitignored).

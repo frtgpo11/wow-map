@@ -27,19 +27,48 @@ const SYM = {
 const FARBE = { allianz: '#4f8ff7', horde: '#e0413a', neutral: '#e8c45a', beide: '#e8c45a',
   dungeon: '#4fd1ff', raid: '#ff8c3a', boot: '#8fe3ff', zeppelin: '#ffb36b', bahn: '#d8d8d8', portal: '#d98cff', geist: '#cfefff' };
 
+/* Ingame-Symbole aus dem Forever-Client als Medaillons (Auswahl Musterblatt 30.11.2026, Bilder: werkzeuge/hole_symbole.py).
+   Dungeons/Raids zeigen ihr Bild aus der Dungeonsuche; Forever-eigene Instanzen ohne Client-Bild das allgemeine. */
+const RING = { allianz: '#4f8ff7', horde: '#e0413a', neutral: '#e8c45a', beide: '#e8c45a', dungeon: '#e5c060', raid: '#ff7a2a',
+  boot: '#e8eef5', zeppelin: '#ffb36b', bahn: '#e8eef5', portal: '#c27cff', geist: '#cfefff' };
+const BILD = n => `bilder/symbole/${n}.webp`;
+const med = (bild, ring, cls = '') => `<img class="med ${cls}" style="--ring:${ring}" src="${BILD(bild)}" alt="" draggable="false">`;
+const LFG = { 'Ragefireabgrund': 'ragefirechasm', 'Die Todesminen': 'deadmines', 'Die Höhlen des Wehklagens': 'wailingcaverns',
+  'Burg Schattenfang': 'shadowfangkeep', 'Tiefschwarze Grotte': 'blackfathomdeeps', 'Kral der Klingenhauer': 'razorfenkraul',
+  'Gnomeregan': 'gnomeregan', 'Das Scharlachrote Kloster': 'scarletmonastery', 'Hügel der Klingenhauer': 'razorfendowns',
+  'Uldaman': 'uldaman', 'Maraudon': 'maraudon', "Tempel von Atal'Hakkar": 'sunkentemple', 'Der Schwarzfels': 'blackrockdepths',
+  'Düsterbruch (Nord)': 'diremaul', 'Düsterbruch (West)': 'diremaul', 'Düsterbruch (Ost)': 'diremaul', 'Scholomance': 'scholomance',
+  'Stratholme': 'stratholme', "Zul'Gurub": 'zulgurub', 'Hyjalgipfel': 'hyjalpast' };
+const STADTBILD = { Sturmwind: 'stadt-sturmwind', Eisenschmiede: 'stadt-eisenschmiede', Darnassus: 'stadt-darnassus',
+  Orgrimmar: 'stadt-orgrimmar', Unterstadt: 'stadt-unterstadt', Donnerfels: 'stadt-donnerfels' };
+const MED = {
+  flug: fr => fr === 'horde' ? med('windreiter', RING.horde) : fr === 'allianz' ? med('greif', RING.allianz) : med('flugmeister', RING.neutral, 'enthalten'),
+  reise: r => {
+    if (r.art === 'portal') { const ziel = Object.keys(STADTBILD).find(st => r.name.includes(st)); return med(ziel ? STADTBILD[ziel] : 'portal', RING.portal); }
+    return med({ boot: 'anker', zeppelin: 'zeppelin', bahn: 'bahn' }[r.art], RING[r.art], r.art === 'zeppelin' ? 'enthalten' : '');
+  },
+  instanz: i => {
+    const raid = i.typ !== 'dungeon', b = 'lfg-' + (LFG[i.name] || (raid ? 'raid' : 'dungeon')), grau = i.status ? ' grau' : '';
+    return raid ? `<span class="raidmed">${med(b, RING.raid, 'gross' + grau)}<img class="schaedel" src="${BILD('schaedel')}" alt="" draggable="false"></span>`
+      : med(b, RING.dungeon, grau.trim());
+  },
+  stadt: h => med(STADTBILD[h.name] || 'portal', RING[h.fraktion], 'gross'),
+  geist: () => med('geist', RING.geist, 'klein'),
+};
+
 /* ---------------- Ebenen ---------------- */
 const EBENEN = [
   { id: 'zonen', name: 'Zonen & Stufen', sym: SYM.zone('#e8c45a') },
-  { id: 'hauptstaedte', name: 'Hauptstädte', sym: SYM.stadt('#e8c45a') },
+  { id: 'hauptstaedte', name: 'Hauptstädte', get sym() { return med(Z.fraktion === 'horde' ? 'stadt-orgrimmar' : 'stadt-sturmwind', RING[Z.fraktion]); } },
   { id: 'siedlungen', name: 'Orte & Dörfer', sym: SYM.ort('#f5ead0'), hinweis: 'ab mittlerem Zoom' },
-  { id: 'dungeons', name: 'Dungeons', sym: SYM.dungeon(FARBE.dungeon) },
-  { id: 'raids', name: 'Raids', sym: SYM.raid(FARBE.raid) },
+  { id: 'dungeons', name: 'Dungeons', sym: med('lfg-dungeon', RING.dungeon) },
+  { id: 'raids', name: 'Raids', sym: med('lfg-raid', RING.raid) },
   // Flugpunkte und -routen in der Farbe der gewählten Fraktion (Allianz blau, Horde rot)
-  { id: 'flugpunkte', name: 'Flugpunkte', get sym() { return SYM.flug(FARBE[Z.fraktion]); } },
+  { id: 'flugpunkte', name: 'Flugpunkte', get sym() { return MED.flug(Z.fraktion); } },
   { id: 'flugrouten', name: 'Flugrouten', get sym() { return `<svg viewBox="0 0 24 24"><path d="M3 18C8 6 16 6 21 10" fill="none" stroke="${FARBE[Z.fraktion]}" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`; } },
-  { id: 'schiffe', name: 'Schiffe, Zeppeline & Bahn', sym: SYM.boot(FARBE.boot) },
-  { id: 'portale', name: 'Portale', sym: SYM.portal(FARBE.portal) },
-  { id: 'geistheiler', name: 'Geistheiler', sym: SYM.geist(FARBE.geist), hinweis: 'ab nahem Zoom' },
+  { id: 'schiffe', name: 'Schiffe, Zeppeline & Bahn', get sym() { return Z.fraktion === 'horde' ? med('zeppelin', RING.zeppelin, 'enthalten') : med('anker', RING.boot); } },
+  { id: 'portale', name: 'Portale', sym: med('portal', RING.portal) },
+  { id: 'geistheiler', name: 'Geistheiler', sym: med('geist', RING.geist), hinweis: 'ab nahem Zoom' },
   { id: 'eigene', name: 'Eigene Markierungen', sym: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" fill="#e0413a" stroke="#1b1610" stroke-width="1.4"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>' },
 ];
 const PRESETS = {
@@ -148,7 +177,7 @@ function stufenAufraeumen() {
 function baueDeko() {
   ebDeko.innerHTML = '';
   if (Z.design === 'gemaelde') {   // nur Meeresnamen, gemalt-dezent
-    const m = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="Marcellus" font-style="italic" font-size="12" letter-spacing="2.5" fill="#d6e6ee" opacity=".72" style="paint-order:stroke" stroke="#0a1a2a" stroke-width="2.5" stroke-opacity=".45">${t}</text>`;
+    const m = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="WoW Titel, Marcellus" font-style="italic" font-size="12" letter-spacing="2.5" fill="#d6e6ee" opacity=".72" style="paint-order:stroke" stroke="#0a1a2a" stroke-width="2.5" stroke-opacity=".45">${t}</text>`;
     ebDeko.innerHTML = m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südsee') + m(500, 452, 'Der Mahlstrom');
     return;
   }
@@ -208,12 +237,12 @@ function baueMarker() {
   // Siedlungen
   O.siedlungen.forEach(o => mk('ort' + (o.gross ? ' gross' : ''), o.pos, esc(o.name), 'siedlungen', { minS: o.gross ? 3.2 : 5.5 }));
   // Geistheiler
-  O.geistheiler.forEach(g => mk('mk klein', g.pos, SYM.geist(FARBE.geist), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos } }));
+  O.geistheiler.forEach(g => mk('mk klein', g.pos, MED.geist(), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos } }));
   // Flugpunkte
-  O.flugpunkte.forEach(f => mk('mk klein', f.pos, SYM.flug(FARBE[f.fraktion]) + `<span class="nm">${esc(f.name.split(',')[0])}</span>`, 'flugpunkte',
+  O.flugpunkte.forEach(f => mk('mk flug', f.pos, MED.flug(f.fraktion) + `<span class="nm">${esc(f.name.split(',')[0])}</span>`, 'flugpunkte',
     { fraktion: f.fraktion, eintrag: { art: 'flug', ...f }, nameAb: 4, minS: 1.7 }));
   // Reisen
-  O.reisen.forEach(r => mk('mk', r.pos, SYM[r.art](FARBE[r.art]) + `<span class="nm">${esc(r.name)}</span>`, r.art === 'portal' ? 'portale' : 'schiffe',
+  O.reisen.forEach(r => mk('mk reise', r.pos, MED.reise(r) + `<span class="nm">${esc(r.name)}</span>`, r.art === 'portal' ? 'portale' : 'schiffe',
     { fraktion: r.fraktion, eintrag: { ...r, art2: r.art, art: 'reise' }, nameAb: 6 }));
   // Instanzen
   O.instanzen.forEach(i => {
@@ -221,11 +250,11 @@ function baueMarker() {
     const typ = i.typ === 'komplex' ? 'raid' : i.typ;
     const ebene = i.typ === 'dungeon' ? 'dungeons' : i.typ === 'raid' ? 'raids' : 'komplex';
     const st = stufeTxt(i.stufe);
-    mk('mk' + (i.ungefaehr ? ' ungefaehr' : ''), i.pos, SYM[i.typ === 'komplex' ? 'komplex' : typ](i.status ? '#9a9a9a' : FARBE[typ]) +
+    mk('mk ' + typ + (i.ungefaehr ? ' ungefaehr' : ''), i.pos, MED.instanz(i) +
       `<span class="nm">${esc(i.name)}${st ? ' · ' + st : ''}</span>`, ebene, { fraktion: i.fraktion, eintrag: { art: 'instanz', ...i }, nameAb: 2.2 });
   });
   // Hauptstädte
-  O.hauptstaedte.forEach(h => mk('hs', h.pos, SYM.stadt(FARBE[h.fraktion]) + `<span class="nm">${esc(h.name)}</span>`, 'hauptstaedte',
+  O.hauptstaedte.forEach(h => mk('hs', h.pos, MED.stadt(h) + `<span class="nm">${esc(h.name)}</span>`, 'hauptstaedte',
     { eintrag: { art: 'stadt', ...h }, maxS: 14 }));
   // Eigene und geteilte Markierungen
   MARK.liste.forEach(m => mk('mk eigen', m.pos, MSYM[m.sym](MFARBE[m.farbe]) + `<span class="nm">${esc(m.name)}</span>`, 'eigene',
@@ -266,8 +295,13 @@ function baueLinien() {
     `<g mask="url(#${MASKE_ID})">${s}</g>`;
   fuelleMaske(ebLinien, namenRechtecke(invFuer(Z.s)));
 }
-/* Symbolgröße relativ zur Karte bei Zoom s (wie --inv in zeichne()) */
-const invFuer = s => Math.min(1, Math.max(0.55, s / 1.8)) / s;
+/* Zoomregel für Symbole und Schrift (Beschluss 30.11.2026, wie bei den Routen): Die Größe hängt an der Karte und wächst
+   beim Zoomen mit. Faktor k = Anzeigegröße / CSS-Grundgröße = SYM_A · Zoom, am Bildschirm begrenzt auf SYM_MIN … SYM_MAX.
+   SYM_A ist auf A0 quer ausgelegt: 1 CSS-px Grundgröße ≈ 0,26 mm (Dungeon-Medaillon 46 px ≈ 12 mm).
+   invFuer(s) = k / s = Kartenpixel je CSS-px Grundgröße (→ --inv). */
+const SYM_A = 0.22, SYM_MIN = 0.5, SYM_MAX = 1.5;
+const symFaktor = s => Math.min(SYM_MAX, Math.max(SYM_MIN, SYM_A * s));
+const invFuer = s => symFaktor(s) / s;
 /* Rechtecke aller sichtbaren Namen in Kartenpixeln. Rechnet mit den ungedrehten Maßen (offsetWidth …) und der
    Marker-Transformation scale(inv) translate(-50%, -50%), damit es auch für den Druck (anderes inv) stimmt. */
 function namenRechtecke(inv) {
@@ -293,14 +327,14 @@ function fuelleMaske(svg, rechtecke) {
 }
 
 /* ---------------- Sichtbarkeit ---------------- */
-function aktualisiereSichtbarkeit() {
+function aktualisiereSichtbarkeit(druck = false) {   // druck: alle Namen zeigen (Poster: jedes Symbol mit Namen)
   const s = Z.s;
   for (const e of elemente) {
     let an = (e.ebene === 'komplex' ? (Z.ebenen.has('dungeons') || Z.ebenen.has('raids')) : Z.ebenen.has(e.ebene))
       && s >= e.minS && s <= e.maxS;
     if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale')) an = sichtbarFuerFraktion(e.fraktion);
     e.el.style.display = an ? '' : 'none';
-    if (an && e.nameAb) e.el.classList.toggle('ohne-name', s < e.nameAb);
+    if (an && e.nameAb) e.el.classList.toggle('ohne-name', !druck && s < e.nameAb);
     if (an && e.zoneB) an = e.zoneB * s > 90;  // Zonenname erst, wenn die Zone groß genug ist
     if (e.zone) { e.el.className = 'zl ' + beziehung(e.zone.fraktion); e.el.style.display = an ? '' : 'none'; }
   }
@@ -779,7 +813,7 @@ function baueDruck(opt) {
   const altS = Z.s;
   for (const sd of d.seiten) {
     const sEq = sd.s / d.m;                       // entspricht diesem Bildschirm-Zoom → gleiche Inhaltsdichte
-    Z.s = sEq; aktualisiereSichtbarkeit();
+    Z.s = sEq; aktualisiereSichtbarkeit(true);
     const invDruck = invFuer(sEq) * sEq * d.m / sd.s;   // Symbolfaktor wie am Bildschirm bei sEq, mal Formatfaktor m
     const loecher = namenRechtecke(invDruck);   // Namen sind im Druck um d.m größer → eigene Maske je Seite
     const w = welt.cloneNode(true);

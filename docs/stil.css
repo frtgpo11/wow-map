@@ -3,6 +3,10 @@
 @font-face { font-family: "Cinzel"; src: url(schriften/Cinzel.ttf); }
 @font-face { font-family: "Marcellus"; src: url(schriften/Marcellus.ttf); }
 @font-face { font-family: "Uncial Antiqua"; src: url(schriften/UncialAntiqua-Regular.ttf); }
+/* WoW-Schriften (Beschluss 30.11.2026): lokal die Originale aus dem Client (schriften/privat/, gitignored),
+   online die freien Ersatzschriften – fehlt die erste Datei, lädt der Browser die nächste. */
+@font-face { font-family: "WoW Titel"; src: url(schriften/privat/MORPHEUS.TTF), url(schriften/Metamorphous-Regular.ttf), url(schriften/Cinzel.ttf); }
+@font-face { font-family: "WoW Text"; src: url(schriften/privat/FRIZQT__.TTF), url(schriften/Marcellus.ttf); }
 
 :root {
   --kopf-h: 64px;
@@ -124,7 +128,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mk.klein .nm { font-size: 11px; opacity: .9; }
 .mk:hover { z-index: 5; }
 .mk:hover .nm { color: #fff; }
-.mk.hervor svg { animation: puls 1s ease-in-out 3; }
+.mk.hervor svg, .mk.hervor .med, .mk.hervor .raidmed { animation: puls 1s ease-in-out 3; }
+
+/* Ingame-Symbole als Medaillons. Größen sind CSS-Grundgrößen (Faktor 1 ≈ A0-Poster, 1 px ≈ 0,26 mm); --inv skaliert sie
+   nach der Zoomregel (symFaktor in app.js). */
+.med { display: block; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #120d08;
+  border: 3px solid var(--ring, #e5c060); box-shadow: 0 0 0 1.5px #000, 0 3px 8px #000c; }
+.med.gross { width: 58px; height: 58px; border-width: 4px; }
+.med.klein { width: 28px; height: 28px; border-width: 2px; }
+.med.enthalten { object-fit: contain; padding: 4px; }
+.med.grau { filter: grayscale(1) brightness(.75); }
+.mk.flug .med { width: 34px; height: 34px; border-width: 2.5px; }
+.mk.reise .med { width: 36px; height: 36px; border-width: 2.5px; }
+.raidmed { position: relative; display: block; }
+.raidmed .schaedel { position: absolute; right: -9px; bottom: -7px; width: 28px; height: 28px; filter: drop-shadow(0 1px 2px #000); }
+.hs .med { margin: 0 auto 2px; }
+.ebene .sym .med { width: 22px; height: 22px; border-width: 2px; box-shadow: 0 0 0 1px #000; padding: 0; }
+.ebene .sym .med.enthalten { padding: 2px; }
+.seite-fuss .legende .med { width: calc(14px * var(--m)); height: calc(14px * var(--m)); border-width: calc(1.5px * var(--m)); box-shadow: none; padding: 0; }
 @keyframes puls { 50% { transform: scale(1.8); } }
 
 .zl { position: absolute; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; text-align: center; pointer-events: auto; cursor: pointer;
@@ -180,7 +201,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .design-nacht { --label: #e6eef7; --gold-hell: #f2d48a; --meer-hg: #0e141e; }
 .design-gemaelde { --label: #fff6dc; --label-schatten: 0 0 3px #000, 0 0 7px #000c, 1px 1px 2px #000; --gold-hell: #ffd98a; --meer-hg: #0a1a2c;
   --linie-flug: #ffe3a0; --linie-boot: #eef6ff; }
-.design-gemaelde .zl .zn { letter-spacing: 1.5px; }
+/* Gemälde-Poster: WoW-Schriften, Grundgrößen für A0 (1 px ≈ 0,26 mm; skaliert über --inv) */
+.design-gemaelde .zl .zn, .design-gemaelde .hs .nm { font-family: "WoW Titel", "Cinzel", serif; font-weight: 400; }
+.design-gemaelde .zl .zs, .design-gemaelde .mk .nm, .design-gemaelde .ort { font-family: "WoW Text", "Marcellus", serif; }
+.design-gemaelde .zl .zn { font-size: 26px; letter-spacing: 1px; }
+.design-gemaelde .zl .zs { font-size: 17px; }
+.design-gemaelde .hs .nm { font-size: 24px; }
+.design-gemaelde .mk .nm { font-size: 16px; margin-top: 3px; }
+.design-gemaelde .mk.flug .nm, .design-gemaelde .mk.reise .nm { font-size: 14px; }
+.design-gemaelde .mk.raid .nm { font-size: 18px; color: #ffd0b0; }
+.design-gemaelde .ort { font-size: 14px; }
+.design-gemaelde .ort.gross { font-size: 16px; }
 .design-holzfoto { --meer-hg: #2e6f86; --linie-flug: #fff0b8; }
 
 /* ---------- Mobil ---------- */

@@ -6,6 +6,10 @@ daten/roh/kacheln/
 daten/abgeleitet/
 __pycache__/
 daten/roh/minimap/
+daten/roh/symbole/
+
+# Blizzard-Schriften aus dem Client (Lizenzschrift) – nur lokal, nie veröffentlichen
+docs/schriften/privat/
 
 # Holzkarte (gekauftes Kunstwerk) – nur privat, nie veröffentlichen
 daten/privat/
@@ -13,3 +17,6 @@ docs/karten/design_holzfoto.webp
 docs/karten/design_holzfoto/
 docs/daten/hd.js
 docs/karten/design_*/32/
+
+# Musterblatt (Schrift-/Symbolauswahl) – nutzt private Schriften, nur lokal
+docs/muster/

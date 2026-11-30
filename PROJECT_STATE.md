@@ -58,11 +58,11 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Hinweis: Die Flugpunkt-Symbole selbst sind noch klein – Größe und Ingame-Optik folgen in (c).
 
 **(c) Symbole und Schrift**
-- [ ] Musterblatt mit 3–4 freien WoW-nahen Schriften (plus Original lokal zum Vergleich) gezeigt, Auswahl getroffen.
-- [ ] Original-WoW-Schrift lokal (gitignored), Ersatzschrift online, automatische Umschaltung.
-- [ ] Ingame-Symbole aus dem Forever-Client für Dungeon, Raid, Flugmeister, Schiff, Zeppelin, Bahn, Portal, Hauptstadt (Lücken aus Add-ons, Quelle notiert).
-- [ ] Jedes Symbol hat seinen Namen daneben, lesbar in der gewählten Schrift.
-- [ ] Symbole und Schrift folgen derselben Zoomregel wie die Linien und stechen auf der Karte groß hervor.
+- [x] Musterblatt gezeigt (lokal docs/muster/), Auswahl 30.11.2026: Schrift 1 lokal (Morpheus + Friz Quadrata) / online Metamorphous + Marcellus; Flugpunkte 1 (Greif/Windreiter im Fraktionsring), Dungeons 1 (Dungeonbild als Medaillon), Raids 1 (größer, roter Ring + Schädel), Hauptstädte 1 (Portal-Symbol der Stadt), Reisen 2 (Portal mit Zielstadt-Bild).
+- [x] Original-WoW-Schrift lokal (gitignored), Ersatzschrift online (Metamorphous, OFL, docs/schriften/), automatische Umschaltung.
+- [x] Ingame-Symbole aus dem Forever-Client für Dungeon, Raid, Flugmeister, Schiff, Zeppelin, Bahn, Portal, Hauptstadt (alle aus dem Client, keine Add-ons nötig). Forever-eigene Instanzen ohne Client-Bild zeigen das allgemeine Dungeon-/Raidbild.
+- [x] Jedes Symbol hat seinen Namen daneben (im Druck immer, am Bildschirm ab der jeweiligen Zoomstufe).
+- [x] Symbole und Schrift folgen derselben Zoomregel wie die Linien (A0: Dungeon 12 mm, Raid 15 mm, Flugpunkt 9 mm, Zonenname 7 mm).
 
 **(d) Beschriftung und Restfehler**
 - [ ] Keine überlappenden Beschriftungen (z. B. Orgrimmar / Ragefireabgrund) in Übersicht, Zoom 4, Zoom 14 und A0-Druckvorschau.

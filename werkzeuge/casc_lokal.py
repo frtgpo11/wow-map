@@ -48,6 +48,44 @@ def _blte(buf):
     return b''.join(out)
 
 
+def _rot(x, k):
+    return ((x << k) | (x >> (32 - k))) & 0xFFFFFFFF
+
+
+def namens_hash(pfad):
+    """Blizzards Namens-Hash: Jenkins hashlittle2 über den Pfad in Großbuchstaben mit Backslashes, (c << 32) | b."""
+    data = pfad.upper().replace('/', '\\').encode('ascii')
+    n = len(data)
+    a = b = c = (0xDEADBEEF + n) & 0xFFFFFFFF
+    M = 0xFFFFFFFF
+    i = 0
+    while n > 12:
+        a = (a + struct.unpack_from('<I', data, i)[0]) & M
+        b = (b + struct.unpack_from('<I', data, i + 4)[0]) & M
+        c = (c + struct.unpack_from('<I', data, i + 8)[0]) & M
+        a = (a - c) & M; a ^= _rot(c, 4); c = (c + b) & M
+        b = (b - a) & M; b ^= _rot(a, 6); a = (a + c) & M
+        c = (c - b) & M; c ^= _rot(b, 8); b = (b + a) & M
+        a = (a - c) & M; a ^= _rot(c, 16); c = (c + b) & M
+        b = (b - a) & M; b ^= _rot(a, 19); a = (a + c) & M
+        c = (c - b) & M; c ^= _rot(b, 4); b = (b + a) & M
+        i += 12; n -= 12
+    if n == 0:
+        return (c << 32) | b
+    rest = data[i:] + b'\0' * (12 - n)
+    a = (a + struct.unpack_from('<I', rest, 0)[0]) & M
+    b = (b + struct.unpack_from('<I', rest, 4)[0]) & M
+    c = (c + struct.unpack_from('<I', rest, 8)[0]) & M
+    c ^= b; c = (c - _rot(b, 14)) & M
+    a ^= c; a = (a - _rot(c, 11)) & M
+    b ^= a; b = (b - _rot(a, 25)) & M
+    c ^= b; c = (c - _rot(b, 16)) & M
+    a ^= c; a = (a - _rot(c, 4)) & M
+    b ^= a; b = (b - _rot(a, 14)) & M
+    c ^= b; c = (c - _rot(b, 24)) & M
+    return (c << 32) | b
+
+
 class Casc:
     def __init__(self, wow=WOW, produkt='wowf'):
         self.data = os.path.join(wow, 'Data')
@@ -143,6 +181,7 @@ class Casc:
     # --- Root (FileDataID -> CKey, nach Sprache) -----------------------
     def _lade_root(self, buf):
         self.root = {}
+        self.namen = {}   # Namens-Hash (Jenkins hashlittle2 des Pfads) -> FileDataID
         if buf[:4] == b'TSFM':
             hsize, version = struct.unpack('<II', buf[4:12])
             p = hsize if version >= 1 and hsize < 100 else 12
@@ -163,12 +202,24 @@ class Casc:
             p += 4 * n
             ckeys = [buf[p + 16 * i:p + 16 * i + 16] for i in range(n)]
             p += 16 * n
+            hashes = None
             if not (content & 0x10000000):
+                hashes = struct.unpack('<%dQ' % n, buf[p:p + 8 * n])
                 p += 8 * n
             fid = -1
-            for d, ckey in zip(deltas, ckeys):
+            for i, (d, ckey) in enumerate(zip(deltas, ckeys)):
                 fid += d + 1
                 self.root.setdefault(fid, []).append((loc, ckey))
+                if hashes:
+                    self.namen[hashes[i]] = fid
+
+    def fid(self, pfad):
+        """FileDataID zu einem Dateipfad (z. B. 'Fonts\\FRIZQT__.TTF') über den Namens-Hash im Root, sonst None."""
+        return self.namen.get(namens_hash(pfad))
+
+    def lese_pfad(self, pfad, sprache=LOC_DEDE):
+        f = self.fid(pfad)
+        return self.lese(f, sprache) if f is not None else None
 
     def varianten(self, fid):
         return self.root.get(int(fid), [])

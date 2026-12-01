@@ -61,6 +61,16 @@ def _lade():
         ecke = np.minimum(np.minimum(hn[:-1, :-1], hn[1:, :-1]), np.minimum(hn[:-1, 1:], hn[1:, 1:]))
         pegel = d['pegel'][:ecke.shape[0], :ecke.shape[1]]
         wasser = (np.nan_to_num(pegel, nan=-1e6) > ecke + 0.05).astype(np.float32)
+        # Am Rand der Geländedaten fehlt oft der Pegel der letzten Zellen → sonst haarfeiner „Landstreifen“ mitten im Meer
+        # (Strich östlich von Winterquell). Zellen ohne Pegel nahe Datenrand und neben Wasser zählen als Wasser.
+        k5 = np.ones((5, 5), np.uint8)
+        ohne_pegel = np.isnan(pegel)
+        am_rand = cv2.dilate((~gueltig[:ecke.shape[0], :ecke.shape[1]]).astype(np.uint8), k5) > 0
+        neben_nass = cv2.dilate(wasser.astype(np.uint8), k5) > 0
+        wasser[ohne_pegel & am_rand & neben_nass] = 1
+        # Platzhalter-Gelände: völlig flach auf exakt 0 m und ohne Pegel (z. B. Streifen im Meer vor Azshara) → Meer
+        hmax = np.maximum(np.maximum(np.abs(hn[:-1, :-1]), np.abs(hn[1:, :-1])), np.maximum(np.abs(hn[:-1, 1:]), np.abs(hn[1:, 1:])))
+        wasser[ohne_pegel & (hmax < 0.01)] = 1
         karten[m] = dict(ax0=ax0, ax1=ax1, ay0=ay0, ay1=ay1, h=np.where(gueltig, h, -50).astype(np.float32),
                          g=gueltig.astype(np.float32), z0=int(d['zeile0']), s0=int(d['spalte0']),
                          mini=os.path.join(PROJ, 'daten', 'roh', 'minimap', m), wasser=wasser)
@@ -82,7 +92,16 @@ def _lade():
         # Lücken am Rand spielbarer Zonen (z. B. Kraterränder) bleiben Land
         mit = ((k['zone'] != 0) & (k['erlaubt'] > 0)).astype(np.uint8)
         nahe = cv2.dilate(mit, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
-        k['ohne'] = ((k['zone'] == 0) & (nahe == 0)).astype(np.float32)
+        # Trockene Chunks ohne Gebiet, die zusammenhängend an spielbares Gelände anschließen, sind Land (z. B. der Bereich
+        # um Ahn'Qiraj im Südwesten Silithus' – sonst rechteckige „Kerbe“). Entwicklerinseln liegen isoliert im Meer.
+        zs = k['zone'].shape
+        nass_c = cv2.resize(k['wasser'], (zs[1], zs[0]), interpolation=cv2.INTER_AREA)
+        daten_c = cv2.resize(k['g'], (zs[1], zs[0]), interpolation=cv2.INTER_AREA)
+        trocken0 = ((k['zone'] == 0) & (daten_c > 0.5) & (nass_c < 0.5)).astype(np.uint8)
+        _, lab = cv2.connectedComponents(trocken0, connectivity=8)
+        beruehrt = np.unique(lab[(cv2.dilate(mit, np.ones((3, 3), np.uint8)) > 0) & (trocken0 > 0)])
+        angebunden = np.isin(lab, beruehrt[beruehrt > 0])
+        k['ohne'] = ((k['zone'] == 0) & (nahe == 0) & ~angebunden).astype(np.float32)
         if m in EIGENE:
             k['erlaubt'][:] = 1; k['ohne'][:] = 0
     _cache.update(K=K, karten=karten)
@@ -183,4 +202,5 @@ def felder(S, sp, ze, R):
     gy_, gx_ = np.gradient(diff)
     grenze = diff / np.maximum(np.hypot(gx_, gy_), 1e-4) / 2          # ≈ Pixelabstand zur Linie erst == zweit
     grenze[(zweit < 0.05) | (zone == 0)] = 1e4
-    return dict(hoehe=hoehe, daten=daten, land=land, mini=mini, zone=zone, grenze=grenze, px_m=px_m, S=S, R=R, ox=ox, oy=oy)
+    return dict(hoehe=hoehe, daten=daten, land=land, mini=mini, zone=zone, grenze=grenze, px_m=px_m, S=S, R=R, ox=ox, oy=oy,
+                nass=nass, spielbar=spielbar)   # nass/spielbar: zur Fehlersuche

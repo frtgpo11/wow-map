@@ -1,5 +1,9 @@
 # Changelog
 
+## 01.12.2026
+- Schritt (d): Standardansicht = Poster (ohne Flugrouten, Geistheiler, kleine Orte, eigene Markierungen). Beschriftungen entzerrt (`entzerre()` in app.js): Platzierung nach Wichtigkeit, Namen weichen aus, Symbole rücken bei Platzmangel mit Führungslinie zur Seite; im A0-Druck alle Symbole und Namen ohne Überlappung. Reise-Namen auf der Karte gekürzt („Boot nach Auberdine“).
+- Restfehler im Gemälde behoben (werkzeuge/karte_felder.py): Kerbe im Südwesten Silithus' (Gelände ohne Gebiets-ID um Ahn'Qiraj) und Strich im Meer vor Azshara (flaches Platzhalter-Gelände auf 0 m); Kacheln Stufe 8/16 neu gerechnet.
+
 ## 30.11.2026
 - Grilling zum ersten fertigen Design: Gemälde als A0-Poster, Beschlüsse und Abnahme-Checkliste in PROJECT_STATE.md.
 - Schritt (a): Designwahl ausgeblendet, nur noch Gemälde (Standard). Steuerung über `DESIGNS_AKTIV` in app.js; Dateien und Renderer der übrigen Designs bleiben. Alte Teilen-Links auf andere Designs landen bei Gemälde.

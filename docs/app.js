@@ -73,7 +73,8 @@ const EBENEN = [
 ];
 const PRESETS = {
   uebersicht: ['zonen', 'hauptstaedte', 'eigene'],
-  normal: ['zonen', 'hauptstaedte', 'siedlungen', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale', 'eigene'],
+  // Standard = Poster (Beschluss 30.11.2026): ohne Flugrouten, Geistheiler, kleine Orte, eigene Markierungen (zuschaltbar)
+  normal: ['zonen', 'hauptstaedte', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale'],
   reisen: ['zonen', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale', 'eigene'],
   alles: EBENEN.map(e => e.id),
 };
@@ -242,7 +243,7 @@ function baueMarker() {
   O.flugpunkte.forEach(f => mk('mk flug', f.pos, MED.flug(f.fraktion) + `<span class="nm">${esc(f.name.split(',')[0])}</span>`, 'flugpunkte',
     { fraktion: f.fraktion, eintrag: { art: 'flug', ...f }, nameAb: 4, minS: 1.7 }));
   // Reisen
-  O.reisen.forEach(r => mk('mk reise', r.pos, MED.reise(r) + `<span class="nm">${esc(r.name)}</span>`, r.art === 'portal' ? 'portale' : 'schiffe',
+  O.reisen.forEach(r => mk('mk reise', r.pos, MED.reise(r) + `<span class="nm">${esc(r.name.split(',')[0])}</span>`,   // kurz: „Boot nach Auberdine“, voll in der Infotafel r.art === 'portal' ? 'portale' : 'schiffe',
     { fraktion: r.fraktion, eintrag: { ...r, art2: r.art, art: 'reise' }, nameAb: 6 }));
   // Instanzen
   O.instanzen.forEach(i => {
@@ -314,8 +315,8 @@ function namenRechtecke(inv) {
     if (el.classList.contains('mk')) {
       const nm = el.querySelector('.nm');
       if (!nm || !nm.offsetWidth) continue;
-      x = nm.offsetLeft - w / 2; y = nm.offsetTop - h / 2; bw = nm.offsetWidth; bh = nm.offsetHeight;
-    } else { x = -w / 2; y = -h / 2; bw = w; bh = h; }
+      x = nm.offsetLeft - w / 2 + (e.ox || 0); y = nm.offsetTop - h / 2 + (e.oy || 0); bw = nm.offsetWidth; bh = nm.offsetHeight;
+    } else { x = -w / 2 + (e.dx || 0); y = -h / 2 + (e.dy || 0); bw = w; bh = h; }
     r.push([e.pos[0] + (x - rand) * inv, e.pos[1] + (y - rand) * inv, (bw + 2 * rand) * inv, (bh + 2 * rand) * inv]);
   }
   return r;
@@ -326,8 +327,98 @@ function fuelleMaske(svg, rechtecke) {
     `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${(h / 3).toFixed(2)}" fill="#000"/>`).join('');
 }
 
+/* ---------------- Entzerren (Schritt d, 01.12.2026) ----------------
+   Nichts darf sich überlappen. Platziert wird nach Wichtigkeit: Hauptstädte und eigene Markierungen, Zonennamen
+   (weichen nach oben/unten/seitlich aus), Raids und Dungeons, Reisen, Flugpunkte, Geistheiler, zuletzt Orte.
+   Symbol und Name sind eine Einheit; der Name probiert unten → rechts → links → oben. Passt das nicht am echten Ort,
+   rückt das Symbol auf Ringen zur Seite und bekommt eine Führungslinie zum echten Ort. Nur wenn gar nichts passt,
+   fällt der Name (oder das Symbol) weg. Alles in CSS-Grundpixeln, umgerechnet mit inv. */
+function prioritaet(el) {
+  const c = el.classList;
+  if (c.contains('hs')) return 100; if (c.contains('eigen')) return 95; if (c.contains('raid')) return 90;
+  if (c.contains('dungeon')) return 80; if (c.contains('zl')) return 70; if (c.contains('reise')) return 60;
+  if (c.contains('flug')) return 50; if (c.contains('ort')) return c.contains('gross') ? 25 : 20; return 30;
+}
+function entzerre(inv) {
+  const liste = [];
+  for (const e of elemente) {                       // zurücksetzen (Schreibphase)
+    const el = e.el;
+    e.dx = e.dy = e.ox = e.oy = 0; e.verdeckt = false; el.removeAttribute('data-verdeckt');
+    el.style.removeProperty('--dx'); el.style.removeProperty('--dy'); el.style.removeProperty('--ox'); el.style.removeProperty('--oy');
+    el.querySelector(':scope > .leiter')?.remove();
+    const nm = el.classList.contains('mk') && el.querySelector('.nm');
+    if (nm) { nm.style.left = ''; nm.style.top = ''; nm.style.margin = ''; nm.classList.remove('weg'); }
+    if (el.style.display !== 'none') liste.push(e);
+  }
+  for (const e of liste) {                          // messen (eine Lesephase)
+    const el = e.el, nm = el.classList.contains('mk') && el.querySelector('.nm');
+    e.mw = el.offsetWidth; e.mh = el.offsetHeight; e.prio = prioritaet(el);
+    e.nw = nm && nm.offsetWidth ? nm.offsetWidth : 0; e.nh = e.nw ? nm.offsetHeight : 0;
+  }
+  const platz = [], rand = 1.5;
+  const rechteck = (e, x, y, w, h) => [e.pos[0] + (x + e.ox - rand) * inv, e.pos[1] + (y + e.oy - rand) * inv, (w + 2 * rand) * inv, (h + 2 * rand) * inv];
+  const frei = r => !platz.some(p => r[0] < p[0] + p[2] && r[0] + r[2] > p[0] && r[1] < p[1] + p[3] && r[1] + r[3] > p[1]);
+  // Symbol setzen. Kein Platz am Ort → auf Ringen um den Ort ausweichen (Führungslinie zum echten Ort), sonst verbergen.
+  // Orte (reiner Text) und Hauptstädte weichen nicht aus.
+  const RICHTUNG = [0, 180, 90, 270, 45, 135, 225, 315].map(g => [Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180)]);
+  const name = e => {                               // Namen neben das (ggf. verschobene) Symbol setzen; true = Platz gefunden
+    if (!e.nw) return true;
+    const g = 3, w = e.mw, h = e.mh, nw = e.nw, nh = e.nh;
+    for (const [x, y] of [[-nw / 2, h / 2 + g], [w / 2 + g, -nh / 2], [-w / 2 - g - nw, -nh / 2], [-nw / 2, -h / 2 - g - nh]]) {
+      const r = rechteck(e, x, y, nw, nh);
+      if (frei(r)) { platz.push(r); e.nx = w / 2 + x; e.ny = h / 2 + y; return true; }
+    }
+    return false;
+  };
+  // Symbol und Name als Einheit: erste Position, an der beide passen; sonst erste, an der das Symbol passt (ohne Namen).
+  const symbol = e => {
+    const D = Math.max(e.mw, e.mh), weicht = e.el.classList.contains('mk');
+    const kandidaten = [[0, 0]];
+    if (weicht) for (const f of [1.05, 1.5, 2.1, 2.8, 3.6, 4.6, 5.8]) for (const [cx, cy] of RICHTUNG) kandidaten.push([cx * f * D, cy * f * D]);
+    let notfall = null;
+    for (const [ox, oy] of kandidaten) {
+      e.ox = ox; e.oy = oy;
+      const r = rechteck(e, -e.mw / 2, -e.mh / 2, e.mw, e.mh);
+      if (!frei(r)) continue;
+      platz.push(r);
+      if (name(e)) return true;
+      platz.pop();
+      if (!notfall) notfall = [ox, oy, r];
+    }
+    if (notfall) { [e.ox, e.oy] = notfall; platz.push(notfall[2]); e.nameWeg = true; return true; }
+    e.ox = e.oy = 0; e.verdeckt = true; return false;
+  };
+  const zone = e => {                               // Zonenname: nach oben/unten, dann auch seitlich ausweichen
+    for (const fx of [0, -0.35, 0.35]) for (const fy of [0, -0.7, 0.7, -1.3, 1.3, -1.9, 1.9]) {
+      const dx = fx * e.mw, dy = fy * e.mh, r = rechteck(e, -e.mw / 2 + dx, -e.mh / 2 + dy, e.mw, e.mh);
+      if (frei(r)) { platz.push(r); e.dx = dx; e.dy = dy; return; }
+    }
+    e.verdeckt = true;
+  };
+  liste.forEach(e => { e.nameWeg = false; e.nx = e.ny = null; });
+  const nach = (min, max) => liste.filter(e => e.prio >= min && e.prio <= max).sort((a, b) => b.prio - a.prio);
+  nach(95, 100).forEach(symbol);                    // Hauptstädte, eigene Markierungen
+  nach(70, 70).forEach(zone);                       // Zonennamen (vor den Instanzen: die können mit Führungslinie ausweichen)
+  nach(80, 90).forEach(symbol);                     // Raids, Dungeons (je mit Namen)
+  nach(30, 60).forEach(symbol);                     // Reisen, Flugpunkte, Geistheiler (je mit Namen)
+  nach(20, 25).forEach(symbol);                     // Orte (Text als Kasten, weichen nicht aus)
+  for (const e of liste) {                          // schreiben
+    const el = e.el, nm = el.classList.contains('mk') && el.querySelector('.nm');
+    if (e.verdeckt) { el.style.display = 'none'; el.setAttribute('data-verdeckt', ''); continue; }   // Attribut: zum Prüfen
+    if (e.dx) el.style.setProperty('--dx', e.dx.toFixed(1) + 'px');
+    if (e.dy) el.style.setProperty('--dy', e.dy.toFixed(1) + 'px');
+    if (e.ox || e.oy) {                             // ausgewichenes Symbol: verschieben, Führungslinie zum echten Ort
+      el.style.setProperty('--ox', e.ox.toFixed(1) + 'px'); el.style.setProperty('--oy', e.oy.toFixed(1) + 'px');
+      const L = Math.hypot(e.ox, e.oy), r0 = Math.max(e.mw, e.mh) / 2, fx = -e.ox / L, fy = -e.oy / L;
+      el.insertAdjacentHTML('afterbegin', `<svg class="leiter" width="0" height="0"><line x1="${(fx * r0).toFixed(1)}" y1="${(fy * r0).toFixed(1)}" x2="${(-e.ox).toFixed(1)}" y2="${(-e.oy).toFixed(1)}"/><circle cx="${(-e.ox).toFixed(1)}" cy="${(-e.oy).toFixed(1)}" r="3.5"/></svg>`);
+    }
+    if (nm && e.nameWeg) nm.classList.add('weg');
+    else if (nm && e.nx != null) { nm.style.left = e.nx + 'px'; nm.style.top = e.ny + 'px'; nm.style.margin = '0'; }
+  }
+}
+
 /* ---------------- Sichtbarkeit ---------------- */
-function aktualisiereSichtbarkeit(druck = false) {   // druck: alle Namen zeigen (Poster: jedes Symbol mit Namen)
+function aktualisiereSichtbarkeit(druck = false, inv = invFuer(Z.s)) {   // druck: alle Namen zeigen (Poster: jedes Symbol mit Namen)
   const s = Z.s;
   for (const e of elemente) {
     let an = (e.ebene === 'komplex' ? (Z.ebenen.has('dungeons') || Z.ebenen.has('raids')) : Z.ebenen.has(e.ebene))
@@ -339,7 +430,8 @@ function aktualisiereSichtbarkeit(druck = false) {   // druck: alle Namen zeigen
     if (e.zone) { e.el.className = 'zl ' + beziehung(e.zone.fraktion); e.el.style.display = an ? '' : 'none'; }
   }
   document.querySelectorAll('.stadtkarte').forEach(im => { im.style.opacity = Math.max(0, Math.min(1, (s - 10) / 4)); });
-  fuelleMaske(ebLinien, namenRechtecke(invFuer(s)));
+  entzerre(inv);
+  fuelleMaske(ebLinien, namenRechtecke(inv));
 }
 
 /* ---------------- Ansicht ---------------- */
@@ -813,8 +905,8 @@ function baueDruck(opt) {
   const altS = Z.s;
   for (const sd of d.seiten) {
     const sEq = sd.s / d.m;                       // entspricht diesem Bildschirm-Zoom → gleiche Inhaltsdichte
-    Z.s = sEq; aktualisiereSichtbarkeit(true);
     const invDruck = invFuer(sEq) * sEq * d.m / sd.s;   // Symbolfaktor wie am Bildschirm bei sEq, mal Formatfaktor m
+    Z.s = sEq; aktualisiereSichtbarkeit(true, invDruck);   // entzerrt mit den Druckgrößen
     const loecher = namenRechtecke(invDruck);   // Namen sind im Druck um d.m größer → eigene Maske je Seite
     const w = welt.cloneNode(true);
     w.removeAttribute('id'); w.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));

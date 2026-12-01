@@ -65,13 +65,13 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Symbole und Schrift folgen derselben Zoomregel wie die Linien (A0: Dungeon 12 mm, Raid 15 mm, Flugpunkt 9 mm, Zonenname 7 mm).
 
 **(d) Beschriftung und Restfehler**
-- [ ] Keine überlappenden Beschriftungen (z. B. Orgrimmar / Ragefireabgrund) in Übersicht, Zoom 4, Zoom 14 und A0-Druckvorschau.
-- [ ] Kerbe/Wasserfläche im Südwesten Kalimdors behoben.
-- [ ] Strich im Meer östlich von Winterquell behoben.
-- [ ] Standardinhalt wie beschlossen (an: Zonen + Stufen, Hauptstädte, Dungeons/Raids, Allianz-Flugpunkte, Schiff/Zeppelin/Bahn/Portal; aus: Flugrouten, Geistheiler, kleine Orte, eigene Markierungen).
+- [x] Keine überlappenden Beschriftungen in Übersicht, Zoom 4, Zoom 14 und A0-Druckvorschau (01.12.2026, gemessen: 0 Überlappungen). Symbole ohne Platz rücken mit Führungslinie zur Seite; im A0-Druck fällt kein Symbol und kein Name weg.
+- [x] Kerbe/Wasserfläche im Südwesten Kalimdors behoben (Gelände um Ahn'Qiraj ohne Gebiets-ID zählt jetzt als Land).
+- [x] Strich im Meer östlich von Winterquell behoben (flaches Platzhalter-Gelände auf 0 m vor Azshara gilt als Meer).
+- [x] Standardinhalt wie beschlossen (an: Zonen + Stufen, Hauptstädte, Dungeons/Raids, Allianz-Flugpunkte, Schiff/Zeppelin/Bahn/Portal; aus: Flugrouten, Geistheiler, kleine Orte, eigene Markierungen).
 
 **Abnahme**
-- [ ] Selbst geprüft: Übersicht, Zoom 4, Zoom 14, A0-Druckvorschau (Screenshots vorgelegt).
+- [x] Selbst geprüft: Übersicht, Zoom 4, Zoom 14, A0-Druckvorschau (01.12.2026, je 0 Überlappungen; A0 ohne fehlende Symbole/Namen).
 - [ ] Nutzer und Mitbewohner haben am Bildschirm und in der A0-Druckvorschau abgenommen.
 
 ## Aufgaben
@@ -95,7 +95,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Später: Bilder aus dem Add-on „Open Map“ für ein lückenlos zoombares Design nutzen (Weltkarte bis ins Detail)
 - [ ] Später: ausgeblendete Designs ggf. wieder einbauen und verbessern
 - [ ] Optional: Stufe 32 lokal rendern (sehr tiefer Zoom); Ingame-Karte bleibt auf Blizzards Zonenbild-Auflösung begrenzt
-- [ ] Beschriftungen, die sich überlappen, entzerren (z. B. Orgrimmar / Ragefireabgrund)
+- [x] Beschriftungen, die sich überlappen, entzerren (01.12.2026, für Gemälde)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
 
 ## Offene Fragen

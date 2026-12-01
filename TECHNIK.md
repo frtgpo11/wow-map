@@ -100,9 +100,10 @@ Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). St
 - **Wasser:** Flache Gewässer erkennt man nur über die MH2O-Pegel, nicht über „Höhe > 0“. Un'Goro liegt unter dem Meeresspiegel.
 - **Flüsse mit Gefälle:** Den unteren Pegel nehmen, sonst entstehen rechteckige Wasserflächen.
 - **areaId:** Steht bei Offset 0x34, nicht 0x3C.
+- **Gelände ohne Gebiets-ID:** Chunks mit Gebiet 0 gelten nur als Land, wenn sie nahe an spielbarem Gelände liegen oder als trockene Fläche direkt daran anschließen (Ahn'Qiraj). Isolierte Inseln mit Gebiet 0 sind Entwicklergebiete.
+- **Platzhalter-Gelände:** Völlig flache Zellen auf exakt 0 m ohne Wasserpegel sind Meer (Streifen vor Azshara). Randzellen ohne Pegel neben Wasser ebenfalls.
+- **Entzerren:** `entzerre(inv)` (app.js) läuft in `aktualisiereSichtbarkeit()`; ausgeblendete Elemente tragen `data-verdeckt`, Namen ohne Platz die Klasse `.weg`. Prüfen im Browser: Überlappungen per `getBoundingClientRect` zählen; im ausgeblendeten Browser-Fenster zeichnet die Seite nicht neu (erst Screenshot auslösen).
 - **Holzkarte (Foto):** Ein gekauftes Kunstwerk. Nur lokal, nie pushen und nie weitergeben (siehe CLAUDE.md und .gitignore).
 
 ## Bekannte Restfehler (offen)
-- Kleine rechteckige Kerbe bzw. Wasserfläche im Südwesten Kalimdors; dünner Strich im Meer östlich von Winterquell.
-- Überlappende Beschriftungen, z. B. Orgrimmar und Ragefireabgrund.
 - Kleine Orte ohne belegten deutschen Namen bleiben beim Client-Namen (Booty Bay, Everlook, Ratchet …).

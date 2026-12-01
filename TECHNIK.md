@@ -7,6 +7,7 @@ Stand 30.11.2026. Für neue Chats: erst `CLAUDE.md`, `PROJECT_STATE.md`, dann di
 - Als Nächstes: **ein einziges Design** fertig und gut machen. Dazu gehören Optik, alle Symbole (Icons) und die Linienstärken aller Routen (Flug, Schiff, Zeppelin, Bahn, Portal). Die anderen Designs bleiben, wie sie sind.
 - Entschieden (30.11.2026): zuerst **Gemälde** als A0-Poster. Beschlüsse und Abnahme-Checkliste stehen in `PROJECT_STATE.md`.
 - Ergebnis immer selbst im Browser prüfen: Übersicht, Zoom 4, Zoom 14 und Druckvorschau.
+- **Rendern sparsam (Beschluss 01.12.2026, Tokens sparen):** Solange ein Design noch entworfen wird, nur Vorschauen rechnen – Gesamtansicht in niedriger Stufe (z. B. `stil_holzkarte.py gesamt <ziel> 2`, ≈ 1 min) und höchstens ein Ausschnitt (`muster`); je Änderungsrunde nur 1–2 Bilder ansehen, Wünsche bündeln. Stufe 8 (Viewer) nur für Zwischenstände, die der Nutzer im Viewer sehen will. Stufe 16 erst ganz am Ende nach Abnahme der Optik, einmalig im Hintergrund. Lange Läufe nicht pollen, sondern auf die Fertig-Meldung warten.
 
 ## Aufbau
 ```
@@ -74,6 +75,14 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 - `python werkzeuge/hole_symbole.py`: Blizzard-Schriften → `docs/schriften/privat/` (Lizenzschrift, gitignored, nie pushen), Symbole BLP → PNG → `daten/roh/symbole/` (gitignored).
 - `ObjectIconsAtlas.blp` nutzt BLP-Kodierung 3, die Pillow nicht liest (bisher nicht gebraucht).
 - Musterblatt zur Auswahl: `docs/muster/index.html` (gitignored, lokal unter /muster/).
+
+## Design „Holzkarte“ (`werkzeuge/stil_holzkarte.py`, seit 01.12.2026)
+- Eigene Umsetzung im Stil der gekauften Lasercut-Holzkarte (Fotos nur Stilvorlage). Grundidee: **Schwarz wird nicht gemalt, es entsteht aus der Struktur.** Die Karte ist ein Höhenmodell `H` in Lagen (≈ 3 mm): Grundplatte (unter dem Mahlstrom rot), 4 Hochsee-Lagen aus dem globalen Landabstand (`meeresabstand_global()`, Cache `daten/abgeleitet/holz_meeresabstand.npy`), 6 Küstenlagen, Land darüber, Gebirgsstücke noch höher.
+- Licht von rechts oben (`LICHT_ZU`): Schlagschatten per Strahlverfolgung (`schlagschatten`), Verschattung in Spalten (`spaltenschatten`), verkohlte Schnittkanten. Flüsse sind Klüfte im Land, Meeres-Aussparungen kometenförmig entlang der Strömung (`stroemung`, `pinselstriche`; spiralförmig am Mahlstrom, Gradient analytisch → keine Naht).
+- Gebirge: Stücke aus gravierten Pyramiden (`pyramiden`, Größe ≈ 5 Azeroth-Pixel wie auf dem Original), kleine Flecken entfernt. Sumpf-Waben über Kantendichte zu Land (`sumpfnetze` + Dichteregel).
+- Dekoration (`dekoration`, eigener Entwurf): Rahmen mit Flechtwerk-Ecken auf Unterplatte, Schilder `SCHILDER` (Titel, Kalimdor, Östliche Königreiche), `KOMPASS`, `WAPPEN` (Gravur aus `daten/roh/symbole/Timer_*-Logo.png`, von `hole_symbole.py`), `MEERE` eingraviert. Positionen in Azeroth-Pixeln.
+- Aufrufe: `python werkzeuge/stil_holzkarte.py muster [ziel] [varianten]` (Ausschnitt Östliche Königreiche Süd), `… gesamt [ziel] [S] [variante]` (ganze Karte), Kacheln wie alle Designs: `python werkzeuge/stile.py holzkarte 8` (Stufe 8 ≈ 30 min, Stufe 16 deutlich länger → im Hintergrund).
+- Viewer: Design `holzkarte`; Beschriftung per CSS „eingraviert“ (dunkle Rille, Lichtkante unten links, Uncial Antiqua).
 
 ## Design-Renderer (`werkzeuge/`)
 1. `hole_minimap.py`: holt die Minimap-Kacheln aus dem Client nach `daten/roh/minimap/<map>/` (gitignored).

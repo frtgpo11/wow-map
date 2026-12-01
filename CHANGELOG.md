@@ -1,6 +1,9 @@
 # Changelog
 
 ## 01.12.2026
+- Neues Design „Holzkarte“ für WoW Forever (werkzeuge/stil_holzkarte.py): Höhenmodell aus Sperrholzlagen mit Schattenwurf statt gemaltem Schwarz, Hochsee- und Küstenlagen, kometenförmige Aussparungen, roter Mahlstrom, Gebirge als Pyramiden-Stücke, Flüsse als Klüfte; Rahmen mit Flechtwerk-Ecken, Schilder (Azeroth, Kalimdor, Östliche Königreiche), Kompass, Wappen Horde/Allianz, eingravierte Meeresnamen. Abgestimmt an Draufsicht- und Schrägfotos der Holzkarte (nur Stilvorlage). Im Viewer als zweites Design wählbar, Beschriftung eingraviert.
+- Holzkarte: Verdeckung der Gipfel korrigiert (Linien hinterer Gipfel schienen durch vordere), Stufe 8 neu gerechnet; stile.py nimmt die Prozesszahl aus der Umgebungsvariable PROZESSE.
+- CASC: Fraktionswappen Interface\Timer\*-Logo für die Wappen-Gravur (hole_symbole.py).
 - Schritt (d): Standardansicht = Poster (ohne Flugrouten, Geistheiler, kleine Orte, eigene Markierungen). Beschriftungen entzerrt (`entzerre()` in app.js): Platzierung nach Wichtigkeit, Namen weichen aus, Symbole rücken bei Platzmangel mit Führungslinie zur Seite; im A0-Druck alle Symbole und Namen ohne Überlappung. Reise-Namen auf der Karte gekürzt („Boot nach Auberdine“).
 - Restfehler im Gemälde behoben (werkzeuge/karte_felder.py): Kerbe im Südwesten Silithus' (Gelände ohne Gebiets-ID um Ahn'Qiraj) und Strich im Meer vor Azshara (flaches Platzhalter-Gelände auf 0 m); Kacheln Stufe 8/16 neu gerechnet.
 

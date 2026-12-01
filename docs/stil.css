@@ -204,6 +204,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .design-pergament .ort { color: #3b2412; }
 .design-pergament .ebene-linien path.unterlage { stroke: #f1e2bc; opacity: .5; }
 .design-nacht { --label: #e6eef7; --gold-hell: #f2d48a; --meer-hg: #0e141e; }
+/* Holzkarte (werkzeuge/stil_holzkarte.py): Schrift eingraviert wie auf der Lasercut-Karte – dunkle Rille,
+   Lichtkante unten links (Licht von rechts oben), keine Leuchtschatten. Grundgrößen wie beim Gemälde (A0). */
+.design-holzkarte { --label: #3a2414; --label-schatten: -1px 1px 0 rgba(255, 247, 230, .75), 1px -1px 0 rgba(40, 22, 10, .35);
+  --gold-hell: #3d200c; --meer-hg: #22414c; --freund: #1d5e1d; --feind: #9a1a10; --umk: #7a4e00;
+  --linie-flug-allianz: #1d4f9c; --linie-flug-horde: #9a2418; --linie-flug-neutral: #7a5a10;
+  --linie-boot: #f4ecdc; --linie-zepp: #7a3410; --linie-bahn: #3a2414; --linie-portal: #5b1f7a; }
+.design-holzkarte .zl, .design-holzkarte .hs .nm, .design-holzkarte .mk .nm, .design-holzkarte .ort { font-family: "Uncial Antiqua", "Cinzel", serif; font-weight: 400; }
+.design-holzkarte .zl .zn { font-size: 24px; letter-spacing: 1px; text-transform: uppercase; }
+.design-holzkarte .zl .zs { font-size: 16px; }
+.design-holzkarte .hs .nm { font-size: 22px; text-transform: uppercase; }
+.design-holzkarte .mk .nm { font-size: 16px; margin-top: 3px; }
+.design-holzkarte .mk.flug .nm, .design-holzkarte .mk.reise .nm { font-size: 14px; }
+.design-holzkarte .ort { font-size: 14px; }
+.design-holzkarte .ebene-linien path.unterlage { stroke: #f4ecdc; opacity: .35; }
 .design-gemaelde { --label: #fff6dc; --label-schatten: 0 0 3px #000, 0 0 7px #000c, 1px 1px 2px #000; --gold-hell: #ffd98a; --meer-hg: #0a1a2c;
   --linie-flug: #ffe3a0; --linie-boot: #eef6ff; }
 /* Gemälde-Poster: WoW-Schriften, Grundgrößen für A0 (1 px ≈ 0,26 mm; skaliert über --inv) */

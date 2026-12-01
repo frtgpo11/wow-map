@@ -41,6 +41,13 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Sichtbare Designfehler (überlappende Beschriftungen, Restfehler) werden in dieser Etappe behoben.
 - Abnahme: Nutzer und Mitbewohner gemeinsam. Copyshop-Probedruck erst ganz am Ende als eigene Etappe, danach weiterer Feinschliff.
 
+## Nächste Etappe (Beschluss 01.12.2026)
+- Gemälde-Poster sieht laut Nutzer gut aus; Rest dort nur Feinschliff.
+- **Größte Priorität jetzt:** eine Karte genau im Stil der gekauften Holzkarte, aber für WoW Forever (gerade, maßstabsgetreu, Forever-Geografie, nur Forever-Kontinente). Ästhetik geht vor Routen/Icons; Icons sind erst einmal zweitrangig.
+- Erkenntnis: Der letzte Versuch hat das Foto per Ankerpunkten (Thin-Plate-Spline, baue_holzfoto.py) auf die Forever-Geografie verformt. Weil die Holzkarte künstlerisch frei und für eine andere Erweiterung gezeichnet ist (andere Küsten, Proportionen, Northrend/Pandaria usw.), muss so eine Verformung Gravuren und Schrift verzerren.
+- 01.12.2026: Nutzer hat die Musterkachel freigegeben → Renderer `werkzeuge/stil_holzkarte.py` (eigene Umsetzung, Fotos nur Stilvorlage). Erste Varianten (flach gemalt) vom Nutzer abgelehnt: Das Schwarz auf der Holzkarte ist Schatten der 3D-Struktur, nicht Farbe. Renderer daher als Höhenmodell aus Lagen umgebaut (Licht rechts oben, Schlagschatten, Spalten-Verschattung, Gebirge als Pyramiden-Stücke, Flüsse als Klüfte, Schlitze im Meer). Nutzer: „weiter so“. Danach ergänzt: Hochsee-Lagen über das ganze Meer (globaler Landabstand), kometenförmige Aussparungen entlang der Strömung, roter Mahlstrom als Spirale auf roter Grundplatte, Sumpf-Waben geglättet, längere Schatten. Stand: docs/muster/holzkarte_3d_detail.jpg und _gesamt.jpg (lokal, gitignored). Schrägfotos (01.12.2026, referenz/holzkarte/1796*.jpg) ausgewertet: Lagen ≈ 3 mm mit fast schwarzer, verkohlter Schnittkante; Gebirge tief und dicht graviert, dunkler; Wappen/Schilder aus 2–3 Lagen. Danach eingebaut (eigener Entwurf): Rahmen mit Flechtwerk-Ecken auf Unterplatte, Titelschild „AZEROTH“, Kompassrose (N/O/S/W), Wappenmedaillons Horde/Allianz (Gravur aus den Client-Wappen Interface\Timer\*-Logo), eingravierte Meeresnamen, dunklere Gebirge. Danach (Auftrag „alle Schritte bis nah ans Original“): Pyramiden in Originalgröße (≈ 5 Azeroth-Pixel, klar lesbare Dreiecke statt brauner Fläche), Gebirgsflecken entfernt, tiefere Meereslagen dunkler, Kontinent-Schilder (Kalimdor, Östliche Königreiche), Beschriftung eingraviert (CSS). Als Design „Holzkarte“ im Viewer wählbar (DESIGNS_AKTIV: gemaelde, holzkarte); Stufe 8 gerendert. Stufe 16 bewusst nicht (Nutzer 01.12.2026: Karte wird noch oft geändert, Hochauflösung erst am Ende). Geprüft: Übersicht, Zoom 4, Zoom 14 (0 Überlappungen), A0-Druck vollständig. Nutzer bietet an, Schrägfotos der Holzkarte nachzuliefern.
+- Ansatz: die Karte im Holzstil neu aus den echten Forever-Geländedaten rendern – geschichtete Sperrholzlagen mit Schatten, blau gebeiztes Meer in Stufen, helles Birkenholz-Land, eingebrannte Berge/Wälder/Grenzen, Rahmen mit Knotenecken, Kompass, Titelschild, Wappen, roter Mahlstrom. Erst eine Musterkachel zur Auswahl, dann die ganze Karte.
+
 ## Aktueller Fokus (30.11.2026)
 - Ab jetzt ein Feature nach dem anderen, je Feature ein eigener Chat (Technik und Einstieg: TECHNIK.md).
 - Etappe 1: Design **Gemälde** als A0-Poster fertig machen, Schritte (a)–(d) in dieser Reihenfolge, je Schritt Screenshots zur Ansicht.
@@ -72,7 +79,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 
 **Abnahme**
 - [x] Selbst geprüft: Übersicht, Zoom 4, Zoom 14, A0-Druckvorschau (01.12.2026, je 0 Überlappungen; A0 ohne fehlende Symbole/Namen).
-- [ ] Nutzer und Mitbewohner haben am Bildschirm und in der A0-Druckvorschau abgenommen.
+- [ ] Nutzer und Mitbewohner haben am Bildschirm und in der A0-Druckvorschau abgenommen. – Nutzer: „sieht gut aus“ (01.12.2026); Mitbewohner noch offen.
 
 ## Aufgaben
 - [x] Spieltabellen (DB2, deutsch, Build 1.60.1.71139) von wago.tools nach daten/roh/db2 geladen
@@ -89,6 +96,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Design „Holzkarte (Foto)“ nur lokal (30.11.2026): 7 Fotos ausgerichtet und gestapelt (Spiegelungen weg), entzerrt, per Ankerpunkten auf die Spielkarte verformt; Knopf erscheint nur, wenn die Bilder lokal vorhanden sind
 - [x] Alle eigenen Designs neu und hochauflösend aus echten Geländedaten (30.11.2026); Holzkarte exakt mit deutscher Gravurschrift
 - [ ] Etappe 1: Gemälde als A0-Poster fertigstellen (Checkliste oben)
+- [ ] Holzkarte Stufe 16 rendern (für scharfen A0-Druck) – auf Wunsch des Nutzers verschoben (01.12.2026). Aufruf: `PROZESSE=4 python werkzeuge/stile.py holzkarte 16` (mit 12 Prozessen reicht der Speicher nicht), dauert über eine Stunde.
 - [ ] Später: Copyshop-Probedruck A0, danach Feinschliff
 - [ ] Später: Knopf „beide Fraktionen“ zugleich anzeigen
 - [ ] Später: Holzkarte (Foto) gerade ziehen, Elemente der Holzkarte erkennen und als wiederverwendbare Bausteine speichern, damit auf die korrekte Forever-Geografie umbauen (nicht zu Forever gehörende Kontinente entfernen)

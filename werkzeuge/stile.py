@@ -359,8 +359,14 @@ def gemaelde(F):
     return bild
 
 
-DESIGNS = {'holz': holz, 'pergament': pergament, 'nacht': nacht, 'gemaelde': gemaelde}
-RAND = {'holz': 32, 'pergament': 12, 'nacht': 10, 'gemaelde': 12}   # Rand in Azeroth-Pixeln (größte Reichweite je Design)
+def holzkarte(F):
+    """Holzkarte im Stil der geschichteten Lasercut-Karte (werkzeuge/stil_holzkarte.py, Variante b)."""
+    from stil_holzkarte import holzkarte as hk, VARIANTEN
+    return hk(F, **VARIANTEN['b'])
+
+
+DESIGNS = {'holz': holz, 'pergament': pergament, 'nacht': nacht, 'gemaelde': gemaelde, 'holzkarte': holzkarte}
+RAND = {'holz': 32, 'pergament': 12, 'nacht': 10, 'gemaelde': 12, 'holzkarte': 40}   # Rand in Azeroth-Pixeln (größte Reichweite je Design)
 
 
 # ---------------------------------------------------------------- Kacheln rechnen
@@ -423,4 +429,4 @@ if __name__ == '__main__':
     else:
         for S in [int(a) for a in sys.argv[2:]] or [8]:
             for n in namen:
-                stufe(n, S)
+                stufe(n, S, prozesse=int(os.environ.get('PROZESSE', 12)))   # Stufe 16 Holzkarte: PROZESSE=4 (Speicher)

@@ -43,6 +43,7 @@ SYMBOLE = [
     r'Interface\Common\Indicator-Gray.blp', r'Interface\Minimap\MiniMap-QuestArrow.blp',
     r'Interface\Minimap\Vehicle-Air-Alliance.blp', r'Interface\Minimap\Vehicle-Air-Horde.blp',
     r'Interface\Minimap\Vehicle-Air-Occupied.blp', r'Interface\Minimap\Vehicle-Boat.blp',
+    r'Interface\Timer\Alliance-Logo.blp', r'Interface\Timer\Horde-Logo.blp',    # Wappen-Gravur der Holzkarte
 ]
 LFG = ['Dungeon', 'Raid', 'Deadmines', 'BlackfathomDeeps', 'BlackrockDepths', 'BlackrockSpire', 'DireMaul', 'Gnomeregan',
        'Maraudon', 'MoltenCore', 'Onyxia', 'OnyxiasLair', 'RagefireChasm', 'RazorfenDowns', 'RazorfenKraul', 'ScarletMonastery',

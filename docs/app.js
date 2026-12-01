@@ -82,7 +82,7 @@ const PRESETS = {
 /* ---------------- Zustand ---------------- */
 /* Wählbare Designs. Beschluss 30.11.2026: vorerst nur Gemälde; die übrigen (ingame, holz, pergament, nacht, holzfoto)
    bleiben im Code und in den Dateien, sind aber samt Knöpfen ausgeblendet. Zum Wiedereinblenden hier eintragen. */
-const DESIGNS_AKTIV = ['gemaelde'];
+const DESIGNS_AKTIV = ['gemaelde', 'holzkarte'];   // holzkarte: seit 01.12.2026 (werkzeuge/stil_holzkarte.py)
 const Z = { s: 1, tx: 0, ty: 0, design: DESIGNS_AKTIV[0], fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
 const MARK = { liste: [], geteilt: [] };   // eigene (gespeichert) und per Link geteilte Markierungen
 let elemente = [];   // {el, ebene, fraktion, minS, maxS, eintrag}

@@ -103,6 +103,8 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). Stufe 32 wäre etwa viermal so groß und bleibt deshalb nur lokal (gitignored).
 
 ## Bekannte Fallen
+- Holzkarten-Foto: Kleine Flicken (Gravur-Reste) nicht mit fernem Meer + KI füllen (harte Rechteckkanten, graue Unschärfe), sondern mit `nachbar_fuellen.py` echte Nachbarfläche klonen; bei großen Flicken die Quelle von Hand vorgeben (`x0,y0,x1,y1@dx,dy`), sonst greift die Automatik Schrift oder Wappen. Abgelesene Koordinaten aus verkleinerten Ansichten immer mit Raster prüfen (Abweichungen bis 150 px).
+- ComfyUI (Comfy Desktop, PyTorch ROCm 7.14) auf der RX 9060 XT: jede fp32-GPU-Rechnung (GEMM, Faltung, Attention) stürzt mit 0xC0000005 ab – auch mit Treiber 26.11.2 und PyTorch 2.11/2.12; fp16/bf16 laufen. Darum ComfyUI nicht aus der App, sondern über `werkzeuge/comfy_start_amd.py --port 8189 --bf16-unet --bf16-vae --bf16-text-enc …` starten (leitet fp32 auf bf16 um). Kartenausschnitte entfernen: erst `meer_fuellen.py` (echte Meeresstücke), dann `comfy_inpaint.py --denoise 0.5`; reines Inpainting (Stärke 1,0) malt Inselchen und Kritzelschrift.
 - **Git-Identität:** Das Repo hat keine eigene. Committen mit `git -c user.name=… -c user.email=…`, die Werte wie im Projekt `../AH-Uebersicht`. Pushen klappt per SSH bzw. Deploy-Key.
 - **Python-Patches:** Für Änderungen an Python-Dateien nicht mit Bash-Heredocs arbeiten, die Escapes brechen. Mit dem Edit-Tool arbeiten oder ein Patch-Skript als Datei schreiben.
 - **Hintergrundjobs:** Nicht mit `&` starten, sondern mit `run_in_background`, sonst werden sie beendet.

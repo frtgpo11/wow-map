@@ -141,6 +141,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .med.grau { filter: grayscale(1) brightness(.75); }
 .mk.flug .med { width: 34px; height: 34px; border-width: 2.5px; }
 .mk.reise .med { width: 36px; height: 36px; border-width: 2.5px; }
+.mk.gasthaus .med { width: 28px; height: 28px; border-width: 2.5px; }
 .raidmed { position: relative; display: block; }
 /* Führungslinie eines ausgewichenen Symbols zu seinem echten Ort (entzerre in app.js) */
 .mk > .leiter { position: absolute; left: 50%; top: 50%; overflow: visible; pointer-events: none; z-index: -1; }
@@ -158,8 +159,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zl .zn { font-size: 15px; letter-spacing: .5px; }
 .zl .zs { font-family: "Marcellus", serif; font-size: 13px; font-weight: 400; }
 .zl.freund .zs { color: var(--freund); }
-.zl.feind .zs { color: var(--feind); }
-.zl.umk .zs { color: var(--umk); }
+.zl.feind .zs { color: var(--freund); }   /* einheitlich grün (Wunsch 01.12.2026) */
+.zl.umk .zs { color: var(--freund); }
 .zl .neu { font-size: 10px; letter-spacing: 1px; color: #1b1610; background: var(--gold-hell); border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; text-shadow: none; }
 .hs { position: absolute; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; pointer-events: auto; cursor: pointer; text-align: center; white-space: nowrap; }
 .hs svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px #000); }

@@ -1,4 +1,4 @@
-/* Azeroth-Karte für WoW Forever – Gilde „Overgeared and Underskilled“
+/* Azeroth-Karte für WoW Forever – Gilde „Overgeared Underskilled“
    Läuft ohne Server: Daten kommen aus daten/karten.js und daten/orte.js (window.KARTEN, window.ORTE). */
 (() => {
 'use strict';
@@ -54,6 +54,7 @@ const MED = {
   },
   stadt: h => med(STADTBILD[h.name] || 'portal', RING[h.fraktion], 'gross'),
   geist: () => med('geist', RING.geist, 'klein'),
+  gasthaus: fr => med('gasthaus', RING[fr]),
 };
 
 /* ---------------- Ebenen ---------------- */
@@ -68,6 +69,7 @@ const EBENEN = [
   { id: 'flugrouten', name: 'Flugrouten', get sym() { return `<svg viewBox="0 0 24 24"><path d="M3 18C8 6 16 6 21 10" fill="none" stroke="${FARBE[Z.fraktion]}" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`; } },
   { id: 'schiffe', name: 'Schiffe, Zeppeline & Bahn', get sym() { return Z.fraktion === 'horde' ? med('zeppelin', RING.zeppelin, 'enthalten') : med('anker', RING.boot); } },
   { id: 'portale', name: 'Portale', sym: med('portal', RING.portal) },
+  { id: 'gasthaeuser', name: 'Gasthäuser', get sym() { return MED.gasthaus(Z.fraktion); }, hinweis: 'ab mittlerem Zoom' },
   { id: 'geistheiler', name: 'Geistheiler', sym: med('geist', RING.geist), hinweis: 'ab nahem Zoom' },
   { id: 'eigene', name: 'Eigene Markierungen', sym: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" fill="#e0413a" stroke="#1b1610" stroke-width="1.4"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>' },
 ];
@@ -233,12 +235,16 @@ function mk(cls, pos, html, ebene, opts = {}) {
   return e;
 }
 
+const gasthausName = g => g.ort && g.ort !== g.zone ? g.ort : g.name;
 function baueMarker() {
   ebMarker.innerHTML = ''; elemente = [];
   // Siedlungen
   O.siedlungen.forEach(o => mk('ort' + (o.gross ? ' gross' : ''), o.pos, esc(o.name), 'siedlungen', { minS: o.gross ? 3.2 : 5.5 }));
   // Geistheiler
   O.geistheiler.forEach(g => mk('mk klein', g.pos, MED.geist(), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos } }));
+  // Gasthäuser (Name: Ort, in Hauptstädten und ohne Ort der Gastwirt)
+  (O.gasthaeuser || []).forEach(g => mk('mk gasthaus', g.pos, MED.gasthaus(g.fraktion) + `<span class="nm">${esc(gasthausName(g))}</span>`, 'gasthaeuser',
+    { fraktion: g.fraktion, eintrag: { art: 'gasthaus', ...g }, nameAb: 5, minS: 1.7 }));
   // Flugpunkte
   O.flugpunkte.forEach(f => mk('mk flug', f.pos, MED.flug(f.fraktion) + `<span class="nm">${esc(f.name.split(',')[0])}</span>`, 'flugpunkte',
     { fraktion: f.fraktion, eintrag: { art: 'flug', ...f }, nameAb: 4, minS: 1.7 }));
@@ -337,7 +343,7 @@ function prioritaet(el) {
   const c = el.classList;
   if (c.contains('hs')) return 100; if (c.contains('eigen')) return 95; if (c.contains('raid')) return 90;
   if (c.contains('dungeon')) return 80; if (c.contains('zl')) return 70; if (c.contains('reise')) return 60;
-  if (c.contains('flug')) return 50; if (c.contains('ort')) return c.contains('gross') ? 25 : 20; return 30;
+  if (c.contains('flug')) return 50; if (c.contains('gasthaus')) return 40; if (c.contains('ort')) return c.contains('gross') ? 25 : 20; return 30;
 }
 function entzerre(inv) {
   const liste = [];
@@ -423,7 +429,7 @@ function aktualisiereSichtbarkeit(druck = false, inv = invFuer(Z.s)) {   // druc
   for (const e of elemente) {
     let an = (e.ebene === 'komplex' ? (Z.ebenen.has('dungeons') || Z.ebenen.has('raids')) : Z.ebenen.has(e.ebene))
       && s >= e.minS && s <= e.maxS;
-    if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale')) an = sichtbarFuerFraktion(e.fraktion);
+    if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale' || e.ebene === 'gasthaeuser')) an = sichtbarFuerFraktion(e.fraktion);
     e.el.style.display = an ? '' : 'none';
     if (an && e.nameAb) e.el.classList.toggle('ohne-name', !druck && s < e.nameAb);
     if (an && e.zoneB) an = e.zoneB * s > 90;  // Zonenname erst, wenn die Zone groß genug ist
@@ -569,6 +575,9 @@ function zeigeInfo(e) {
     h += `<h4>${esc(e.name)}</h4><div class="typ">Flugpunkt · ${fraktionName[e.fraktion]}</div>` + q(O.quellen.leatrix);
   } else if (e.art === 'reise') {
     h += `<h4>${esc(e.name)}</h4><div class="typ">${{ boot: 'Schiff', zeppelin: 'Zeppelin', bahn: 'Tiefenbahn', portal: 'Portal' }[e.art2 || e.art] || 'Reise'} · ${esc(e.zone)} · ${fraktionName[e.fraktion]}</div>` + q(O.quellen.leatrix);
+  } else if (e.art === 'gasthaus') {
+    h += `<h4>${esc(e.ort && e.ort !== e.zone ? 'Gasthaus ' + e.ort : 'Gasthaus')}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">${esc(e.zone)} · ${fraktionName[e.fraktion]}</div><dl>` +
+      zeile('Gastwirt', esc(e.name)) + '</dl>' + (e.unsicher ? `<div class="hinweis"><b>Noch zu prüfen:</b> ${esc(e.unsicher)}</div>` : '') + q(e.quelle);
   } else if (e.art === 'geist') {
     h += `<h4>Geistheiler</h4><div class="typ">${esc(e.zone)}</div>` + q(O.quellen.leatrix);
   }
@@ -591,6 +600,7 @@ function anzahl(id) {
     flugrouten: O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
     schiffe: O.reisen.filter(r => r.art !== 'portal' && sichtbarFuerFraktion(r.fraktion)).length,
     portale: O.reisen.filter(r => r.art === 'portal' && sichtbarFuerFraktion(r.fraktion)).length, geistheiler: O.geistheiler.length,
+    gasthaeuser: (O.gasthaeuser || []).filter(g => sichtbarFuerFraktion(g.fraktion)).length,
     eigene: MARK.liste.length + MARK.geteilt.length,
   };
   return c[id];
@@ -648,6 +658,7 @@ function baueIndex() {
     (i.teile || []).forEach(t => INDEX.push({ typ: t.typ, name: t.name, info: 'im ' + i.name, pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: t.typ === 'dungeon' ? 'dungeons' : 'raids' }));
   });
   O.flugpunkte.forEach(f => INDEX.push({ typ: 'flug', name: f.name, info: 'Flugpunkt · ' + fraktionName[f.fraktion], pos: f.pos, s: 8, eintrag: { art: 'flug', ...f }, ebene: 'flugpunkte', fraktion: f.fraktion }));
+  (O.gasthaeuser || []).forEach(g => INDEX.push({ typ: 'ort', name: g.name, info: 'Gastwirt · ' + gasthausName(g), pos: g.pos, s: 10, eintrag: { art: 'gasthaus', ...g }, ebene: 'gasthaeuser', fraktion: g.fraktion }));
   O.reisen.forEach(r => INDEX.push({ typ: 'reise', name: r.name, info: r.zone, pos: r.pos, s: 9, eintrag: { ...r, art2: r.art, art: 'reise' }, ebene: r.art === 'portal' ? 'portale' : 'schiffe', fraktion: r.fraktion }));
   // Client-Namen (z. B. „Stormwind“) bleiben suchbar, angezeigt wird der deutsche Name
   const alias = {};
@@ -898,8 +909,7 @@ function baueDruck(opt) {
   let st = $('#druck-format');
   if (!st) { st = document.createElement('style'); st.id = 'druck-format'; document.head.append(st); }
   st.textContent = `@page { size: ${d.pw}mm ${d.ph}mm; margin: 0; }`;
-  const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('') +
-    (Z.ebenen.has('zonen') ? `<span>Stufe: <i style="color:var(--freund)">freundlich</i> · <i style="color:var(--feind)">feindlich</i> · <i style="color:var(--umk)">umkämpft</i></span>` : '');
+  const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('');   // Stufen einheitlich grün → keine Farblegende mehr nötig
   const heute = new Date().toLocaleDateString('de-DE');
   if (Z.design !== 'ingame') for (const sd of d.seiten) ladeKacheln([-sd.tx / sd.s, -sd.ty / sd.s, d.kw / sd.s, d.kh / sd.s], sd.s * 3);  // volle Auflösung für den Druck
   const altS = Z.s;
@@ -924,9 +934,9 @@ function baueDruck(opt) {
     seite.innerHTML = `<div class="seite-karte" style="width:${d.kw}px;height:${d.kh}px"></div>
       <div class="seite-fuss" style="height:${d.fussMm}mm">
         <img class="logo" src="bilder/wow-forever.png" alt="">
-        <div><div class="gilde">Overgeared and Underskilled</div><div class="titel">${esc(sd.titel)} · WoW Forever${sd.teil ? ' · ' + sd.teil : ''}</div></div>
+        <div><div class="gilde">Overgeared Underskilled</div><div class="titel">${esc(sd.titel)} · WoW Forever${sd.teil ? ' · ' + sd.teil : ''}</div></div>
         <div class="legende">${legende}</div>
-        <div class="rechts">Ansicht ${fraktionName[Z.fraktion]} · Datenstand ${esc(O.stand)} · gedruckt ${heute}<br>Kartengrafik © Blizzard Entertainment · Daten: Forever-Client, Leatrix Maps</div>
+        <div class="rechts">Ansicht ${fraktionName[Z.fraktion]} · Datenstand ${esc(O.stand)} · gedruckt ${heute}<br>Kartengrafik © Blizzard Entertainment · Daten: Forever-Client, Leatrix Maps${Z.ebenen.has('gasthaeuser') ? ', NaowhForever, Wowhead Forever' : ''}</div>
       </div>`;
     seite.firstElementChild.append(w);
     ziel.append(seite);

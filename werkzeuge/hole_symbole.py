@@ -66,6 +66,7 @@ VERWENDET = {
     'stadt-darnassus': 'Icons_Spell_Arcane_PortalDarnassus', 'stadt-orgrimmar': 'Icons_Spell_Arcane_PortalOrgrimmar',
     'stadt-unterstadt': 'Icons_Spell_Arcane_PortalUnderCity', 'stadt-donnerfels': 'Icons_Spell_Arcane_PortalThunderBluff',
     'portal': 'Icons_Spell_Arcane_Blink',
+    'gasthaus': 'Icons_INV_Misc_Rune_01',  # Ruhestein (wie Gastwirt-Symbol in NaowhForever)
 }
 VERWENDET.update({'lfg-' + n.lower(): 'LFGFrame_LFGIcon-' + n for n in [
     'Dungeon', 'Raid', 'RagefireChasm', 'Deadmines', 'WailingCaverns', 'ShadowfangKeep', 'BlackfathomDeeps', 'RazorfenKraul',

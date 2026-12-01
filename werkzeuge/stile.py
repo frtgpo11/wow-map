@@ -306,8 +306,77 @@ def nacht(F):
 
 
 # ---------------------------------------------------------------- Design Gemälde
+HAUPTSTADT_GEBIETE = [1519, 1537, 1657, 1637, 1638, 1497]   # AreaTable: Sturmwind, Eisenschmiede, Darnassus, Orgrimmar, Donnerfels, Unterstadt
+
+
+def gerade_kanten(img, S):
+    """Stärke gerader, achsparalleler Kanten (Nähte der Geländekacheln): Gradient quer zur Kante, entlang der Kante
+    lang gemittelt – unregelmäßige natürliche Kanten heben sich dabei teilweise auf."""
+    gy, gx = np.gradient(img)
+    lang, kurz = 3.0 * S, 0.3 * S
+    v = np.abs(cv2.GaussianBlur(gx, (0, 0), sigmaX=kurz, sigmaY=lang))
+    h = np.abs(cv2.GaussianBlur(gy, (0, 0), sigmaX=lang, sigmaY=kurz))
+    return np.maximum(v, h) * S
+
+
+def minimap_bereinigt(F, ax, ay):
+    """Minimap-Farben für das Gemälde aufbereiten (Rückmeldung 01.12.2026):
+    1. Nähte: Die Client-Minimap wechselt die Bodentextur an Gebietsgrenzen hart entlang der Geländekacheln (gerade
+       Linien, Rechtecke, Treppen). Nahe der Gebietsgrenzen wird die Leseposition mit mehrstufigem Rauschen verwirbelt
+       (unregelmäßiger, natürlicher Übergang) und die Farbe zusätzlich weich mit der Umgebung gemischt.
+    2. Flecken: kleine, deutlich dunklere Ausreißer (eingebackene Objekte/Schatten) werden mit der Umgebung gefüllt."""
+    S = F['S']; mini = F['mini'].copy()
+    h, w = mini.shape[:2]
+    # 0. Lücken (Minimap fast schwarz auf Land) aus der Umgebung füllen (normierte Faltung)
+    luecke = (mini.max(axis=2) < 16) & (F['land'] > 0.5)
+    if luecke.any():
+        gueltig = (~luecke).astype(np.float32)
+        z = cv2.GaussianBlur(mini.astype(np.float32) * gueltig[..., None], (0, 0), 2.5 * S)
+        n_ = cv2.GaussianBlur(gueltig, (0, 0), 2.5 * S)[..., None]
+        mini[luecke] = np.clip(z / np.maximum(n_, 1e-3), 0, 255).astype(np.uint8)[luecke]
+    # 1. Nähte: Die harten Kanten sind vor allem Sprünge der Grundfarbe je Geländestück (das feine Muster ähnelt sich).
+    #    Darum Frequenzen trennen: feines Muster behalten, Grundfarbe durch einen weichen, leicht verwirbelten Verlauf
+    #    ersetzen (nur über Land gemittelt, damit kein Wasser hineinblutet).
+    m = mini.astype(np.float32)
+    lm = (F['land'] > 0.5).astype(np.float32)
+    def nblur(img, sig):
+        z = cv2.GaussianBlur(img * lm[..., None], (0, 0), sig)
+        return z / np.maximum(cv2.GaussianBlur(lm, (0, 0), sig), 1e-3)[..., None]
+    fein = m - nblur(m, 0.8 * S)                                           # Muster/Details
+    grund = nblur(m, 2.4 * S)                                              # Grundfarbe, weicher Verlauf
+    dx = (fbm(ax * 0.12, ay * 0.12, 4, 71) - 0.5) * 2 * 2.5 * S              # Verlauf organisch statt rund
+    dy = (fbm(ax * 0.12, ay * 0.12, 4, 72) - 0.5) * 2 * 2.5 * S
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    grund = cv2.remap(grund, gx + dx.astype(np.float32), gy + dy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    out = mische(m, grund + fein * 1.08, lm)
+    # 2. Kräftiger Pinselübergang (Rückmeldung „kräftiger“): Band an Gebietsgrenzen und starken geraden Farbsprüngen.
+    #    Darin wird das Bild unruhig verwirbelt gelesen und weich mit der Umgebung gemischt → gemalter Übergang.
+    lab = cv2.cvtColor(np.clip(m, 0, 255).astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32)
+    farbe = sum(gerade_kanten(cv2.GaussianBlur(lab[..., c], (0, 0), 0.5 * S), S) * g_ for c, g_ in ((0, 0.5), (1, 1.0), (2, 1.0)))
+    band = np.maximum(np.clip(1 - F['grenze'] / (6.0 * S), 0, 1), np.clip((farbe - 9) / 8, 0, 1))
+    band = np.clip(cv2.GaussianBlur(band.astype(np.float32), (0, 0), 1.5 * S) * 1.5, 0, 1) * lm
+    # Hauptstädte nicht verwischen (Gebäude haben ebenfalls harte, gerade Kanten)
+    stadt = np.isin(F['zone'], HAUPTSTADT_GEBIETE).astype(np.float32)
+    band *= 1 - np.clip(cv2.GaussianBlur(cv2.dilate(stadt, np.ones((3, 3), np.uint8), iterations=max(1, int(1.5 * S))), (0, 0), 1.0 * S) * 1.5, 0, 1)
+    bx = ((fbm(ax * 0.35, ay * 0.35, 4, 75) - 0.5) * 2 * 4.0 + (fbm(ax * 1.2, ay * 1.2, 3, 77) - 0.5) * 2 * 1.2) * S * band
+    by = ((fbm(ax * 0.35, ay * 0.35, 4, 76) - 0.5) * 2 * 4.0 + (fbm(ax * 1.2, ay * 1.2, 3, 78) - 0.5) * 2 * 1.2) * S * band
+    pinsel = cv2.remap(out, gx + bx.astype(np.float32), gy + by.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    out = mische(pinsel, nblur(pinsel, 1.6 * S), band * 0.55)
+    F['_band'] = band                                                      # für das Relief (gemaelde)
+    # dunkle Ausreißer: deutlich dunkler als der Median der Umgebung und klein
+    k = max(3, int(1.4 * S) | 1)
+    med = cv2.medianBlur(np.clip(out, 0, 255).astype(np.uint8), min(k, 255))
+    L = out.mean(axis=2); Lm = med.astype(np.float32).mean(axis=2)
+    fleck = ((Lm - L) > 38) & (L < 95)
+    fleck = cv2.morphologyEx(fleck.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    fleck = cv2.GaussianBlur(cv2.dilate(fleck, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.6)
+    out = mische(out, med.astype(np.float32), np.clip(fleck * 1.5, 0, 1))
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def gemaelde(F):
     S = F['S']; land = F['land']; ax, ay = koord(F)
+    F = dict(F, mini=minimap_bereinigt(F, ax, ay))
     sd = kuesten_abstand(land); land_hart = np.clip(sd + 0.5, 0, 1)
     # Meer: verwirbelte, gemalte Wolkenschlieren (Domain-Warping, global)
     wx = ax + (fbm(ax * 0.012, ay * 0.012, 3, 51) - 0.5) * 60; wy = ay + (fbm(ax * 0.012, ay * 0.012, 3, 52) - 0.5) * 60
@@ -318,8 +387,11 @@ def gemaelde(F):
     meer = mische(meer, np.array((28, 70, 104), np.float32), np.clip(schl * 1.8 - 1.0, 0, 1) * 0.35)
     aussen = (land < 0.5).astype(np.uint8)
     d = cv2.distanceTransform(aussen, cv2.DIST_L2, 5) / S
-    meer = mische(meer, np.array((38, 112, 132), np.float32), np.clip(1 - d / 8, 0, 1) ** 1.6 * 0.85)
-    meer = mische(meer, np.array((70, 160, 168), np.float32), np.clip(1 - d / 1.6, 0, 1) ** 2 * 0.7)
+    # Flachwasser aus der echten Tiefe (Meeresboden in den Geländedaten): Untiefen und Riffe türkis, Steilküsten tiefblau
+    flach = np.clip(1 + cv2.GaussianBlur(F['hoehe'], (0, 0), 0.6 * S) / 70.0, 0, 1) * F['daten']
+    flach = np.maximum(flach * np.clip(1 - d / 14, 0, 1), np.clip(1 - d / 5, 0, 1) ** 2 * 0.5)
+    meer = mische(meer, np.array((38, 112, 132), np.float32), flach ** 1.3 * 0.85)
+    meer = mische(meer, np.array((76, 168, 170), np.float32), np.clip(flach - 0.55, 0, 1) ** 1.5 * 1.6)
     meer += ((fbm(ax * 3, ay * 3, 2, 55) - 0.5) * 8)[..., None]
     # Land: Minimap-Gelände, malerisch geglättet, kräftige Farben, echtes Relief
     u8 = cv2.bilateralFilter(F['mini'], 5, 22, max(2, S * 0.25))
@@ -327,7 +399,16 @@ def gemaelde(F):
     hsv[..., 1] = np.clip(hsv[..., 1] * 1.08 + 4, 0, 255); hsv[..., 2] = np.clip((hsv[..., 2] - 128) * 1.05 + 136, 0, 255)
     lrgb = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB).astype(np.float32)
     lrgb = np.clip(lrgb + (lrgb - cv2.GaussianBlur(lrgb, (0, 0), 0.8 * S)) * 0.6, 0, 255)
-    rel = relief(dict(F, hoehe=cv2.GaussianBlur(F['hoehe'], (0, 0), 0.25 * S)), z=1.6)
+    Lm = cv2.cvtColor(u8, cv2.COLOR_RGB2GRAY)
+    k = max(3, int(0.7 * S) | 1)
+    pfad = cv2.morphologyEx(Lm, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))).astype(np.float32)
+    pfad = np.clip((cv2.GaussianBlur(pfad, (0, 0), 0.12 * S) - 14) / 22, 0, 1) * np.clip((Lm.astype(np.float32) - 70) / 40, 0, 1)
+    lrgb = mische(lrgb, np.array((232, 210, 160), np.float32), pfad * 0.45)
+    # Relief: an Gebietsgrenzen und geraden Felskanten (Kachelnähte im Gelände) deutlich weicher
+    h_fein = cv2.GaussianBlur(F['hoehe'], (0, 0), 0.25 * S); h_weich = cv2.GaussianBlur(F['hoehe'], (0, 0), 1.6 * S)
+    kante = np.clip((gerade_kanten(cv2.GaussianBlur(F['hoehe'], (0, 0), 0.5 * S), S) - 45) / 40, 0, 1)
+    weich_rel = np.clip(cv2.GaussianBlur(np.maximum(kante, F.get('_band', 0 * kante)), (0, 0), 1.0 * S) * 1.4, 0, 1)
+    rel = relief(dict(F, hoehe=h_fein * (1 - weich_rel) + h_weich * weich_rel), z=1.6)
     lrgb *= np.clip(0.86 + (rel - 0.7) * 0.8, 0.62, 1.22)[..., None]
     lrgb *= (0.93 + 0.14 * fbm(ax * 0.5, ay * 0.5, 3, 56))[..., None]
     innen = np.clip(1 - np.exp(-np.maximum(sd, 0) / (1.3 * S)), 0, 1)
@@ -336,7 +417,16 @@ def gemaelde(F):
     ls = np.roll(np.roll(land_hart, int(1.0 * S), 0), int(0.7 * S), 1)
     bild = mische(meer, meer * 0.45, np.clip(cv2.GaussianBlur(ls, (0, 0), 1.3 * S) - land_hart, 0, 1) * 0.8)
     bild = mische(bild, lrgb, land_hart)
-    bild = mische(bild, np.array((215, 235, 230), np.float32), linie(sd + 0.35 * S, max(1.0, 0.25 * S)) * 0.5 * (1 - land_hart))
+    binnen = (1 - land_hart) * (cv2.GaussianBlur(land_hart, (0, 0), 6 * S) > 0.55)     # Seen und Flüsse im Land
+    binnen = cv2.GaussianBlur(binnen.astype(np.float32), (0, 0), 0.3 * S)
+    see = mische(np.broadcast_to(np.array((46, 104, 124), np.float32), land.shape + (3,)).copy(), np.array((20, 58, 86), np.float32), np.clip(d / 1.5, 0, 1))
+    see = see * (0.95 + 0.1 * fbm(ax * 0.6, ay * 2.2, 3, 59))[..., None]
+    schimmer = np.clip((fbm(ax * 0.9, ay * 3.5, 3, 60) - 0.62) * 4, 0, 1) * np.clip(d / 0.6, 0, 1)
+    see = mische(see, np.array((150, 200, 210), np.float32), schimmer * 0.35)
+    bild = mische(bild, see, binnen)
+    ufer = linie(sd - 0.25 * S, max(1.0, 0.45 * S)) * land_hart * np.clip(cv2.GaussianBlur(binnen, (0, 0), 0.8 * S) * 4, 0, 1)
+    bild = mische(bild, bild * 0.62, ufer * 0.8)                                  # feuchter, dunkler Uferrand
+    bild = mische(bild, np.array((215, 235, 230), np.float32), linie(sd + 0.35 * S, max(1.0, 0.25 * S)) * 0.5 * (1 - land_hart) * (1 - binnen))
     # Mahlstrom
     mx, my, R = 500.0, 335.0, 105.0
     r = np.hypot(ax - mx, ay - my) / R + 1e-6
@@ -354,6 +444,14 @@ def gemaelde(F):
         bild = mische(bild, np.array((200, 228, 234), np.float32), gischt * 0.92 * (1 - land_hart))
         bild = mische(bild, np.array((255, 120, 40), np.float32), np.exp(-(r / 0.07) ** 2) * 0.95)
         bild = mische(bild, np.array((255, 230, 160), np.float32), np.exp(-(r / 0.025) ** 2))
+    # Gemälde-Charakter: weiche Wolkenschatten, leicht vereinheitlichte warme Palette, Leinwand und Pinselstrich
+    wolke = np.clip((fbm(ax * 0.018, ay * 0.018, 4, 61) - 0.56) * 3.5, 0, 1)
+    bild *= (1 - 0.07 * cv2.GaussianBlur(wolke, (0, 0), 2 * S))[..., None]
+    grau = bild.mean(axis=2, keepdims=True)
+    bild = np.clip(grau + (bild - grau) * 1.12, 0, 255)                 # kräftige Farben (Nutzer: grell gefällt besser)
+    leinwand = 0.5 + 0.25 * (np.sin(ax * 14.0 + fbm(ax * 2, ay * 2, 2, 62) * 3) + np.sin(ay * 14.0 + fbm(ax * 2, ay * 2, 2, 63) * 3))
+    pinsel = fbm(ax * 0.8 + fbm(ax * 0.1, ay * 0.1, 2, 64) * 4, ay * 3.0, 3, 65)
+    bild *= (1 + (leinwand - 0.5) * 0.05 + (pinsel - 0.5) * 0.07)[..., None]
     vig = ((ax / W - 0.5) ** 2 + (ay / H - 0.5) ** 2) * 1.6
     bild *= np.clip(1.05 - vig, 0.55, 1)[..., None].astype(np.float32)
     return bild
@@ -366,7 +464,7 @@ def holzkarte(F):
 
 
 DESIGNS = {'holz': holz, 'pergament': pergament, 'nacht': nacht, 'gemaelde': gemaelde, 'holzkarte': holzkarte}
-RAND = {'holz': 32, 'pergament': 12, 'nacht': 10, 'gemaelde': 12, 'holzkarte': 40}   # Rand in Azeroth-Pixeln (größte Reichweite je Design)
+RAND = {'holz': 32, 'pergament': 12, 'nacht': 10, 'gemaelde': 16, 'holzkarte': 40}   # Rand in Azeroth-Pixeln (größte Reichweite je Design)
 
 
 # ---------------------------------------------------------------- Kacheln rechnen

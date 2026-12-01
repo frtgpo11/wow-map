@@ -236,6 +236,25 @@ def main():
         if e['typ'] == 'Spirit':
             O['geistheiler'].append({'pos': zone_zu_az(e['karte'], e['x'], e['y']), 'zone': zonenname(e['karte'])})
 
+    # --- Gasthäuser (daten/ergaenzungen.json: Add-on NaowhForever + Wowhead Forever) ------
+    O['gasthaeuser'] = []
+    for g in ERG.get('gasthaeuser', []):
+        if g.get('nicht_auf_karte'):  # geprüft: kein Gasthaus der offenen Welt (Begründung steht im Eintrag)
+            continue
+        uid, x, y = g['zonenpos']
+        pos = zone_zu_az(uid, x, y)
+        if not pos:
+            raise SystemExit('Gasthaus ohne Kartenfläche: ' + g['name'])
+        stadt = next((h for h in O['hauptstaedte'] if h['id'] == uid), None)
+        if stadt:
+            ort = stadt['name']
+        else:  # nächster Ort (AreaPOI) im Umkreis von 4 Kartenpixeln, sonst ohne Ort
+            nah = min(O['siedlungen'], key=lambda s: math.dist(s['pos'], pos))
+            ort = nah['name'] if math.dist(nah['pos'], pos) < 4 else None
+        eintrag = {k: v for k, v in g.items() if k != 'zonenpos'}
+        eintrag.update({'pos': pos, 'zone': zonenname(uid), 'zone_id': uid, 'ort': ort})
+        O['gasthaeuser'].append(eintrag)
+
     O = deutsch(O)
     # Kartennamen (karten.js) ebenfalls eindeutschen
     kp = os.path.join(PROJ, 'docs', 'daten', 'karten.js')

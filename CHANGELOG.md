@@ -1,6 +1,7 @@
 # Changelog
 
 ## 01.12.2026
+- Kein blaues Markieren von Schrift mehr beim Klicken/Ziehen auf Karte und Kopfzeile (user-select: none, Eingabefelder ausgenommen; stil.css).
 - Stufenangaben der Zonen („Stufe 10–25“) in derselben Farbe wie der Gebietsname statt grün (stil.css).
 - Gemälde Stufe 8 mit den neuen Renderer-Änderungen (Nähte, Seen/Flüsse, Meerestiefe, Wege, kräftige Farben) neu gerechnet: 64/64 Kacheln, ohne Fehler; Sichtprüfung Zoom 4. Zoom 14 und A0-Druck noch offen.
 - Holzkarten-Foto: Dunst über ehemaligem Nordend und Schattenhochland per Kontrastangleich an das umgebende Meer gemindert (werkzeuge/dunst_weg.py, v35_dunst_weg.jpg).

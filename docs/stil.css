@@ -90,6 +90,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #karte { position: fixed; top: var(--kopf-h); left: var(--seite-b); right: 0; bottom: 0; overflow: hidden; background: var(--meer-hg, #0d1a20);
   cursor: grab; touch-action: none; outline: none; }
 #karte.ziehen { cursor: grabbing; }
+/* Kein blaues Markieren beim Klicken/Ziehen auf Karte und Kopf (Wunsch 01.12.2026); Eingabefelder bleiben markierbar */
+#karte, header { -webkit-user-select: none; user-select: none; }
+#karte input, #karte textarea, header input { -webkit-user-select: text; user-select: text; }
 #welt, .welt { position: absolute; left: 0; top: 0; width: 1002px; height: 668px; transform-origin: 0 0; }
 .ebene-bild, .ebene-marker { position: absolute; inset: 0; }
 .ebene-bild { isolation: isolate; z-index: 0; }

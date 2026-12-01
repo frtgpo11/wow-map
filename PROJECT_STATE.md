@@ -50,8 +50,9 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Ansatz: die Karte im Holzstil neu aus den echten Forever-Geländedaten rendern – geschichtete Sperrholzlagen mit Schatten, blau gebeiztes Meer in Stufen, helles Birkenholz-Land, eingebrannte Berge/Wälder/Grenzen, Rahmen mit Knotenecken, Kompass, Titelschild, Wappen, roter Mahlstrom. Erst eine Musterkachel zur Auswahl, dann die ganze Karte.
 
 ## Übergabe für den nächsten Chat (01.12.2026)
-- **Nächster Schritt:** Gemälde in Stufe 8 neu rechnen – `python werkzeuge/stile.py gemaelde 8` im Hintergrund (≈ 30 min, Fertig-Meldung abwarten, nicht pollen). Danach im Viewer prüfen (Übersicht, Zoom 4, Zoom 14, A0-Druckvorschau) und dem Nutzer ein Bild zeigen. Stufe 16 erst nach Abnahme.
-- Die Renderer-Änderungen am Gemälde (Nähte, Seen/Flüsse, Meerestiefe, Wege, kräftige Farben) sind bereits im Code (Commit 2c5cca1), aber die Kacheln in `docs/karten/design_gemaelde/` sind noch alt. Ein angefangener Stufe-8-Lauf wurde auf Wunsch abgebrochen, bevor Kacheln überschrieben wurden.
+- **Erledigt:** Gemälde Stufe 8 neu gerechnet (64/64 Kacheln, ohne Fehler), Zoom 4 gesichtet.
+- **Nächster Schritt:** Abnahme Stufe 8 durch den Nutzer; noch prüfen: Zoom 14 und A0-Druckvorschau. Stufe 16 erst nach Abnahme.
+- Falle Vorschau: Ein alter `http.server` aus einer früheren Sitzung kann Port 8765 belegen; dann weicht die Vorschau auf 8766 aus und der Tab bleibt leer. Alten Prozess beenden, Vorschau neu starten.
 - Nutzer hat die Probe abgenommen („sieht schon recht gut aus“, Farben kräftig lassen). Technik dazu in TECHNIK.md, Abschnitt „Design Gemälde“.
 - Holzkarte: pausiert, bleibt auf Stand 6846bc7 (nur Stufe 8).
 - Gasthäuser: 58 Gastwirte als Ebene im Viewer (Commit 2c5cca1, eigene Sitzung).

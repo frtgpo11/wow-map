@@ -56,3 +56,17 @@ Offen: **Hafen von Powderfuse** (Flusslande, Knoten 3274/3275). Client-Flags zei
 
 ### 5. Schiffe
 Forever Era: 6 Schiffsrouten (neu: Sturmwind–Auberdine, Menethil–Southshore, Steamwheedle-Hafen–Hafen von Powderfuse). Alle sind bei uns enthalten (dazu die Boote nach Rut'theran und Feathermoon sowie die Zephras-Verbindungen).
+
+## Zweite Prüfrunde (01.12.2026, Zusammenfassung mehrerer KI-Chats)
+
+| Punkt | Befund | Umsetzung |
+|---|---|---|
+| Shen'dralas 35–45 nicht belegt | Richtig. Weder Blizzard noch Gruppensuche nennen eine Stufe. Gegner im Spiel laut Bind on Forever (bindonforever.com/npcs/shendralas, abgerufen 01.12.2026): meist 41–43, Elite 45, einzelne 37–38; die Seite selbst nennt 38–43. | 38–45, in der Infotafel als Schätzung mit Quelle gekennzeichnet |
+| Hyjal 60 → 55–60 | Client-Gruppensuche: 55–60 (eigene Prüfung GroupFinderActivity). | 55–60 mit Hinweis |
+| Flusslande 35–45 | Blizzard: „roughly levels 35 to 45“. | bleibt, Hinweis ergänzt |
+| Zeppeline Orgrimmar–Unterstadt und Orgrimmar–Grom'gol fehlen | Falsch: vorhanden, nur in der Allianz-Ansicht ausgeblendet. | – |
+| Himmelsschiff Zephras–Mulgore fehlt | Falsch: vorhanden (Horde), nur in der Allianz-Ansicht ausgeblendet. | – |
+| Linie Southshore–Auberdine über die Insel Zephras | Richtig. Dazu liefen auch Sturmwind–Auberdine, Auberdine–Menethil (über Nord-Kalimdor) und Tanaris–Flusslande (über die Brennende Steppe) als Bogen über Land. | Seewege über das Meer (werkzeuge/seewege.py, Wegsuche auf der Wassermaske) |
+| Theramore–Southshore Einbahnstraße? | Unsere Daten (Leatrix) zeigen Menethil–Theramore und den Rundkurs Auberdine–Menethil–Southshore, wie Blizzard und Method. | bleibt |
+| Steinkrallengebirge 15–27, Gebirgspass 55–60 | Leatrix-Werte, kein Fehler (andere Fanseiten runden anders). | bleibt |
+| Dunkelspeerinseln (Schlachtfeld) | Optional; Karte zeigt bisher keine Schlachtfelder. | nicht umgesetzt |

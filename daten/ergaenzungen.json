@@ -1,6 +1,7 @@
 {
  "stand": "01.12.2026",
  "neue_zonen": [2482, 2521, 2548, 2652],
+ "zonen_stufen": {"2482": {"stufe": [55, 60], "hinweis": "Blizzard nennt keine Stufe. 55–60 laut Gruppensuche des Forever-Clients (GroupFinderActivity), Stand 01.12.2026."}, "2548": {"hinweis": "Laut Blizzard ungefähr Stufe 35 bis 45 (über 150 neue Quests)."}, "2652": {"stufe": [38, 45], "hinweis": "Keine offizielle Angabe (weder Blizzard noch Gruppensuche). Geschätzt aus den Gegnerstufen im Spiel: meist 41–43, Elite 45, einzelne ab 37 (Bind on Forever, Stand 01.12.2026)."}},
  "hauptstaedte": {"1453": "allianz", "1455": "allianz", "1457": "allianz", "1454": "horde", "1456": "horde", "1458": "horde"},
  "instanzen_hinweis": "Auswahl = Dungeonbrowser (LFGDungeons) des Forever-Clients + Dungeon- & Raid-Atlas. Raids nur laut Blizzard-Raidübersicht (09.12.2026: Tiefengrabhügel, Hyjalgipfel, Onyxias Hort); Raids nur im Client (Geschmolzener Kern, Pechschwingenhort, Zul'Gurub, Ahn'Qiraj, Naxxramas) sind nicht enthalten. Stufen der Dungeons aus der Gruppensuche des Clients (GroupFinderActivity).",
  "instanzen": [
@@ -97,5 +98,6 @@
   {"name": "Donaal Downbreeze", "npc": 255940, "zonenpos": [2521, 62.2, 72.6], "fraktion": "neutral", "neu": true, "quelle": "Wowhead Forever npc=255940 (Filter Gastwirt, abgerufen 01.12.2026); nicht in NaowhForever"},
   {"name": "Kurll", "npc": 3621, "zonenpos": [1447, 21.8, 52.0], "fraktion": "horde", "neu": true, "quelle": "Wowhead Forever npc=3621 (Filter Gastwirt, abgerufen 01.12.2026); nicht in NaowhForever", "nicht_auf_karte": "Kein Gastwirt: Wowhead ohne Titel, Add-on NaowhForever führt ihn als Händler „Food & Drink“ (Horde)."},
   {"name": "Agriel Firebrew", "npc": 265348, "zonenpos": [1437, 53.0, 80.2], "fraktion": "allianz", "neu": true, "quelle": "Wowhead Forever npc=265348 (Filter Gastwirt, abgerufen 01.12.2026); nicht in NaowhForever", "nicht_auf_karte": "Kein Gastwirt belegt: kein Titel, laut Wowhead-Kommentaren Wirtin der kleinen Kneipe „The Drunken Dwarf“ (Osterei hinter Dun Algaz)."}
- ]
+ ],
+ "seewege": {"Boot nach Auberdine, Dunkelküste und weiter nach Der Hafen von Menethil, Sumpfland@743,247": [[743.44, 246.55], [715.0, 279.0], [535.0, 279.0], [361.0, 105.0], [243.0, 105.0], [177.0, 167.0], [177.8, 183.75]], "Boot nach Auberdine, Dunkelküste@701,416": [[700.84, 415.88], [669.0, 415.0], [359.0, 105.0], [243.0, 105.0], [173.0, 169.0], [173.7, 184.82]], "Boot nach Tanaris@861,406": [[861.04, 406.4], [869.0, 415.0], [869.0, 481.0], [771.0, 579.0], [525.0, 579.0], [431.0, 485.0], [305.34, 485.83]], "Boot nach Der Hafen von Menethil, Sumpfland und weiter nach Southshore, Hillsbrad@176,188": [[176.34, 187.94], [177.0, 167.0], [243.0, 105.0], [361.0, 105.0], [545.0, 289.0], [725.0, 289.0], [743.88, 305.04]]}
 }

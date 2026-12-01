@@ -67,6 +67,8 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
   - DB2-CSV (`daten/roh/db2/`, wago.tools, Build 1.60.1.71139, deDE)
   - Leatrix Maps 1.60.35 (`lies_leatrix.py` → `daten/abgeleitet/leatrix.json`)
   - `daten/ergaenzungen.json` (Instanzauswahl, neue Raids, Hinweise). Raids nur laut Blizzard-Raidübersicht; Raids, die nur im Client stecken (MC, BWL, ZG, AQ, Naxx), nicht aufnehmen.
+  - Zonenstufen mit Beleg abweichend von Leatrix: Feld `zonen_stufen` (Stufe + Hinweis, erscheint in der Infotafel).
+  - Seewege: `python werkzeuge/seewege.py` sucht für Schiffslinien, deren Bogen über Land liefe, einen Weg über das Meer (Wassermaske der Gemälde-Übersicht) und schreibt Wegpunkte nach `seewege`; danach `baue_daten.py` neu laufen lassen. Ändern sich Anleger oder die Übersicht, Skript erneut starten.
   - Dungeonstufen: Feld `gruppensuche` in ergaenzungen.json → `GroupFinderActivity.csv` (Kategorie 2 vor 114; 114 enthält Season-of-Discovery-Reste). Zonenstufen bleiben aus Leatrix, die Gruppensuche hat dort absichtlich breite Spannen.
 - Inhalt von `orte.js`: `zonen`, `siedlungen`, `hauptstaedte`, `instanzen`, `flugpunkte`, `flugrouten`, `reisen`, `reiselinien`, `geistheiler`.
 - Deutsche Namen: `deutsche()` / `deutsche_text()` in baue_daten.py ersetzen nach `daten/deutsche_namen.json` (Quelle warcraft.wiki.gg, Localization_info). Der Client-Name bleibt als `name_client` erhalten und ist suchbar.

@@ -104,10 +104,12 @@ def main():
     # --- Zonen ---------------------------------------------------------------
     for z in K['zonen']:
         st = LX['stufen'].get(str(z['id']), {})
+        ueber = ERG.get('zonen_stufen', {}).get(str(z['id']))   # belegte Abweichung von Leatrix (neue Zonen)
         cx, cy = schwerpunkt(z['bild'])
         r = z['rect']
         O['zonen'].append({'id': z['id'], 'name': z['name'], 'kontinent': z['kontinent'],
-                           'stufe': [st.get('min'), st.get('max')] if st.get('min') else None,
+                           'stufe': ueber['stufe'] if ueber and 'stufe' in ueber else ([st.get('min'), st.get('max')] if st.get('min') else None),
+                           **({'stufe_hinweis': ueber['hinweis']} if ueber and ueber.get('hinweis') else {}),
                            'angeln': st.get('angeln'), 'fraktion': fraktion_zone(z['id']),
                            'label': [round(r[0] + cx * r[2], 2), round(r[1] + cy * r[3], 2)],
                            'neu': z['id'] in ERG['neue_zonen'], 'schematisch': z.get('schematisch', False)})
@@ -278,6 +280,12 @@ def main():
         O['gasthaeuser'].append(eintrag)
 
     O = deutsch(O)
+    # Seewege (werkzeuge/seewege.py): Schiffslinien, deren Bogen über Land liefe, folgen Wegpunkten über das Meer
+    for l in O['reiselinien']:
+        a = l['linie'][0]
+        weg = ERG.get('seewege', {}).get(f"{l.get('name_client', l['name'])}@{round(a[0])},{round(a[1])}")
+        if weg:
+            l['linie'] = weg
     # Kartennamen (karten.js) ebenfalls eindeutschen
     kp = os.path.join(PROJ, 'docs', 'daten', 'karten.js')
     kt = open(kp, encoding='utf-8').read()

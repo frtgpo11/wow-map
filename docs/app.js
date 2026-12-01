@@ -283,6 +283,15 @@ function baueMarker() {
 
 /* ---------------- Linien ---------------- */
 function pfad(pts) { return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'); }
+/* Weiche Kurve durch alle Punkte (Catmull-Rom als kubische Bézier-Stücke) */
+function glatt(p) {
+  let d = `M${p[0][0]} ${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
+    d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`;
+  }
+  return d;
+}
 /* Alle Routen liegen in einer Gruppe mit Maske: Unter Namen (Zonen, Städte, Orte, Symbolnamen) setzen die Linien aus.
    Flugrouten zuerst (unten, dezent), darüber Schiff/Zeppelin/Bahn/Portal. */
 const MASKE_ID = 'namen-maske';
@@ -296,8 +305,12 @@ function baueLinien() {
   for (const l of O.reiselinien) {
     const eb = l.art === 'portal' ? 'portale' : 'schiffe';
     if (!Z.ebenen.has(eb) || !sichtbarFuerFraktion(l.fraktion)) continue;
-    const [a, b] = l.linie, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
-    const d = `M${a[0]} ${a[1]}Q${mx - dy * 0.15} ${my + dx * 0.15} ${b[0]} ${b[1]}`;
+    let d;
+    if (l.linie.length > 2) d = glatt(l.linie);   // Seeweg mit Wegpunkten (werkzeuge/seewege.py)
+    else {
+      const [a, b] = l.linie, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+      d = `M${a[0]} ${a[1]}Q${mx - dy * 0.15} ${my + dx * 0.15} ${b[0]} ${b[1]}`;
+    }
     s += `<path class="${l.art} unterlage" d="${d}"/><path class="${l.art}" d="${d}"><title>${esc(l.name)}</title></path>`;
   }
   ebLinien.innerHTML = `<defs><mask id="${MASKE_ID}" maskUnits="userSpaceOnUse" x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}">` +
@@ -552,6 +565,7 @@ function zeigeInfo(e) {
   if (e.art === 'zone') {
     h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">Zone</div><dl>` +
       zeile('Stufe', e.stufe ? stufeTxt(e.stufe) : '–') + zeile('Gebiet', fraktionName[e.fraktion]) + zeile('Angeln ab', e.angeln) + '</dl>' +
+      (e.stufe_hinweis ? `<div class="hinweis"><b>Zur Stufe:</b> ${esc(e.stufe_hinweis)}</div>` : '') +
       (e.schematisch ? '<div class="hinweis">Liegt auf einer eigenen Karte. Die Lage hier ist schematisch.</div>' : '') +
       `<div class="hinweis"><button class="knopf-zoom">Hineinzoomen</button></div>` + q(O.quellen.leatrix + ' (Stufen) · ' + O.quellen.client);
   } else if (e.art === 'instanz') {

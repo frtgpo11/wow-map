@@ -1,6 +1,7 @@
 # Changelog
 
 ## 01.12.2026
+- Stufenangaben der Zonen („Stufe 10–25“) in derselben Farbe wie der Gebietsname statt grün (stil.css).
 - Gemälde Stufe 8 mit den neuen Renderer-Änderungen (Nähte, Seen/Flüsse, Meerestiefe, Wege, kräftige Farben) neu gerechnet: 64/64 Kacheln, ohne Fehler; Sichtprüfung Zoom 4. Zoom 14 und A0-Druck noch offen.
 - Holzkarten-Foto: Dunst über ehemaligem Nordend und Schattenhochland per Kontrastangleich an das umgebende Meer gemindert (werkzeuge/dunst_weg.py, v35_dunst_weg.jpg).
 - Holzkarten-Foto: Nicht-Forever-Gravuren entfernt (Lor'danel, Exodar, Azuremyst Isles, Fireland Portal, Lost City of the Tol'vir, Ruins of Theramore, Whispering Reef, Silvermoon, Zul'Aman, Maw of Madness, Vermillion Redoubt, Bastion of Twilight, Fuselight, Bogpaddle, Kul Tiras, Nordrassil, „Mo?en Cray“), dazu Azurmythosinseln, Tel Abim, Schattenhochland und Quel'Thalas zu Meer. Neu graviert (englisch, Cinzel): Shen'dralas, The Riverglades, Dalaran. Stand v34_beschriftet.jpg. Werkzeuge: gang_forever.py, nachbar_fuellen.py (Klonen statt KI für kleine Flicken), gravur_text.py. Abgleich gegen Forever-AreaTable enUS (liste_gravuren.md).

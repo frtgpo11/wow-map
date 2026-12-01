@@ -1,6 +1,7 @@
 # Changelog
 
 ## 01.12.2026
+- Gildenname „Overgeared Underskilled“ zusätzlich groß oben mittig im Meer der Gemälde-Karte (Gold-Verlauf wie in der Kopfzeile, Ebene Deko; sichtbar bis Zoom 5 und im Druck). Cache-Version in index.html erhöht.
 - Kein blaues Markieren von Schrift mehr beim Klicken/Ziehen auf Karte und Kopfzeile (user-select: none, Eingabefelder ausgenommen; stil.css).
 - Stufenangaben der Zonen („Stufe 10–25“) in derselben Farbe wie der Gebietsname statt grün (stil.css).
 - Gemälde Stufe 8 mit den neuen Renderer-Änderungen (Nähte, Seen/Flüsse, Meerestiefe, Wege, kräftige Farben) neu gerechnet: 64/64 Kacheln, ohne Fehler; Sichtprüfung Zoom 4. Zoom 14 und A0-Druck noch offen.

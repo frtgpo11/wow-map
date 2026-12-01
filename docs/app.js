@@ -181,7 +181,10 @@ function baueDeko() {
   ebDeko.innerHTML = '';
   if (Z.design === 'gemaelde') {   // nur Meeresnamen, gemalt-dezent
     const m = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="WoW Titel, Marcellus" font-style="italic" font-size="12" letter-spacing="2.5" fill="#d6e6ee" opacity=".72" style="paint-order:stroke" stroke="#0a1a2a" stroke-width="2.5" stroke-opacity=".45">${t}</text>`;
-    ebDeko.innerHTML = m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südsee') + m(500, 452, 'Der Mahlstrom');
+    // Gildenname oben mittig im Meer, im Stil der Kopfzeile (Wunsch 01.12.2026)
+    const gilde = `<defs><linearGradient id="gilde-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".55" stop-color="#e9c46a"/><stop offset="1" stop-color="#a8772b"/></linearGradient></defs>
+      <text x="501" y="50" text-anchor="middle" font-family="Cinzel Decorative, Cinzel, serif" font-weight="700" font-size="32" letter-spacing="1" fill="url(#gilde-gold) #e9c46a" style="paint-order:stroke" stroke="#0a0805" stroke-width="3" stroke-opacity=".7">Overgeared Underskilled</text>`;
+    ebDeko.innerHTML = gilde + m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südsee') + m(500, 452, 'Der Mahlstrom');
     return;
   }
   if (Z.design !== 'holz' && Z.design !== 'pergament') return;
@@ -909,7 +912,7 @@ function baueDruck(opt) {
   let st = $('#druck-format');
   if (!st) { st = document.createElement('style'); st.id = 'druck-format'; document.head.append(st); }
   st.textContent = `@page { size: ${d.pw}mm ${d.ph}mm; margin: 0; }`;
-  const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('');   // Stufen einheitlich grün → keine Farblegende mehr nötig
+  const legende = EBENEN.filter(e => Z.ebenen.has(e.id)).map(e => `<span>${e.sym}${e.name}</span>`).join('');   // Stufen einheitlich in Namensfarbe → keine Farblegende mehr nötig
   const heute = new Date().toLocaleDateString('de-DE');
   if (Z.design !== 'ingame') for (const sd of d.seiten) ladeKacheln([-sd.tx / sd.s, -sd.ty / sd.s, d.kw / sd.s, d.kh / sd.s], sd.s * 3);  // volle Auflösung für den Druck
   const altS = Z.s;
@@ -923,6 +926,8 @@ function baueDruck(opt) {
     { const mid = `${MASKE_ID}-druck-${d.seiten.indexOf(sd)}`, lin = w.querySelector('.ebene-linien');
       lin.querySelector('mask')?.setAttribute('id', mid); lin.querySelector('g[mask]')?.setAttribute('mask', `url(#${mid})`);
       fuelleMaske(lin, loecher); }
+    { const gid = `gilde-gold-druck-${d.seiten.indexOf(sd)}`, gr = w.querySelector('.ebene-deko linearGradient');   // Gold-Verlauf des Gildennamens je Seite
+      if (gr) { gr.setAttribute('id', gid); w.querySelectorAll('.ebene-deko [fill^="url(#gilde-gold)"]').forEach(t => t.setAttribute('fill', `url(#${gid}) #e9c46a`)); } }
     w.querySelectorAll('.ebene-bild img').forEach(i => { i.style.display = ''; });   // im Druck alle Stufen (feinste liegt oben)
     w.style.transform = `translate(${sd.tx}px, ${sd.ty}px) scale(${sd.s})`;
     w.style.setProperty('--inv', invDruck);

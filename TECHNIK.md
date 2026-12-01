@@ -49,7 +49,7 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 - **Designs:**
   - Knopfleiste in index.html, `setzeDesign()`, Klasse `design-<name>` an `body`. Dort hängen alle designspezifischen Farben (Variablen, Labels, Unterlage).
   - Namen: `ingame`, `holz`, `pergament`, `nacht`, `gemaelde`; dazu `holzfoto`, nur privat und nur lokal sichtbar.
-  - Wählbar ist nur, was in `DESIGNS_AKTIV` (app.js, oben) steht – derzeit nur `gemaelde`. Bei nur einem Eintrag ist der ganze Bereich „Design“ (`#design-bereich`) ausgeblendet. Zum Wiedereinblenden einfach Namen ergänzen.
+  - Wählbar ist nur, was in `DESIGNS_AKTIV` (app.js, oben) steht – derzeit `gemaelde` und `holzkarte`. Bei nur einem Eintrag ist der ganze Bereich „Design“ (`#design-bereich`) ausgeblendet. Zum Wiedereinblenden einfach Namen ergänzen.
 - **Bildkacheln / Auflösungsstufen:**
   - Jedes eigene Design hat eine Übersicht `karten/design_<n>.webp` (3006 × 2004) und Kacheln `karten/design_<n>/<S>/<spalte>_<zeile>.webp`. Bei Stufe S liegen S × S Kacheln vor, jede 1002 × 668 px groß.
   - `docs/daten/stufen.js` (online, Stufen 8 und 16) und `docs/daten/hd.js` (nur lokal, gitignored, Stufen > 16 und holzfoto) sagen dem Viewer, welche Stufen es gibt.
@@ -83,6 +83,14 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 - Dekoration (`dekoration`, eigener Entwurf): Rahmen mit Flechtwerk-Ecken auf Unterplatte, Schilder `SCHILDER` (Titel, Kalimdor, Östliche Königreiche), `KOMPASS`, `WAPPEN` (Gravur aus `daten/roh/symbole/Timer_*-Logo.png`, von `hole_symbole.py`), `MEERE` eingraviert. Positionen in Azeroth-Pixeln.
 - Aufrufe: `python werkzeuge/stil_holzkarte.py muster [ziel] [varianten]` (Ausschnitt Östliche Königreiche Süd), `… gesamt [ziel] [S] [variante]` (ganze Karte), Kacheln wie alle Designs: `python werkzeuge/stile.py holzkarte 8` (Stufe 8 ≈ 30 min, Stufe 16 deutlich länger → im Hintergrund).
 - Viewer: Design `holzkarte`; Beschriftung per CSS „eingraviert“ (dunkle Rille, Lichtkante unten links, Uncial Antiqua).
+
+## Design „Gemälde“ (`werkzeuge/stile.py`, Funktion `gemaelde`) – Stand 01.12.2026
+- Grundlage: Minimap-Kacheln des Clients + Höhen/Wasser aus den ADT-Dateien (`karte_felder.felder`).
+- `minimap_bereinigt()` bereitet die Minimap auf: Lücken (fast schwarz) aus der Umgebung füllen; Grundfarbe als weicher Verlauf (feines Muster bleibt, `nblur` nur über Land); kräftiger Pinselübergang im Band um Gebietsgrenzen und gerade Farbsprünge (`gerade_kanten`); dunkle Kleinst-Flecken entfernen. Hauptstädte (`HAUPTSTADT_GEBIETE`) sind vom Pinselband ausgenommen.
+- In `gemaelde()`: Relief an geraden Felskanten/Grenzen weicher; Seen/Flüsse ohne Gischt mit dunklem Uferrand, Tiefe und Schimmer; Flachwasser im Meer aus der echten Wassertiefe (`F['hoehe']` unter Wasser); Wege leicht hervorgehoben (Tophat auf der Minimap); Gemälde-Charakter (dezente Wolkenschatten, Leinwand/Pinsel, Sättigung ×1,12). Eine „einheitliche Palette“ machte die Farben blass und wurde wieder entfernt – der Nutzer will kräftige Farben. Kein Schnee auf Gipfeln (wäre Verfälschung).
+- Probe ohne Volllauf: `PROBE=<ordner> python werkzeuge/stile.py gemaelde probe 1 3 8` (und `2 3`) = Eschental/Steinkrallengebirge/Brachland/Durotar; Vergleichsbild `docs/muster/gemaelde_probe.jpg` (lokal).
+- Schärfe auf A0 (1 Kartenpixel ≈ 1,19 mm, Minimap ≈ 1 m je Pixel, 1 Kartenpixel ≈ 44,8 m): Stufe 8 ≈ 170 dpi, Stufe 16 ≈ 340 dpi (Druckqualität), Stufe 32 ≈ 680 dpi (≈ alles, was die Minimap hergibt; nur lokal). Der Druck wählt die Stufe automatisch (`sd.s*3`), bei A0 also 16.
+- „Vektorgrafik“-Wunsch der Mitbewohner: Hintergrund bleibt Raster (gemalt), aber Schrift, Linien, Symbole-Ränder liegen als HTML/SVG darüber und bleiben beim Druck über „Als PDF speichern“ Vektor; Raster in Stufe 16 reicht für A0.
 
 ## Design-Renderer (`werkzeuge/`)
 1. `hole_minimap.py`: holt die Minimap-Kacheln aus dem Client nach `daten/roh/minimap/<map>/` (gitignored).

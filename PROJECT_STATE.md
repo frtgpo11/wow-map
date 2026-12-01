@@ -7,6 +7,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Alle Angaben Forever-korrekt und belegt, komplett deutsch.
 - Filter blenden Inhalte sauber ein/aus; Druck zeigt genau die aktuelle Ansicht.
 - Läuft auf PC und Handy.
+- Mitbewohner (01.12.2026): groß, scharf und hochwertig druckbar (Vektorgrafik gewünscht, gleichwertiger Weg genauso recht – spätestens beim A0-Schritt); am Ende Prüfung, dass nichts aus Classic/anderen Erweiterungen eingeflossen ist; „Style“.
 
 ## Rahmenbedingungen
 - Datenquelle Nr. 1: wago.tools (DB2-CSV `wago.tools/db2/<Tabelle>/csv?build=1.60.1.71139&locale=deDE`, Dateien `wago.tools/api/casc/<FileDataID>?version=…`, BLP → PNG mit Pillow).
@@ -22,8 +23,8 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - 30.11.2026: Auflösung „online gut, lokal maximal“ – Stufen 8/16 online, höhere nur lokal.
 - Kopf: WoW-Forever-Logo + Gildenname in möglichst WoW-naher Schrift (noch kein Gildenwappen).
 - Zoom: nahtlos, dazu wählbare Detailstufe (z. B. nur Zonenname + Stufenbereich).
-- Inhalte: Zonen mit Stufen, Hauptstädte, Dungeons, Raids, Flugpunkte/-routen, Schiffe/Zeppeline, Portale (inkl. Himmelsgeborene), Gasthäuser, Mob-Level, Berufs-Rohstoffe. Keine Trainer.
-- Suche mit Typfilter (NPC, Boss, Dungeon, Item/Drop). Items: Stoff-/Drop-Items → Gebiete/NPCs als Overlay; Sammel-Rohstoffe → Flächen-Overlay pro Zone; Boss-Drops → Fundort des NPCs.
+- Inhalte: Zonen mit Stufen, Hauptstädte, Dungeons, Raids, Flugpunkte/-routen, Schiffe/Zeppeline, Portale (inkl. Himmelsgeborene), Gasthäuser, Mob-Level. Keine Trainer. (Berufs-Rohstoffe am 01.12.2026 gestrichen)
+- Suche mit Typfilter (NPC, Boss, Dungeon). Stoff-/Drop-Suche und Sammel-Rohstoff-Flächen am 01.12.2026 gestrichen („brauchen wir erstmal nicht“).
 - Druck: A4, A3, A1, A0; quer = beide Kontinente, hoch = je ein Kontinent (zum Zusammenkleben).
 - Extras: eigene Markierungen (Browser-Speicher + Export/Import), Teilen-Link, Handyansicht.
 - Tools zentral in C:\Daten\Projekte\Tools.
@@ -47,6 +48,14 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Erkenntnis: Der letzte Versuch hat das Foto per Ankerpunkten (Thin-Plate-Spline, baue_holzfoto.py) auf die Forever-Geografie verformt. Weil die Holzkarte künstlerisch frei und für eine andere Erweiterung gezeichnet ist (andere Küsten, Proportionen, Northrend/Pandaria usw.), muss so eine Verformung Gravuren und Schrift verzerren.
 - 01.12.2026: Nutzer hat die Musterkachel freigegeben → Renderer `werkzeuge/stil_holzkarte.py` (eigene Umsetzung, Fotos nur Stilvorlage). Erste Varianten (flach gemalt) vom Nutzer abgelehnt: Das Schwarz auf der Holzkarte ist Schatten der 3D-Struktur, nicht Farbe. Renderer daher als Höhenmodell aus Lagen umgebaut (Licht rechts oben, Schlagschatten, Spalten-Verschattung, Gebirge als Pyramiden-Stücke, Flüsse als Klüfte, Schlitze im Meer). Nutzer: „weiter so“. Danach ergänzt: Hochsee-Lagen über das ganze Meer (globaler Landabstand), kometenförmige Aussparungen entlang der Strömung, roter Mahlstrom als Spirale auf roter Grundplatte, Sumpf-Waben geglättet, längere Schatten. Stand: docs/muster/holzkarte_3d_detail.jpg und _gesamt.jpg (lokal, gitignored). Schrägfotos (01.12.2026, referenz/holzkarte/1796*.jpg) ausgewertet: Lagen ≈ 3 mm mit fast schwarzer, verkohlter Schnittkante; Gebirge tief und dicht graviert, dunkler; Wappen/Schilder aus 2–3 Lagen. Danach eingebaut (eigener Entwurf): Rahmen mit Flechtwerk-Ecken auf Unterplatte, Titelschild „AZEROTH“, Kompassrose (N/O/S/W), Wappenmedaillons Horde/Allianz (Gravur aus den Client-Wappen Interface\Timer\*-Logo), eingravierte Meeresnamen, dunklere Gebirge. Danach (Auftrag „alle Schritte bis nah ans Original“): Pyramiden in Originalgröße (≈ 5 Azeroth-Pixel, klar lesbare Dreiecke statt brauner Fläche), Gebirgsflecken entfernt, tiefere Meereslagen dunkler, Kontinent-Schilder (Kalimdor, Östliche Königreiche), Beschriftung eingraviert (CSS). Als Design „Holzkarte“ im Viewer wählbar (DESIGNS_AKTIV: gemaelde, holzkarte); Stufe 8 gerendert. Stufe 16 bewusst nicht (Nutzer 01.12.2026: Karte wird noch oft geändert, Hochauflösung erst am Ende). Geprüft: Übersicht, Zoom 4, Zoom 14 (0 Überlappungen), A0-Druck vollständig. Nutzer bietet an, Schrägfotos der Holzkarte nachzuliefern.
 - Ansatz: die Karte im Holzstil neu aus den echten Forever-Geländedaten rendern – geschichtete Sperrholzlagen mit Schatten, blau gebeiztes Meer in Stufen, helles Birkenholz-Land, eingebrannte Berge/Wälder/Grenzen, Rahmen mit Knotenecken, Kompass, Titelschild, Wappen, roter Mahlstrom. Erst eine Musterkachel zur Auswahl, dann die ganze Karte.
+
+## Übergabe für den nächsten Chat (01.12.2026)
+- **Nächster Schritt:** Gemälde in Stufe 8 neu rechnen – `python werkzeuge/stile.py gemaelde 8` im Hintergrund (≈ 30 min, Fertig-Meldung abwarten, nicht pollen). Danach im Viewer prüfen (Übersicht, Zoom 4, Zoom 14, A0-Druckvorschau) und dem Nutzer ein Bild zeigen. Stufe 16 erst nach Abnahme.
+- Die Renderer-Änderungen am Gemälde (Nähte, Seen/Flüsse, Meerestiefe, Wege, kräftige Farben) sind bereits im Code (Commit 2c5cca1), aber die Kacheln in `docs/karten/design_gemaelde/` sind noch alt. Ein angefangener Stufe-8-Lauf wurde auf Wunsch abgebrochen, bevor Kacheln überschrieben wurden.
+- Nutzer hat die Probe abgenommen („sieht schon recht gut aus“, Farben kräftig lassen). Technik dazu in TECHNIK.md, Abschnitt „Design Gemälde“.
+- Holzkarte: pausiert, bleibt auf Stand 6846bc7 (nur Stufe 8).
+- Gasthäuser: 58 Gastwirte als Ebene im Viewer (Commit 2c5cca1, eigene Sitzung).
+- Arbeitsweise: sparsam rendern und Tokens sparen (TECHNIK.md „Arbeitsweise“).
 
 ## Stand 01.12.2026 (Nutzer)
 - 01.12.2026: Holzkarten-Foto (privat, daten/privat/forever_karte): Englische Gravuren bleiben stehen, soweit sie zu Forever passen; Gravuren aus späteren Erweiterungen werden entfernt. Ergänzungen vorerst auch englisch. Umstellung auf Deutsch vielleicht später (Ausnahme von der Regel „alles Deutsch“, nur für dieses private Design).
@@ -104,18 +113,18 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Ebene „Gasthäuser“ im Viewer (01.12.2026): Ruhestein-Symbol aus dem Client im Fraktionsring, Standard aus, ab Zoom 1,7, Namen ab Zoom 5 (Ort, in Hauptstädten der Gastwirt); Infotafel mit Gastwirt und Quelle; suchbar.
 - [x] Unsichere Fälle geprüft (01.12.2026, Subagenten): Barackenmeister Harlan bestätigt (Titel Gastwirt, nur Allianz). Nicht auf der Karte (`nicht_auf_karte` mit Grund): Amisi Azurblick u. a. (nur in der Instanz Dalaran), Kurll (Händler für Essen & Trinken), Agriel Firebrew (Kneipe „The Drunken Dwarf“, kein Gastwirt), Jessica Chambers (laut Wowhead-Kommentar in Forever noch keine Gastwirtin).
 - [ ] Optional im Spiel nachsehen: Jessica Chambers in der Kapelle des Hoffnungslichts (Gastwirtin ja/nein); Ruhestein-Bindung bei Harlan (Flusslande).
-- [ ] Berufe: Sammel-Rohstoffe als Flächen-Overlay je Zone; Stoff-/Drop-Suche (Gebiete/NPCs)
 - [x] Holz-, Pergament-, Nachtdesign in 8-facher Auflösung (Kacheln, nachgeladen beim Zoomen/Drucken), eingebrannte Client-Beschriftung aus der Gravur entfernt
 - [x] Design „Gemälde“ (30.11.2026): echtes Forever-Gelände aus den Minimap-Kacheln, gemaltes Meer, Mahlstrom-Wirbel, Relief – eigener Stil in Richtung warcraftmaps.com, keine fremde Grafik
 - [x] Design „Holzkarte (Foto)“ nur lokal (30.11.2026): 7 Fotos ausgerichtet und gestapelt (Spiegelungen weg), entzerrt, per Ankerpunkten auf die Spielkarte verformt; Knopf erscheint nur, wenn die Bilder lokal vorhanden sind
 - [x] Alle eigenen Designs neu und hochauflösend aus echten Geländedaten (30.11.2026); Holzkarte exakt mit deutscher Gravurschrift
 - [ ] Etappe 1: Gemälde als A0-Poster fertigstellen (Checkliste oben)
 - [ ] Holzkarte Stufe 16 rendern (für scharfen A0-Druck) – auf Wunsch des Nutzers verschoben (01.12.2026). Aufruf: `PROZESSE=4 python werkzeuge/stile.py holzkarte 16` (mit 12 Prozessen reicht der Speicher nicht), dauert über eine Stunde.
-- [ ] Später: Copyshop-Probedruck A0, danach Feinschliff
-- [ ] Später: Knopf „beide Fraktionen“ zugleich anzeigen
+- [ ] Knopf „beide Fraktionen“ zugleich anzeigen – umsetzen, wenn einfach (Nutzer 01.12.2026)
+- [ ] Vor dem Druck: Forever-Prüfung aller Inhalte (nichts aus Classic/anderen Erweiterungen) – Wunsch der Mitbewohner
+- [ ] Copyshop-Probedruck A0 (wichtig), danach Feinschliff
 - [ ] Später: Holzkarte (Foto) gerade ziehen, Elemente der Holzkarte erkennen und als wiederverwendbare Bausteine speichern, damit auf die korrekte Forever-Geografie umbauen (nicht zu Forever gehörende Kontinente entfernen)
-- [ ] Später: Bilder aus dem Add-on „Open Map“ für ein lückenlos zoombares Design nutzen (Weltkarte bis ins Detail)
-- [ ] Später: ausgeblendete Designs ggf. wieder einbauen und verbessern
+- [ ] Langfristig: zoombares Design „Weltkarte“, z. B. aus den Bildern des Add-ons OpenMap
+- [ ] Langfristig: ausgeblendete Designs ggf. wieder einbauen und verbessern
 - [ ] Optional: Stufe 32 lokal rendern (sehr tiefer Zoom); Ingame-Karte bleibt auf Blizzards Zonenbild-Auflösung begrenzt
 - [x] Beschriftungen, die sich überlappen, entzerren (01.12.2026, für Gemälde)
 - [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026

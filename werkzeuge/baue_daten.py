@@ -129,6 +129,20 @@ def main():
     # --- Instanzen ---------------------------------------------------------------
     lx_inst = [e for e in LX['symbole'] if e['typ'] in ('Dungeon', 'Raid', 'Dunraid')]
     enc = [r for r in rows('DungeonEncounter') if r['DifficultyID'] == '0']
+    # Stufen der Gruppensuche (GroupFinderActivity; Kategorie 2 = Dungeons, 114 = Schlachtzüge).
+    # Einträge doppelter Namen in 114 stammen aus Season of Discovery – die Dungeon-Kategorie hat Vorrang.
+    gfa = {}
+    for r in sorted(rows('GroupFinderActivity'), key=lambda r: r['GroupFinderCategoryID'] != '2'):
+        if r['GroupFinderCategoryID'] in ('2', '114'):
+            gfa.setdefault(r['FullName_lang'], [int(r['MinLevel']), int(r['MaxLevelSuggestion'])])
+
+    def gs_stufe(namen):
+        namen = [namen] if isinstance(namen, str) else namen
+        fehlt = [n for n in namen if n not in gfa]
+        if fehlt:
+            raise SystemExit('Gruppensuche-Eintrag fehlt: ' + ', '.join(fehlt))
+        return [min(gfa[n][0] for n in namen), max(gfa[n][1] for n in namen)]
+    q_gs = q_client + ' (Gruppensuche, GroupFinderActivity)'
     for i in ERG['instanzen']:
         e = None
         if i.get('leatrix'):
@@ -143,11 +157,19 @@ def main():
         if i.get('zonenpos'):
             uid, x, y = i['zonenpos']
             pos, quelle = zone_zu_az(uid, x, y), i.get('quelle', 'Dungeon- & Raid-Atlas (Team)')
-        eintrag = {k: v for k, v in i.items() if k not in ('leatrix', 'zonenpos', 'welt', 'quelle_welt')}
+        eintrag = {k: v for k, v in i.items() if k not in ('leatrix', 'zonenpos', 'welt', 'quelle_welt', 'gruppensuche', 'quelle_status')}
         eintrag['pos'] = pos
         eintrag['quelle'] = quelle
-        if e and 'stufe' not in i and e.get('stufe'):
+        if i.get('quelle_status'):
+            eintrag['quelle'] = (quelle + ' · ' if quelle else '') + 'Termin: ' + i['quelle_status']
+        if i.get('gruppensuche') and 'stufe' not in i:
+            eintrag['stufe'] = gs_stufe(i['gruppensuche'])
+            eintrag['quelle'] = (eintrag['quelle'] + ' · ' if eintrag['quelle'] else '') + 'Stufe: ' + q_gs
+        elif e and 'stufe' not in i and e.get('stufe'):
             eintrag['stufe'] = [int(v) if v else None for v in e['stufe']]
+        for t in eintrag.get('teile', []):
+            if t.get('gruppensuche'):
+                t['stufe'] = gs_stufe(t.pop('gruppensuche'))
         if e and 'zone' not in i:
             eintrag['zone'] = zonenname(e['karte'])
         # Bosse aus dem Client (DungeonEncounter) für Instanzen/Teile mit 'map'

@@ -1,0 +1,115 @@
+FullName_lang,ShortName_lang,ID,GroupFinderCategoryID,OrderIndex,GroupFinderActivityGrpID,Flags,MinGearLevelSuggestion,PlayerConditionID,MapID,DifficultyID,AreaID,ExpansionID,MaxPlayers,DisplayType,Field_11_0_7_57361_013,Field_11_0_7_57361_014,MinLevel,MaxLevelSuggestion,OverrideContentTuningID,MapChallengeModeID
+"Höhlen des Wehklagens","Höhlen des Wehklagens",796,2,0,285,66,0,0,43,1,0,0,5,1,0,0,15,24,0,0
+Scholomance,Scholomance,797,2,0,285,66,0,0,289,1,0,0,5,1,0,0,58,60,0,0
+Ragefireabgrund,Ragefireabgrund,798,2,0,285,66,0,923,389,1,0,0,5,1,0,0,13,18,0,0
+Todesminen,Todesminen,799,2,0,285,66,0,0,36,1,0,0,5,1,0,0,17,26,0,0
+"Burg Shadowfang","Burg Shadowfang",800,2,0,285,66,0,0,33,1,0,0,5,1,0,0,20,30,0,0
+Blackfathom-Tiefe,Blackfathom-Tiefe,801,2,0,285,66,0,116976,48,1,0,0,5,1,0,0,24,32,0,0
+"Verlies von Stormwind","Verlies von Stormwind",802,2,0,285,66,0,924,34,1,0,0,5,1,0,0,24,32,0,0
+Gnomeregan,Gnomeregan,803,2,0,285,66,0,116976,90,1,0,0,5,1,0,0,29,38,0,0
+"Kral von Razorfen","Kral von Razorfen",804,2,0,285,66,0,0,47,1,0,0,5,1,0,0,29,38,0,0
+"Scharlachrotes Kloster - Friedhof","Scharlachroter Friedhof",805,2,0,285,66,0,0,189,1,0,0,5,1,0,0,30,38,0,0
+"Hügel von Razorfen","Hügel von Razorfen",806,2,0,285,66,0,0,129,1,0,0,5,1,0,0,37,46,0,0
+Uldaman,Uldaman,807,2,0,285,66,0,0,70,1,0,0,5,1,0,0,41,51,0,0
+Zul'Farrak,Zul'Farrak,808,2,0,285,66,0,0,209,1,0,0,5,1,0,0,44,54,0,0
+Maraudon,Maraudon,809,2,0,285,66,0,67461,349,1,0,0,5,1,0,0,46,55,0,0
+"Versunkener Tempel","Versunkener Tempel",810,2,0,285,66,0,116976,109,1,0,0,5,1,0,0,50,60,0,0
+Blackrocktiefen,Blackrocktiefen,811,2,0,285,66,0,0,230,1,0,0,5,1,0,0,52,60,0,0
+"Untere Blackrockspitze","Untere Blackrockspitze",812,2,0,285,66,0,0,229,1,0,0,5,1,0,0,55,60,0,0
+"Düsterbruch (Ost)","Düsterbruch (Ost)",813,2,0,285,66,0,67462,429,1,0,0,5,1,0,0,54,60,0,0
+"Düsterbruch (West)","Düsterbruch (West)",814,2,0,285,66,0,67462,429,1,0,0,5,1,0,0,56,60,0,0
+"Düsterbruch (Nord)","Düsterbruch (Nord)",815,2,0,285,66,0,67462,429,1,0,0,5,1,0,0,56,60,0,0
+"Stratholme (Haupttor)","Stratholme (Haupttor)",816,2,0,285,66,0,0,329,1,0,0,5,1,0,0,58,60,0,0
+"Scharlachrotes Kloster - Waffenkammer","Scharlachrote Waffenkammer",827,2,0,285,66,0,0,189,1,0,0,5,1,0,0,36,44,0,0
+"Scharlachrotes Kloster - Kathedrale","Scharlachrote Kathedrale",828,2,0,285,66,0,0,189,1,0,0,5,1,0,0,38,46,0,0
+"Scharlachrotes Kloster - Bibliothek","Scharlachrote Bibliothek",829,2,0,285,66,0,0,189,1,0,0,5,1,0,0,33,41,0,0
+Zul'Gurub,Zul'Gurub,836,114,2,290,2,0,68265,309,148,0,0,20,0,0,0,60,60,0,0
+"Obere Blackrockspitze","Obere Blackrockspitze",837,2,0,285,2,0,0,229,1,0,0,10,0,0,0,59,60,0,0
+"Onyxias Hort","Onyxias Hort",838,114,1,290,2,0,131774,249,9,0,0,40,0,0,0,60,60,0,0
+"Geschmolzener Kern","Geschmolzener Kern",839,114,0,290,2,0,131773,409,9,0,0,40,0,0,0,60,60,0,0
+Pechschwingenhort,Pechschwingenhort,840,114,2,290,2,0,68237,469,9,0,0,40,0,0,0,60,60,0,0
+Naxxramas,Naxxramas,841,114,4,290,2,0,68242,533,9,0,0,40,0,0,0,60,60,0,0
+"Ruinen von Ahn'Qiraj","Ruinen von Ahn'Qiraj",842,114,3,290,2,0,132311,509,148,0,0,20,0,0,0,60,60,0,0
+"Tempel von Ahn'Qiraj","Tempel von Ahn'Qiraj",843,114,3,290,2,0,132311,531,9,0,0,40,0,0,0,60,60,0,0
+"Wald von Elwynn","Wald von Elwynn",853,116,0,295,2,0,0,0,0,0,0,0,4,0,0,1,14,0,0
+Westfall,Westfall,854,116,0,295,2,0,0,0,0,0,0,0,4,0,0,8,24,0,0
+Dämmerwald,Dämmerwald,855,116,0,295,2,0,0,0,0,0,0,0,4,0,0,18,34,0,0
+"Dun Morogh","Dun Morogh",856,116,0,295,2,0,0,0,0,0,0,0,4,0,0,1,14,0,0
+"Loch Modan","Loch Modan",857,116,0,295,2,0,0,0,0,0,0,0,4,0,0,8,24,0,0
+Sumpfland,Sumpfland,858,116,0,295,2,0,0,0,0,0,0,0,4,0,0,18,34,0,0
+Schlingendorntal,Schlingendorntal,859,116,0,295,2,0,0,0,0,0,0,0,4,0,0,28,50,0,0
+"Verwüstete Lande","Verwüstete Lande",860,116,0,295,2,0,0,0,0,0,0,0,4,0,0,43,60,0,0
+"Sümpfe des Elends","Sümpfe des Elends",861,116,0,295,2,0,0,0,0,0,0,0,4,0,0,33,50,0,0
+Rotkammgebirge,Rotkammgebirge,862,116,0,295,2,0,0,0,0,0,0,0,4,0,0,13,30,0,0
+"Brennende Steppe","Brennende Steppe",863,116,0,295,2,0,0,0,0,0,0,0,4,0,0,48,60,0,0
+"Sengende Schlucht","Sengende Schlucht",864,116,0,295,2,0,0,0,0,0,0,0,4,0,0,43,60,0,0
+Ödland,Ödland,865,116,0,295,2,0,0,0,0,0,0,0,4,0,0,33,50,0,0
+Arathihochland,Arathihochland,866,116,0,295,2,0,0,0,0,0,0,0,4,0,0,28,44,0,0
+"Vorgebirge von Hillsbrad","Vorgebirge von Hillsbrad",867,116,0,295,2,0,0,0,0,0,0,0,4,0,0,18,34,0,0
+Hinterland,Hinterland,868,116,0,295,2,0,0,0,0,0,0,0,4,0,0,38,54,0,0
+"Westliche Pestländer","Westliche Pestländer",869,116,0,295,2,0,0,0,0,0,0,0,4,0,0,48,60,0,0
+"Östliche Pestländer","Östliche Pestländer",870,116,0,295,2,0,0,0,0,0,0,0,4,0,0,53,63,0,0
+Tirisfal,Tirisfal,871,116,0,295,2,0,0,0,0,0,0,0,4,0,0,1,14,0,0
+Silberwald,Silberwald,872,116,0,295,2,0,0,0,0,0,0,0,4,0,0,8,24,0,0
+Alteracgebirge,Alteracgebirge,873,116,0,295,2,0,0,0,0,0,0,0,4,0,0,28,44,0,0
+Durotar,Durotar,874,116,0,296,2,0,0,1,0,0,0,0,4,0,0,1,14,0,0
+Mulgore,Mulgore,875,116,0,296,2,0,0,1,0,0,0,0,4,0,0,1,14,0,0
+Brachland,Brachland,876,116,0,296,2,0,0,1,0,0,0,0,4,0,0,8,30,0,0
+Steinkrallengebirge,Steinkrallengebirge,877,116,0,296,2,0,0,1,0,0,0,0,4,0,0,13,32,0,0
+"Tausend Nadeln","Tausend Nadeln",878,116,0,296,2,0,0,1,0,0,0,0,4,0,0,23,40,0,0
+Desolace,Desolace,879,116,0,296,2,0,0,1,0,0,0,0,4,0,0,28,44,0,0
+Feralas,Feralas,880,116,0,296,2,0,0,1,0,0,0,0,4,0,0,38,54,0,0
+"Marschen von Dustwallow","Marschen von Dustwallow",881,116,0,296,2,0,0,1,0,0,0,0,4,0,0,33,50,0,0
+Tanaris,Tanaris,882,116,0,296,2,0,0,1,0,0,0,0,4,0,0,38,54,0,0
+Un'Goro-Krater,Un'Goro-Krater,883,116,0,296,2,0,0,1,0,0,0,0,4,0,0,45,60,0,0
+Silithus,Silithus,884,116,0,296,2,0,0,1,0,0,0,0,4,0,0,53,60,0,0
+Teldrassil,Teldrassil,885,116,0,296,2,0,0,1,0,0,0,0,4,0,0,1,14,0,0
+Dunkelküste,Dunkelküste,886,116,0,296,2,0,0,1,0,0,0,0,4,0,0,8,24,0,0
+Ashenvale,Ashenvale,887,116,0,296,2,0,0,1,0,0,0,0,4,0,0,18,34,0,0
+Teufelswald,Teufelswald,888,116,0,296,2,0,0,1,0,0,0,0,4,0,0,46,60,0,0
+Azshara,Azshara,889,116,0,296,2,0,0,1,0,0,0,0,4,0,0,43,60,0,0
+Winterspring,Winterspring,890,116,0,296,2,0,0,1,0,0,0,0,4,0,0,53,63,0,0
+Warsongschlucht,Warsongschlucht,919,118,0,300,4,0,69758,489,0,0,0,10,4,10,19,10,19,0,0
+Warsongschlucht,Warsongschlucht,920,118,0,300,4,0,69758,489,0,0,0,10,4,20,29,20,29,0,0
+Warsongschlucht,Warsongschlucht,921,118,0,300,4,0,69758,489,0,0,0,10,4,30,39,30,39,0,0
+Warsongschlucht,Warsongschlucht,922,118,0,300,4,0,69758,489,0,0,0,10,4,40,49,40,49,0,0
+Warsongschlucht,Warsongschlucht,923,118,0,300,4,0,69758,489,0,0,0,10,4,50,59,50,59,0,0
+Warsongschlucht,Warsongschlucht,924,118,0,300,4,0,69758,489,0,0,0,10,4,60,0,60,60,0,0
+Arathibecken,Arathibecken,926,118,0,300,4,0,68238,529,0,0,0,15,4,20,29,20,29,0,0
+Arathibecken,Arathibecken,927,118,0,300,4,0,68238,529,0,0,0,15,4,30,39,30,39,0,0
+Arathibecken,Arathibecken,928,118,0,300,4,0,68238,529,0,0,0,15,4,40,49,40,49,0,0
+Arathibecken,Arathibecken,929,118,0,300,4,0,68238,529,0,0,0,15,4,50,59,50,59,0,0
+Arathibecken,Arathibecken,930,118,0,300,4,0,68238,529,0,0,0,15,4,60,0,60,60,0,0
+Alteractal,Alteractal,932,118,0,300,4,0,68236,30,0,0,0,5,4,51,60,51,60,0,0
+Benutzerdefiniert,Benutzerdefiniert,1064,120,0,0,2,0,0,0,0,0,0,0,5,0,0,0,0,0,0
+"Stratholme (Dienstbotentor)","Stratholme (Dienstbotentor)",1603,2,0,285,66,0,0,329,1,0,0,5,1,0,0,58,60,0,0
+Blackfathom-Tiefe,Blackfathom-Tiefe,1604,114,0,290,2,0,116306,48,197,0,0,10,0,0,0,25,32,0,0
+Gnomeregan,Gnomeregan,1605,114,0,290,2,0,116908,90,197,0,0,10,0,0,0,40,49,0,0
+"Versunkener Tempel","Versunkener Tempel",1606,114,0,290,2,0,119041,109,215,0,0,20,0,0,0,50,60,0,0
+Demonfall-Canyon,Demonfall-Canyon,1607,2,0,285,66,0,127624,2784,1,0,0,5,1,0,0,60,60,0,0
+Sturmklippen,Sturmklippen,1608,114,1,290,2,0,133278,2791,9,0,0,40,0,0,0,60,60,0,0
+"Die Faulende Narbe","Faulende Narbe",1609,114,1,290,2,0,133279,2789,9,0,0,40,0,0,0,60,60,0,0
+Alptraumhain,Alptraumhain,1610,114,3,290,2,0,133280,2832,9,0,0,40,0,0,0,60,60,0,0
+Kristalltal,Kristalltal,1611,114,2,290,2,0,116909,2804,185,0,0,40,0,0,0,60,60,0,0
+"Onyxias Hort","Onyxias Hort",1612,114,1,290,2,0,133281,249,186,0,0,40,0,0,0,60,60,0,0
+"Geschmolzener Kern","Geschmolzener Kern",1613,114,1,290,2,0,125885,409,226,0,0,40,0,0,0,60,60,0,0
+"Tempel von Ahn'Qiraj","Tempel von Ahn'Qiraj",1614,114,3,290,2,0,132313,531,186,0,0,25,0,0,0,60,60,0,0
+"Ruinen von Ahn'Qiraj","Ruinen von Ahn'Qiraj",1615,114,3,290,2,0,132313,509,185,0,0,15,0,0,0,60,60,0,0
+Karazhangruften,Karazhangruften,1693,2,0,285,66,0,134794,2875,1,0,0,5,1,0,0,60,60,0,0
+"Scharlachrote Enklave","Scharlachrote Enklave",1710,114,5,290,2,0,134073,2856,215,0,0,40,0,0,0,60,60,0,0
+"Ausgrabungsstätte: Sumpfland","Ausgrabungsstätte: Sumpfland",1981,2,0,285,66,0,0,2998,1,0,0,5,1,0,0,26,33,0,0
+"Ruinen von Lordaeron","Ruinen von Lordaeron",1982,2,0,285,66,0,0,2999,1,0,0,5,1,0,0,15,22,0,0
+Dalaran,Dalaran,1983,2,0,285,66,0,0,2959,1,0,0,5,1,0,0,28,35,0,0
+"Halle der Thanen","Halle der Thanen",1984,2,0,285,66,0,0,3065,1,0,0,5,1,0,0,13,20,0,0
+Flusslande,Flusslande,1989,116,0,295,2,0,0,0,0,0,0,0,4,0,0,33,54,0,0
+"Die Insel Zephras","Die Insel Zephras",1990,116,0,428,2,0,149551,2991,0,0,0,0,4,0,0,1,14,0,0
+Hyjal,Hyjal,1991,116,0,296,2,0,0,1,0,0,0,0,4,0,0,55,60,0,0
+Darkspear-Inseln,Darkspear-Inseln,1992,118,0,300,4,0,0,2997,0,0,0,15,4,60,60,60,60,0,0
+Darkspear-Inseln,Darkspear-Inseln,1995,118,0,300,4,0,0,2997,0,0,0,15,4,30,39,30,39,0,0
+Darkspear-Inseln,Darkspear-Inseln,1996,118,0,300,4,0,0,2997,0,0,0,15,4,40,49,40,49,0,0
+Darkspear-Inseln,Darkspear-Inseln,1997,118,0,300,4,0,0,2997,0,0,0,15,4,50,59,50,59,0,0
+"Terrasse des Formers","Terrasse des Formers",1978,2,0,285,2,0,0,3001,1,0,0,5,1,0,0,58,60,0,0
+Schwarzschlundfeste,Schwarzschlundfeste,1979,2,0,285,66,0,0,2974,1,0,0,5,1,0,0,55,60,0,0
+"Gefängnis von Alcaz","Gefängnis von Alcaz",1980,2,0,285,66,0,0,2994,1,0,0,5,1,0,0,48,55,0,0
+"Die Versunkene Stadt","Die Versunkene Stadt",1985,2,0,285,66,0,0,2970,1,0,0,5,1,0,0,35,42,0,0
+"Feste Krol'dok","Feste Krol'dok",1986,2,0,285,66,0,0,3039,1,0,0,5,1,0,0,40,47,0,0

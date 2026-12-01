@@ -38,7 +38,7 @@ const LFG = { 'Ragefireabgrund': 'ragefirechasm', 'Die Todesminen': 'deadmines',
   'Gnomeregan': 'gnomeregan', 'Das Scharlachrote Kloster': 'scarletmonastery', 'Hügel der Klingenhauer': 'razorfendowns',
   'Uldaman': 'uldaman', 'Maraudon': 'maraudon', "Tempel von Atal'Hakkar": 'sunkentemple', 'Der Schwarzfels': 'blackrockdepths',
   'Düsterbruch (Nord)': 'diremaul', 'Düsterbruch (West)': 'diremaul', 'Düsterbruch (Ost)': 'diremaul', 'Scholomance': 'scholomance',
-  'Stratholme': 'stratholme', "Zul'Gurub": 'zulgurub', 'Hyjalgipfel': 'hyjalpast' };
+  'Stratholme': 'stratholme', 'Hyjalgipfel': 'hyjalpast' };
 const STADTBILD = { Sturmwind: 'stadt-sturmwind', Eisenschmiede: 'stadt-eisenschmiede', Darnassus: 'stadt-darnassus',
   Orgrimmar: 'stadt-orgrimmar', Unterstadt: 'stadt-unterstadt', Donnerfels: 'stadt-donnerfels' };
 const MED = {

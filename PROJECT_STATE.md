@@ -102,7 +102,8 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Nutzer und Mitbewohner haben am Bildschirm und in der A0-Druckvorschau abgenommen. – Nutzer: „sieht gut aus“ (01.12.2026); Mitbewohner noch offen.
 
 ## Aufgaben
-- [x] **Prio (Nutzer 01.12.2026): Daten auf Forever-Stand korrigieren.** Umgesetzt 01.12.2026 (Raids, Dungeonstufen; siehe CHANGELOG). Offen bleibt nur der Flugpunkt Hafen von Powderfuse (Flusslande, unsicher, nicht eingetragen). Optik ist abgenommen („äußerst gut“), jetzt nur noch Richtigkeit der Daten. Prüfbericht: `recherche/datenpruefung_2026-12-01.md`. Befund: Gebiete vollständig (44, inkl. Flusslande, Shen'dralas, Hyjal, Zephras); Fehler bei den Raids (Zul'Gurub, Geschmolzener Kern, Pechschwingenhort, Ahn'Qiraj nicht in Forever; Onyxia ohne „ab 09.12.“) und bei mehreren Dungeonstufen. Umsetzung wartet auf Freigabe des Nutzers.
+- [x] **Prio (Nutzer 01.12.2026): Daten auf Forever-Stand korrigieren.** Umgesetzt 01.12.2026 (Raids, Dungeonstufen; siehe CHANGELOG). Flugpunkt Hafen von Powderfuse bleibt weg (im Client zwei vorbereitete Einträge ohne Flugrouten und ohne Fraktionsbit, Prüfung 07.12.2026; bei Client-Updates erneut prüfen). Optik ist abgenommen („äußerst gut“), jetzt nur noch Richtigkeit der Daten. Prüfbericht: `recherche/datenpruefung_2026-12-01.md`. Befund: Gebiete vollständig (44, inkl. Flusslande, Shen'dralas, Hyjal, Zephras); Fehler bei den Raids (Zul'Gurub, Geschmolzener Kern, Pechschwingenhort, Ahn'Qiraj nicht in Forever; Onyxia ohne „ab 09.12.“) und bei mehreren Dungeonstufen. Umsetzung wartet auf Freigabe des Nutzers.
+- [x] Externe Prüfrunde (07.12.2026): vier KI-Berichte (ChatGPT, Gemini, Perplexity, Claude) gegen Forever-Daten geprüft, Bericht `recherche/datenpruefung_2026-12-07.md`. Umgesetzt: Orte der neuen Zonen (Flusslande, Hyjal, Insel Zephras) und Hafen von Sturmwind, Zephras-Zonenname mit „eigene Karte · Lage schematisch“, „Die Südlichen Meere“, Himmelsschneider statt Boot/Zeppelin nach Zephras, Grammatik der Reisenamen, Raid-Hinweise (Hyjal, Die Flüsternde Schlucht), Gasthaus-Orte. Zonenstufen bewusst ausgeklammert (Nutzer: im Netz widersprüchlich). Widerlegt: Shen'dralas fehlt, Cataclysm-Kartenbasis.
 - [ ] Holzkarten-Foto auf Forever-Stand (privat): Nicht-Forever-Gebiete und -Gravuren entfernt, Shen'dralas/Riverglades/Dalaran graviert (v35, Dunst gemindert); offen: Insel Zephras als eigener Schritt (eigene Karte 2991, Platz auf der Holzkarte frei wählen), Übergang Land/Meer östlich des Sumpflands (ehem. Schattenhochland) und Fleck östlich von Thelsamar noch unsauber, Gravur „Verdant …“ südwestlich vom Mahlstrom ungeklärt; vor der Beschriftung (echter Text, alte Gravuren entfernen?) beim Nutzer melden. Ort der Insel Zephras noch aus Client-Daten bestimmen.
 - [x] Spieltabellen (DB2, deutsch, Build 1.60.1.71139) von wago.tools nach daten/roh/db2 geladen
 - [x] Kartengrafik deutsch aus lokalem Client (eigener CASC-Leser), nahtlos: Azeroth → Kontinente → Zonen → Stadtpläne
@@ -121,6 +122,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Alle eigenen Designs neu und hochauflösend aus echten Geländedaten (30.11.2026); Holzkarte exakt mit deutscher Gravurschrift
 - [ ] Etappe 1: Gemälde als A0-Poster fertigstellen (Checkliste oben)
 - [ ] Holzkarte Stufe 16 rendern (für scharfen A0-Druck) – auf Wunsch des Nutzers verschoben (01.12.2026). Aufruf: `PROZESSE=4 python werkzeuge/stile.py holzkarte 16` (mit 12 Prozessen reicht der Speicher nicht), dauert über eine Stunde.
+- [ ] Holzkarte beim nächsten Neurendern: Meeresname „Die Südlichen Meere“ (Quelltext stil_holzkarte.py geändert 07.12.2026; Raster Stand 6846bc7 zeigt noch „Die Südsee“).
 - [ ] Knopf „beide Fraktionen“ zugleich anzeigen – umsetzen, wenn einfach (Nutzer 01.12.2026)
 - [ ] Vor dem Druck: Forever-Prüfung aller Inhalte (nichts aus Classic/anderen Erweiterungen) – Wunsch der Mitbewohner
 - [ ] Copyshop-Probedruck A0 (wichtig), danach Feinschliff
@@ -134,7 +136,10 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 ## Offene Fragen
 - Deutsche Namen kleinerer Orte ohne Beleg (z. B. Booty Bay, Everlook, Ratchet, Nighthaven, Aerie Peak, Stonard, Deathknell, Splintertreeposten) – bleiben vorerst wie im Client; Quelle für alte deutsche Ortsnamen gesucht.
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
-- Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron.
+- Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron. Seit 07.12.2026 am Zonennamen gekennzeichnet („eigene Karte · Lage schematisch“).
+- Zonennamen in der Übersicht (07.12.2026): Shen'dralas und 19 weitere kleinere Zonen zeigen ihren Namen je nach Größe erst ab Zoom 1,0 bis 2,0; externe Prüfer hielten Shen'dralas deshalb für fehlend. Schon in der Übersicht beschriften? Entscheidung des Nutzers offen.
+- Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?
+- Gilneas: im Forever-Gelände vorhanden, absichtlich nicht gezeichnet (nicht spielbar), wie GM-Insel und Gillijim.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Datenweg läuft ohne GUI: DB2 über wago.tools, Grafik/Gelände per eigenem CASC-Leser aus dem lokalen Client.
 

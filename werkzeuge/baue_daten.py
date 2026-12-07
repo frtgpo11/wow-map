@@ -20,6 +20,9 @@ def deutsch_text(t):
     for alt, neu in _DN:
         vor = r'(?<![\wÄÖÜäöüß])' if alt[0].isalnum() else ''
         t = re.sub(vor + re.escape(alt) + r'(?![\wÄÖÜäöüß])', neu, t)
+    # Grammatik: Leatrix hängt Gebietsnamen mit Artikel an „nach“ („Boot nach Der Hafen von Menethil“)
+    t = re.sub(r'\bnach (Der|Das) ', 'zum ', t)
+    t = re.sub(r'\bnach Die ', 'zur ', t)
     return t
 def deutsch(o, schluessel=None):
     """Ersetzt englische Namen in allen Texten; der Client-Name bleibt als name_client für die Suche."""
@@ -30,7 +33,7 @@ def deutsch(o, schluessel=None):
         return neu
     if isinstance(o, list):
         return [deutsch(v, schluessel) for v in o]
-    if isinstance(o, str) and schluessel not in ('bild', 'quelle', 'leatrix'):
+    if isinstance(o, str) and schluessel not in ('bild', 'quelle', 'leatrix', 'name_client'):
         return deutsch_text(o)
     return o
 
@@ -127,6 +130,12 @@ def main():
             continue
         pos = welt_zu_az(p['ContinentID'], float(p['Pos_0']), float(p['Pos_1']))
         O['siedlungen'].append({'name': p['Name_lang'], 'pos': pos, 'gross': p['Icon'] == '4'})
+    # Ergänzte Orte (neue Zonen ohne Ortsmarken, Hafen von Stormwind) – Herleitung in ERG['orte_hinweis']
+    for o in ERG.get('orte', []):
+        pos = zone_zu_az(*o['zonenpos']) if 'zonenpos' in o else welt_zu_az(str(o['welt'][0]), o['welt'][1], o['welt'][2])
+        if not pos:
+            raise SystemExit('Ort ohne Kartenfläche: ' + o['name'])
+        O['siedlungen'].append({'name': o['name'], 'pos': pos, 'gross': o.get('gross', False), 'neu': o.get('neu', False)})
 
     # --- Instanzen ---------------------------------------------------------------
     lx_inst = [e for e in LX['symbole'] if e['typ'] in ('Dungeon', 'Raid', 'Dunraid')]
@@ -229,8 +238,13 @@ def main():
         if not (e['typ'].startswith('Travel') or e['typ'].startswith('Portal')):
             continue
         fr = {'A': 'allianz', 'H': 'horde', 'N': 'neutral'}[e['typ'][-1]]
-        O['reisen'].append({'art': art(e['name']), 'name': e['name'], 'fraktion': fr, 'pos': zone_zu_az(e['karte'], e['x'], e['y']),
-                            'zone': zonenname(e['karte']), 'zone_id': e['karte'], 'zielzone': e.get('ziel')})
+        r = {'art': art(e['name']), 'name': e['name'], 'fraktion': fr, 'pos': zone_zu_az(e['karte'], e['x'], e['y']),
+             'zone': zonenname(e['karte']), 'zone_id': e['karte'], 'zielzone': e.get('ziel')}
+        umb = ERG.get('reisen_namen', {}).get(e['name_en'])   # belegte Korrektur (Begründung in reisen_namen_hinweis)
+        if umb:
+            r.update({'name': umb['name'], 'name_client': e['name'], 'art_text': umb['art_text'],
+                      'quelle': f'Lage: {q_lx}. Name: Forever-Client (Transportkarten „Himmelsschneider von Dalaran/Mulgore“), Guides'})
+        O['reisen'].append(r)
     # Verbindungslinien: Anleger A (Zone a -> b) mit Gegenstück B (Zone b -> a, gleiche Art) verbinden
     O['reiselinien'] = []
     paare = set()
@@ -276,7 +290,7 @@ def main():
             nah = min(O['siedlungen'], key=lambda s: math.dist(s['pos'], pos))
             ort = nah['name'] if math.dist(nah['pos'], pos) < 4 else None
         eintrag = {k: v for k, v in g.items() if k != 'zonenpos'}
-        eintrag.update({'pos': pos, 'zone': zonenname(uid), 'zone_id': uid, 'ort': ort})
+        eintrag.update({'pos': pos, 'zone': zonenname(uid), 'zone_id': uid, 'ort': g.get('ort') or ort})  # ort: Teilgebiet laut Gelände
         O['gasthaeuser'].append(eintrag)
 
     O = deutsch(O)

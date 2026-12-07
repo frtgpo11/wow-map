@@ -162,6 +162,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zl .zn { font-size: 15px; letter-spacing: .5px; }
 .zl .zs { font-family: "Marcellus", serif; font-size: 13px; font-weight: 400; }
 .zl .zs { color: inherit; }   /* Stufe in der Farbe des Gebietsnamens (Wunsch 01.12.2026) */
+.zl .zh { font-style: italic; opacity: .85; }   /* Zone auf eigener Karte (Zephras), Lage schematisch – Prüfung 07.12.2026 */
 .zl .neu { font-size: 10px; letter-spacing: 1px; color: #1b1610; background: var(--gold-hell); border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; text-shadow: none; }
 .hs { position: absolute; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; pointer-events: auto; cursor: pointer; text-align: center; white-space: nowrap; }
 .hs svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px #000); }

@@ -184,7 +184,7 @@ function baueDeko() {
     // Gildenname oben mittig im Meer, im Stil der Kopfzeile (Wunsch 01.12.2026)
     const gilde = `<defs><linearGradient id="gilde-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".55" stop-color="#e9c46a"/><stop offset="1" stop-color="#a8772b"/></linearGradient></defs>
       <text x="501" y="50" text-anchor="middle" font-family="Cinzel Decorative, Cinzel, serif" font-weight="700" font-size="32" letter-spacing="1" fill="url(#gilde-gold) #e9c46a" style="paint-order:stroke" stroke="#0a0805" stroke-width="3" stroke-opacity=".7">Overgeared Underskilled</text>`;
-    ebDeko.innerHTML = gilde + m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südsee') + m(500, 452, 'Der Mahlstrom');
+    ebDeko.innerHTML = gilde + m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südlichen Meere') + m(500, 452, 'Der Mahlstrom');
     return;
   }
   if (Z.design !== 'holz' && Z.design !== 'pergament') return;
@@ -218,7 +218,7 @@ function baueDeko() {
     <text y="9" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel Decorative'}" font-weight="${holz ? 400 : 700}" font-size="24" fill="${dunkel}" letter-spacing="3">AZEROTH</text></g>`;
   // Meere
   const meer = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel'}" font-size="${holz ? 14 : 12}" letter-spacing="${holz ? 2 : 3}" fill="${holz ? '#174451' : '#6b4a26'}" opacity="${holz ? 0.8 : 0.85}">${t}</text>`;
-  s += (holz ? meer(470, 470, 'Das Große Meer') + meer(70, 330, 'Das Verhüllte Meer', -80) + meer(950, 330, 'Das Verbotene Meer', 80) + meer(500, 625, 'Die Südsee') : meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDSEE'));
+  s += (holz ? meer(470, 470, 'Das Große Meer') + meer(70, 330, 'Das Verhüllte Meer', -80) + meer(950, 330, 'Das Verbotene Meer', 80) + meer(500, 625, 'Die Südlichen Meere') : meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDLICHEN MEERE'));
   // Wappen
   s += `<image href="bilder/horde.png" x="372" y="520" width="58" height="92" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>
     <image href="bilder/allianz.png" x="860" y="535" width="66" height="84" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>`;
@@ -274,7 +274,7 @@ function baueMarker() {
   // Zonen-Beschriftung
   O.zonen.forEach(z => {
     const st = z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
-    const e = mk('zl', z.label, `<div class="zn">${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>`, 'zonen',
+    const e = mk('zl', z.label, `<div class="zn">${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>${z.schematisch ? '<div class="zs zh">eigene Karte · Lage schematisch</div>' : ''}`, 'zonen',
       { eintrag: { art: 'zone', ...z }, maxS: 18 });
     e.zone = z;
     e.zoneB = K.zonen.find(k => k.id === z.id).rect[2];
@@ -591,7 +591,7 @@ function zeigeInfo(e) {
   } else if (e.art === 'flug') {
     h += `<h4>${esc(e.name)}</h4><div class="typ">Flugpunkt · ${fraktionName[e.fraktion]}</div>` + q(O.quellen.leatrix);
   } else if (e.art === 'reise') {
-    h += `<h4>${esc(e.name)}</h4><div class="typ">${{ boot: 'Schiff', zeppelin: 'Zeppelin', bahn: 'Tiefenbahn', portal: 'Portal' }[e.art2 || e.art] || 'Reise'} · ${esc(e.zone)} · ${fraktionName[e.fraktion]}</div>` + q(O.quellen.leatrix);
+    h += `<h4>${esc(e.name)}</h4><div class="typ">${e.art_text ? esc(e.art_text) : { boot: 'Schiff', zeppelin: 'Zeppelin', bahn: 'Tiefenbahn', portal: 'Portal' }[e.art2 || e.art] || 'Reise'} · ${esc(e.zone)} · ${fraktionName[e.fraktion]}</div>` + q(e.quelle || O.quellen.leatrix);
   } else if (e.art === 'gasthaus') {
     h += `<h4>${esc(e.ort && e.ort !== e.zone ? 'Gasthaus ' + e.ort : 'Gasthaus')}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">${esc(e.zone)} · ${fraktionName[e.fraktion]}</div><dl>` +
       zeile('Gastwirt', esc(e.name)) + '</dl>' + (e.unsicher ? `<div class="hinweis"><b>Noch zu prüfen:</b> ${esc(e.unsicher)}</div>` : '') + q(e.quelle);

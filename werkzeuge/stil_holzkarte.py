@@ -177,8 +177,8 @@ def pyramiden(F, maske, groesse_az, seed):
 # ---------------------------------------------------------------- Dekoration (eigener Entwurf)
 SCHRIFT = os.path.join(PROJ, 'docs', 'schriften', 'UncialAntiqua-Regular.ttf')
 BEIZE_BRAUN = np.array((168, 118, 78), np.float32)   # braun gebeizte Wappenplatten
-MEERE = [('Das Große Meer', 500, 522, 0), ('Das Verhüllte Meer', 38, 334, -90), ('Das Verbotene Meer', 964, 334, 90),
-         ('Die Südlichen Meere', 506, 646, 0), ('Der Mahlstrom', 500, 462, 0)]
+MEERE = [('Das große Meer', 500, 522, 0), ('Das verhüllte Meer', 38, 334, -90), ('Das Verbotene Meer', 964, 334, 90),
+         ('Die südlichen Meere', 506, 646, 0)]   # wie im Client; Mahlstrom ohne Namen (Beschluss 09.12.2026)
 KOMPASS = (452.0, 110.0, 36.0)
 WAPPEN = [('horde', 428.0, 592.0, 40.0), ('allianz', 584.0, 592.0, 40.0)]
 SCHILDER = [(('AZEROTH',), 501.0, 37.0, 26.0),                     # (Zeilen, x, y, Schriftgröße) in Azeroth-Pixeln

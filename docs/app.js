@@ -176,7 +176,7 @@ function stufenAufraeumen() {
   }
 }
 
-/* Dekoration (Holzkarte): Rahmen mit Knotenecken, Titel, Kompass, Mahlstrom, Wappen */
+/* Dekoration (Holzkarte): Rahmen mit Knotenecken, Titel, Kompass, Mahlstrom (nur Zeichnung), Wappen */
 function baueDeko() {
   ebDeko.innerHTML = '';
   if (Z.design === 'gemaelde') {   // nur Meeresnamen, gemalt-dezent
@@ -184,7 +184,7 @@ function baueDeko() {
     // Gildenname oben mittig im Meer, im Stil der Kopfzeile (Wunsch 01.12.2026)
     const gilde = `<defs><linearGradient id="gilde-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cf"/><stop offset=".55" stop-color="#e9c46a"/><stop offset="1" stop-color="#a8772b"/></linearGradient></defs>
       <text x="501" y="50" text-anchor="middle" font-family="Cinzel Decorative, Cinzel, serif" font-weight="700" font-size="32" letter-spacing="1" fill="url(#gilde-gold) #e9c46a" style="paint-order:stroke" stroke="#0a0805" stroke-width="3" stroke-opacity=".7">Overgeared Underskilled</text>`;
-    ebDeko.innerHTML = gilde + m(500, 520, 'Das Große Meer') + m(62, 330, 'Das Verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die Südlichen Meere') + m(500, 452, 'Der Mahlstrom');
+    ebDeko.innerHTML = gilde + m(500, 520, 'Das große Meer') + m(62, 330, 'Das verhüllte Meer', -80) + m(955, 330, 'Das Verbotene Meer', 80) + m(500, 628, 'Die südlichen Meere');   // Schreibweise wie im Client; den Mahlstrom kennt der Client nur als Zeichnung, nicht als Namen (Beschluss 09.12.2026)
     return;
   }
   if (Z.design !== 'holz' && Z.design !== 'pergament') return;
@@ -208,7 +208,7 @@ function baueDeko() {
     const r0 = 6 + i * 9;
     spirale += `<path d="M${500 + r0} 335 A${r0} ${r0 * 0.8} 0 1 1 ${500 - r0 * 0.6} ${335 - r0 * 0.5}" fill="none" stroke="${holz ? '#9b1c1c' : '#7a2a18'}" stroke-width="${holz ? 5 - i * 0.6 : 2}" stroke-linecap="round" opacity="${holz ? 0.9 : 0.6}"/>`;
   }
-  s += `<g>${spirale}</g><text x="500" y="392" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel Decorative'}" font-size="${holz ? 13 : 11}" fill="${holz ? '#e7d2aa' : dunkel}" letter-spacing="2">${holz ? 'Der Mahlstrom' : 'DER MAHLSTROM'}</text>`;
+  s += `<g>${spirale}</g>`;   // ohne Namen wie im Client
   // Kompassrose
   s += `<g transform="translate(430 110)"><circle r="26" fill="${holz ? '#d9c39a' : 'none'}" stroke="${dunkel}" stroke-width="2"/>
     <path d="M0-34 6-6 34 0 6 6 0 34-6 6-34 0-6-6z" fill="${dunkel}"/><path d="M0-34 6-6 0 0zM34 0 6 6 0 0zM0 34-6 6 0 0zM-34 0-6-6 0 0z" fill="${hell}"/>
@@ -218,7 +218,7 @@ function baueDeko() {
     <text y="9" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel Decorative'}" font-weight="${holz ? 400 : 700}" font-size="24" fill="${dunkel}" letter-spacing="3">AZEROTH</text></g>`;
   // Meere
   const meer = (x, y, t, r = 0) => `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="${holz ? 'Uncial Antiqua' : 'Cinzel'}" font-size="${holz ? 14 : 12}" letter-spacing="${holz ? 2 : 3}" fill="${holz ? '#174451' : '#6b4a26'}" opacity="${holz ? 0.8 : 0.85}">${t}</text>`;
-  s += (holz ? meer(470, 470, 'Das Große Meer') + meer(70, 330, 'Das Verhüllte Meer', -80) + meer(950, 330, 'Das Verbotene Meer', 80) + meer(500, 625, 'Die Südlichen Meere') : meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDLICHEN MEERE'));
+  s += (holz ? meer(470, 470, 'Das große Meer') + meer(70, 330, 'Das verhüllte Meer', -80) + meer(950, 330, 'Das Verbotene Meer', 80) + meer(500, 625, 'Die südlichen Meere') : meer(470, 455, 'DAS GROSSE MEER') + meer(70, 330, 'DAS VERHÜLLTE MEER', -80) + meer(950, 330, 'DAS VERBOTENE MEER', 80) + meer(500, 625, 'DIE SÜDLICHEN MEERE'));
   // Wappen
   s += `<image href="bilder/horde.png" x="372" y="520" width="58" height="92" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>
     <image href="bilder/allianz.png" x="860" y="535" width="66" height="84" opacity="${holz ? 0.95 : 0.6}" style="filter:sepia(1) saturate(.6) brightness(.9)"/>`;

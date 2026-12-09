@@ -25,6 +25,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - 09.12.2026: Kleine Zonen wie Shen'dralas schon in der Übersicht beschriften; wird es dort zu voll, erst bei etwas höherem Zoom. Umgesetzt: Zonenname, sobald die Zone auf dem Bildschirm 45 px breit ist (vorher 90); bei Platzmangel haben größere Zonen Vorrang.
 - 09.12.2026: Alle Namen wie im deutschen Forever-Client, auch die großen: Ironforge, Undercity, Thunder Bluff, Ashenvale, Winterspring, Moonglade, Southshore, Marschen von Dustwallow, Burg Shadowfang, Blackrocktiefen usw.; Flugpunkte wie am Flugmeister. Keine eigenen Eindeutschungen. Einzige Ausnahme: Sturmwind (so heißt die Stadt im Client; Weltkarte und Flugmeister schreiben dort Stormwind). Die alten deutschen Namen bleiben als Suchbegriffe (daten/deutsche_namen.json). Kleine Orte ohne alten deutschen Namen (Booty Bay, Ratchet, Everlook) werden nicht nachrecherchiert.
 - 09.12.2026: Schiffs- und Zeppelinlinien zeigen die echten Routen statt Bögen: den Weg im Spiel und über das Meer die rote Linie des Ladebildschirms, beides aus dem Forever-Client. Je Verbindung wird ein Weg gezeichnet (Hin- und Rückweg weichen leicht ab).
+- 09.12.2026: Meeresnamen wie im Client: „Das große Meer“, „Das verhüllte Meer“, „Das Verbotene Meer“, „Die südlichen Meere“ (Haupteinträge in AreaTable; ältere Unterbereiche schreiben „verbotene“ klein). Keine Schrift „Der Mahlstrom“: Der Client kennt ihn nur als Zeichnung auf seiner Weltkarte; der Wirbel bleibt.
 - Kopf: WoW-Forever-Logo + Gildenname in möglichst WoW-naher Schrift (noch kein Gildenwappen).
 - Zoom: nahtlos, dazu wählbare Detailstufe (z. B. nur Zonenname + Stufenbereich).
 - Inhalte: Zonen mit Stufen, Hauptstädte, Dungeons, Raids, Flugpunkte/-routen, Schiffe/Zeppeline, Portale (inkl. Himmelsgeborene), Gasthäuser, Mob-Level. Keine Trainer. (Berufs-Rohstoffe am 01.12.2026 gestrichen)
@@ -126,7 +127,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Alle eigenen Designs neu und hochauflösend aus echten Geländedaten (30.11.2026); Holzkarte exakt mit deutscher Gravurschrift
 - [ ] Etappe 1: Gemälde als A0-Poster fertigstellen (Checkliste oben)
 - [ ] Holzkarte Stufe 16 rendern (für scharfen A0-Druck) – auf Wunsch des Nutzers verschoben (01.12.2026). Aufruf: `PROZESSE=4 python werkzeuge/stile.py holzkarte 16` (mit 12 Prozessen reicht der Speicher nicht), dauert über eine Stunde.
-- [ ] Holzkarte beim nächsten Neurendern: Meeresname „Die Südlichen Meere“ (Quelltext stil_holzkarte.py geändert 07.12.2026; Raster Stand 6846bc7 zeigt noch „Die Südsee“).
+- [ ] Holzkarte beim nächsten Neurendern: Meeresnamen wie im Client und ohne „Der Mahlstrom“ (Quelltext stil_holzkarte.py geändert 07.12. und 09.12.2026; Raster Stand 6846bc7 zeigt noch „Das Große Meer“, „Das Verhüllte Meer“, „Die Südsee“ und „Der Mahlstrom“).
 - [ ] Knopf „beide Fraktionen“ zugleich anzeigen – umsetzen, wenn einfach (Nutzer 01.12.2026)
 - [ ] Vor dem Druck: Forever-Prüfung aller Inhalte (nichts aus Classic/anderen Erweiterungen) – Wunsch der Mitbewohner
 - [ ] Copyshop-Probedruck A0 (wichtig), danach Feinschliff
@@ -146,7 +147,6 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?
 - Insel Zephras und Schiffsrouten (09.12.2026): Die drei Nordrouten ab Auberdine (nach Southshore, Menethil, Sturmwind) streifen laut Ladebildschirm die Südspitze unserer schematisch gesetzten Insel Zephras. So lassen oder die Insel verschieben? Verschieben heißt, das Gemälde neu zu rendern.
 - Die Tiefengrabhügel (09.12.2026): drei Eingänge (Hyjal, Winterspring, Schwarzschlundfeste). Die Karte zeigt nur Hyjal, die beiden anderen stehen im Infotext (Wowhead nennt keine Koordinaten). Eigene Symbole, sobald die Lage belegt ist?
-- Meeresnamen (09.12.2026): Der Client schreibt „Das große Meer“, „Das verhüllte Meer“, „Das Verbotene Meer“, „Die südlichen Meere“; die Karte schreibt die Adjektive groß. Den Mahlstrom kennt der Client nur als Zeichnung auf seiner Weltkarte (an derselben Stelle wie bei uns), nicht als Namen. Anpassen? (Frage an den Nutzer)
 - Gilneas: im Forever-Gelände vorhanden, absichtlich nicht gezeichnet (nicht spielbar), wie GM-Insel und Gillijim.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Datenweg läuft ohne GUI: DB2 über wago.tools, Grafik/Gelände per eigenem CASC-Leser aus dem lokalen Client.

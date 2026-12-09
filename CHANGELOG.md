@@ -1,5 +1,8 @@
 # Changelog
 
+## 09.12.2026
+- Zonennamen kleiner Zonen früher sichtbar (Wunsch des Nutzers): Name, sobald die Zone auf dem Bildschirm 45 px breit ist (vorher 90); bei Platzmangel haben größere Zonen Vorrang (`ZONENNAME_PX`, Sortierung in `entzerre()`, app.js). Geprüft: Übersicht bei 1920 × 1080 zeigt 42 von 44 Zonennamen inkl. Shen'dralas (Alteracgebirge und Sengende Schlucht folgen beim ersten Zoomschritt), Zoom 4 alle 44, A0-Druck alle 44 ohne verdeckte Elemente, A4-Druck 34 von 44. Cache-Version erhöht.
+
 ## 07.12.2026
 - Externe Prüfrunde: vier KI-Berichte gegen Forever-Daten geprüft (Bericht recherche/datenpruefung_2026-12-07.md; Zonenstufen ausgeklammert). Ergänzt: Orte der neuen Zonen, die im Client keine Ortsmarken haben – Burg Farholde, Rog'mar, Hafen von Powderfuse (Flusslande), Holderwild, Gipfel der Ewigkeit (Hyjal), Shen'dar, Valanaar (Insel Zephras) – und Hafen von Sturmwind (AreaPOI 8825); Gasthäuser dort mit Ortsnamen. Insel Zephras am Zonennamen als „eigene Karte · Lage schematisch“ gekennzeichnet. Meeresname „Die Südlichen Meere“ statt „Die Südsee“ (Client-AreaTable). Verbindungen zur Insel Zephras heißen „Himmelsschneider“ (Client-Transportkarten 3217/3218, Guides). Reisenamen grammatisch („zum Hafen von Menethil“, „zur Insel Zephras“). Raid-Hinweise: „Hyjal“ statt „Berg Hyjal“, „Die Flüsternde Schlucht“. Widerlegt: Shen'dralas fehlt (nur in der Übersicht unbeschriftet), Cataclysm-Kartenbasis. Leatrix Maps 1.60.39 eingelesen (inhaltsgleich). Cache-Version erhöht.
 

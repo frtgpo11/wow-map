@@ -420,7 +420,7 @@ function entzerre(inv) {
   liste.forEach(e => { e.nameWeg = false; e.nx = e.ny = null; });
   const nach = (min, max) => liste.filter(e => e.prio >= min && e.prio <= max).sort((a, b) => b.prio - a.prio);
   nach(95, 100).forEach(symbol);                    // Hauptstädte, eigene Markierungen
-  nach(70, 70).forEach(zone);                       // Zonennamen (vor den Instanzen: die können mit Führungslinie ausweichen)
+  nach(70, 70).sort((a, b) => b.zoneB - a.zoneB).forEach(zone);   // Zonennamen, große Zonen zuerst (vor den Instanzen: die können mit Führungslinie ausweichen)
   nach(80, 90).forEach(symbol);                     // Raids, Dungeons (je mit Namen)
   nach(30, 60).forEach(symbol);                     // Reisen, Flugpunkte, Geistheiler (je mit Namen)
   nach(20, 25).forEach(symbol);                     // Orte (Text als Kasten, weichen nicht aus)
@@ -440,6 +440,8 @@ function entzerre(inv) {
 }
 
 /* ---------------- Sichtbarkeit ---------------- */
+// Zonenname ab Zonenbreite (Kartenpixel) × Zoom > ZONENNAME_PX. Bis 08.12.2026: 90 – kleine Zonen wie Shen'dralas erst ab Zoom ≈ 2.
+const ZONENNAME_PX = 45;
 function aktualisiereSichtbarkeit(druck = false, inv = invFuer(Z.s)) {   // druck: alle Namen zeigen (Poster: jedes Symbol mit Namen)
   const s = Z.s;
   for (const e of elemente) {
@@ -448,7 +450,7 @@ function aktualisiereSichtbarkeit(druck = false, inv = invFuer(Z.s)) {   // druc
     if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale' || e.ebene === 'gasthaeuser')) an = sichtbarFuerFraktion(e.fraktion);
     e.el.style.display = an ? '' : 'none';
     if (an && e.nameAb) e.el.classList.toggle('ohne-name', !druck && s < e.nameAb);
-    if (an && e.zoneB) an = e.zoneB * s > 90;  // Zonenname erst, wenn die Zone groß genug ist
+    if (an && e.zoneB) an = e.zoneB * s > ZONENNAME_PX;  // Zonenname erst, wenn die Zone groß genug ist
     if (e.zone) { e.el.className = 'zl ' + beziehung(e.zone.fraktion); e.el.style.display = an ? '' : 'none'; }
   }
   document.querySelectorAll('.stadtkarte').forEach(im => { im.style.opacity = Math.max(0, Math.min(1, (s - 10) / 4)); });

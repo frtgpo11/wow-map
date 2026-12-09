@@ -57,6 +57,7 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
   - `.ebene-bild { isolation: isolate }` ist nötig, sonst verdecken die Kacheln die Beschriftung.
 - **Ingame-Design:** Blizzards Zonenbilder (`karten/z_*.webp`, `k_*`, `s_*` = Zonen, Kontinente, Städte), gebaut von `baue_karten.py`. Schärfer geht es nicht, die Auflösung ist durch Blizzards Grafik begrenzt.
 - **Beschriftung der eigenen Designs:**
+  - Zonennamen erscheinen, sobald Zonenbreite (Kartenpixel) × Zoom > `ZONENNAME_PX` (45, seit 09.12.2026; vorher 90). In `entzerre()` werden Zonennamen nach Zonenbreite platziert, große zuerst; kleine weichen aus oder fallen bei Platzmangel weg.
   - Zonennamen und Orte sind HTML-Text, Meeresnamen stehen im Deko-SVG. Nichts davon ist ins Bild gerechnet, deshalb bleibt alles bei jedem Zoom scharf.
   - Holz nutzt die Schrift Uncial Antiqua (`docs/schriften/`, OFL); die übrigen Designs nutzen Cinzel und Marcellus.
 - **Cache:** Skripte und CSS in index.html tragen `?v=2026113001`. Nach Änderungen an app.js, stil.css oder den Daten-JS hochzählen, sonst zeigt der Browser alte Stände.

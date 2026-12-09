@@ -3,8 +3,10 @@ recherche/lagepruefung_<JJJJ-MM-TT>.md.
 
 Aufruf:  python werkzeuge/pruefe_lage.py           (nach baue_daten.py)
          python werkzeuge/pruefe_lage.py --build   (zusätzlich: gibt es einen neueren Client auf wago.tools?)
+         python werkzeuge/pruefe_lage.py --messung DATEI --bericht DATEI   (Test: andere Messdatei, Bericht woanders hin)
 
 Vergleiche (Abstände in Metern = Yards im Spiel, 1 Kartenpixel ≈ 44,7 Meter):
+- alle Punktarten  gegen Messungen im Spiel (Add-on WoWMapMessung, SavedVariables) – stärkste Quelle
 - Flugpunkte       gegen TaxiNodes (Client)
 - Dungeons/Raids   gegen Map.Corpse (Client: Punkt, an dem man nach dem Tod vor der Instanz steht)
 - Dungeons/Raids   gegen das Dungeon Journal des Add-ons NaowhForever (aus dem lokalen Forever-Client)
@@ -20,9 +22,14 @@ sys.stdout.reconfigure(encoding='utf-8')
 HIER = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HIER, '..'))
 DB = os.path.join(PROJ, 'daten', 'roh', 'db2')
-NAOWH = r'D:\Spiele\World of Warcraft\_forever_\Interface\AddOns\NaowhForever_DungeonJournal'
+SPIEL = r'D:\Spiele\World of Warcraft\_forever_'
+NAOWH = os.path.join(SPIEL, 'Interface', 'AddOns', 'NaowhForever_DungeonJournal')
+MESSUNG = os.path.join(SPIEL, 'WTF', 'Account', '*', 'SavedVariables', 'WoWMapMessung.lua')
+if '--messung' in sys.argv:
+    MESSUNG = sys.argv[sys.argv.index('--messung') + 1]
 M_PRO_PX = 44.7
-SCHWELLE = {'flug': 50, 'client': 350, 'naowh': 150, 'geist': 90, 'gast': 70}
+SCHWELLE = {'flug': 50, 'client': 350, 'naowh': 150, 'geist': 90, 'gast': 70, 'instanz': 150}
+ZUORDNUNG = 200   # Meter: ein gemessener Punkt ohne Kennung gehört zum nächsten Kartenpunkt bis zu diesem Abstand
 
 # Add-on-Schlüssel → unser Name (mehrere Flügel → ein Kartensymbol: es zählt der nächste Eingang)
 NAOWH_ZU = {'AlcazPrison': 'Gefängnis von Alcaz', 'BarrowDeeps': 'Die Tiefengrabhügel', 'BlackfathomDeeps': 'Blackfathom-Tiefe',
@@ -47,7 +54,10 @@ BEKANNT = {
     ('naowh', 'Der Blackrock'): 'Ein Symbol für den ganzen Berg; NaowhForever führt die Eingänge im Berg einzeln.',
     ('client', 'Düsterbruch (Nord)'): 'Der Client hat einen Punkt für alle drei Flügel; den Nord-Eingang bestätigt NaowhForever auf rund 30 Meter.',
     ('naowh', 'Hyjalgipfel'): 'Quellen uneinig: Wowhead 89,0 / 32,0 (unser Punkt), NaowhForever 85,3 / 33,0. Auf der Karte als „Lage ungefähr“ markiert; im Spiel prüfen.',
+    ('spiel', 'Der Blackrock'): 'Ein Symbol für den ganzen Berg; die Eingänge im Berg liegen einzeln (wie bei NaowhForever).',
 }
+BESTAETIGT = {}   # (Schwellen-Art, Kartenpunkt) → Abstand der Messung im Spiel, gefüllt unter „Im Spiel gemessen“
+ZU_SPIEL = {'client': 'instanz', 'naowh': 'instanz', 'flug': 'flug', 'geist': 'geist', 'gast': 'gast'}
 
 
 def modul(name, datei):
@@ -91,13 +101,230 @@ def zeile(*z):
     return '| ' + ' | '.join(str(v) for v in z) + ' |'
 
 
-def bewerte(art, name, abstand):
-    if abstand <= SCHWELLE[art]:
+def bewerte(art, name, abstand, schwelle=None):
+    """art = Quelle (BEKANNT-Schlüssel), schwelle = Schlüssel in SCHWELLE (Standard: art)."""
+    if abstand <= SCHWELLE[schwelle or art]:
         return 'stimmt'
+    if (ZU_SPIEL.get(art), symbol_von.get(name, name)) in BESTAETIGT:
+        return 'im Spiel bestätigt'
     return 'bekannt' if (art, name) in BEKANNT else '**neu – prüfen**'
 
 
+def lies_lua(text):
+    """Liest eine SavedVariables-Datei (globale Tabellen, wie das Spiel sie schreibt) als dict.
+    Tabellen mit den Schlüsseln 1..n werden Listen."""
+    leer = re.compile(r'(?:\s+|--\[(=*)\[.*?\]\1\]|--[^\n]*)*', re.S)
+    zeichenkette = {'"': re.compile(r'"((?:[^"\\]|\\.)*)"', re.S), "'": re.compile(r"'((?:[^'\\]|\\.)*)'", re.S)}
+    zahl_re = re.compile(r'-?(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)')
+    name_re = re.compile(r'[A-Za-z_]\w*')
+    feld_re = re.compile(r'([A-Za-z_]\w*)\s*=(?!=)')
+    flucht = {'n': '\n', 't': '\t', 'r': '\r', '\n': '\n'}
+    i = 0
+
+    def weiter():
+        nonlocal i
+        i = leer.match(text, i).end()
+
+    def erwarte(z):
+        nonlocal i
+        weiter()
+        if text[i:i + 1] != z:
+            raise ValueError(f'„{z}“ erwartet an Stelle {i}')
+        i += 1
+
+    def wert():
+        nonlocal i
+        weiter()
+        c = text[i:i + 1]
+        if c == '{':
+            i += 1
+            tab, liste = {}, []
+            while True:
+                weiter()
+                if text[i:i + 1] == '}':
+                    i += 1
+                    break
+                if text[i] == '[':
+                    i += 1
+                    k = wert()
+                    erwarte(']'); erwarte('=')
+                    tab[k] = wert()
+                elif feld := feld_re.match(text, i):
+                    i = feld.end()
+                    tab[feld[1]] = wert()
+                else:
+                    liste.append(wert())
+                weiter()
+                if text[i:i + 1] in (',', ';'):
+                    i += 1
+            tab.update(enumerate(liste, 1))
+            if tab and sorted(k for k in tab if isinstance(k, int)) == list(range(1, len(tab) + 1)):
+                return [tab[k] for k in range(1, len(tab) + 1)]
+            return tab
+        if c in zeichenkette:
+            s = zeichenkette[c].match(text, i)
+            i = s.end()
+            return re.sub(r'\\(\d{1,3}|\n|.)', lambda g: chr(int(g[1])) if g[1].isdigit() else flucht.get(g[1], g[1]), s[1])
+        if (w := name_re.match(text, i)) and w[0] in ('true', 'false', 'nil'):
+            i = w.end()
+            return {'true': True, 'false': False, 'nil': None}[w[0]]
+        if z := zahl_re.match(text, i):
+            i = z.end()
+            v = z[0]
+            if 'x' in v.lower():
+                return int(v, 16)
+            return int(v) if re.fullmatch(r'-?\d+', v) else float(v)
+        raise ValueError(f'unerwartetes Zeichen {c!r} an Stelle {i}')
+
+    erg = {}
+    weiter()
+    while i < len(text):
+        w = name_re.match(text, i)
+        if not w:
+            raise ValueError(f'Name erwartet an Stelle {i}')
+        i = w.end()
+        erwarte('=')
+        erg[w[0]] = wert()
+        weiter()
+    return erg
+
+
 bericht, uebersicht, offen = [], [], []
+pos_von = {i['name']: i['pos'] for i in O['instanzen']}
+pos_von.update({t['name']: i['pos'] for i in O['instanzen'] for t in i.get('teile', [])})
+symbol_von = {t['name']: i['name'] for i in O['instanzen'] for t in i.get('teile', [])}   # Teil-Instanz → Kartensymbol
+
+# --- Im Spiel gemessen (Add-on WoWMapMessung) – stärkste Quelle --------------------------
+SPIEL_ART = {'flugmeister': ('Flugmeister', 'flug'), 'gastwirt': ('Gastwirt', 'gast'), 'geistheiler': ('Geistheiler', 'geist'),
+             'friedhof': ('Friedhof (Ankunft als Geist)', 'geist'), 'instanz': ('Instanz-Eingang', 'instanz')}
+MAP_NAME = {int(r['ID']): r['MapName_lang'] for r in rows('Map')}
+
+
+def lade_messungen():
+    dateien, alle, fehler = sorted(glob.glob(MESSUNG)), [], []
+    for f in dateien:
+        try:
+            db = lies_lua(open(f, encoding='utf-8', errors='replace').read()).get('WoWMapMessungDB') or {}
+        except (ValueError, IndexError) as e:
+            fehler.append(f'{f} nicht lesbar: {e}')
+            continue
+        liste = db.get('messungen') or []
+        alle += [e for e in (liste.values() if isinstance(liste, dict) else liste) if isinstance(e, dict) and e.get('art') in SPIEL_ART]
+        if isinstance(db.get('fehler'), dict):
+            fehler.append(f'Add-on meldet einen Fehler: {db["fehler"].get("text")}')
+    return dateien, alle, fehler
+
+
+def mess_pos(e):
+    """Azeroth-Pixel einer Messung: Zonenposition (UiMap, x/y 0–1), sonst Weltkoordinaten."""
+    p = B.zone_zu_az(e.get('karte'), e['x'] * 100, e['y'] * 100) if e.get('x') is not None and e.get('y') is not None else None
+    if not p and e.get('kontinent') is not None and e.get('wx') is not None:
+        p = B.welt_zu_az(e['kontinent'], e['wx'], e['wy'])
+    return p
+
+
+def buendeln(liste):
+    """Fasst Messungen derselben Stelle zusammen (gleiche Art und Kennung, unter 50 m), Lage nach Anzahl gemittelt."""
+    gruppen = []
+    for e in liste:
+        n, kenn = e.get('anzahl') or 1, {'flugmeister': e.get('knoten'), 'gastwirt': e.get('npc'), 'instanz': e.get('instanz')}.get(e['art'])
+        g = next((g for g in gruppen if g['art'] == e['art'] and g['kenn'] == kenn and math.dist(g['pos'], e['_pos']) * M_PRO_PX < 50), None)
+        if not g:
+            g = {'art': e['art'], 'kenn': kenn, 'pos': e['_pos'], 'n': 0, 'sx': 0.0, 'sy': 0.0, 'mess': []}
+            gruppen.append(g)
+        g['mess'].append(e)
+        g['n'] += n; g['sx'] += e['_pos'][0] * n; g['sy'] += e['_pos'][1] * n
+        g['pos'] = [g['sx'] / g['n'], g['sy'] / g['n']]
+    return gruppen
+
+
+def gegenstueck(g):
+    """Kartenpunkt zu einer Messgruppe: (Anzeige, Lage, Name für BEKANNT/BESTAETIGT, Hinweis) oder None.
+    Mit Kennung (Flugpunkt, NPC, Instanz) gilt der Kartenpunkt mit derselben Kennung, sonst der nächste bis ZUORDNUNG."""
+    art, kenn, hinweis = g['art'], g['kenn'], ''
+    if art == 'flugmeister':
+        kand = [(f'Flugpunkt {f["name"]}', f['pos'], f['name']) for f in O['flugpunkte'] if not kenn or f.get('taxi') == kenn]
+        mit_kennung = bool(kenn)
+    elif art == 'gastwirt':
+        gleich = [h for h in O['gasthaeuser'] if kenn and h.get('npc') == kenn]
+        mit_kennung = bool(gleich)
+        if not gleich:   # NPC-ID nicht auf der Karte: nächstes Gasthaus; mit anderer NPC-ID nur, wenn es ganz nah liegt
+            h = min(O['gasthaeuser'], key=lambda h: math.dist(h['pos'], g['pos']))
+            if kenn and h.get('npc'):
+                if m(math.dist(h['pos'], g['pos'])) > SCHWELLE['gast']:
+                    return None
+                hinweis = f'NPC-ID weicht ab (Karte {h["npc"]}, im Spiel {kenn})'
+            gleich = [h]
+        kand = [(f'Gasthaus {h["name"]} ({h["zone"]})', h['pos'], h['name']) for h in gleich]
+    elif art in ('geistheiler', 'friedhof'):
+        kand = [(f'Geistheiler {h["zone"]}', h['pos'], tuple(h['pos'])) for h in O['geistheiler']]
+        mit_kennung = False
+    else:
+        namen = MAP_ZU.get(kenn, [MAP_NAME.get(kenn)]) + [e.get('name') for e in g['mess']]
+        kand = [(f'Eingang {symbol_von.get(n, n)}' + (f' ({n})' if n in symbol_von else ''), pos_von[n], symbol_von.get(n, n))
+                for n in dict.fromkeys(namen) if n in pos_von]
+        mit_kennung = True
+    if not kand:
+        return None
+    a, p, schl = min(kand, key=lambda k: math.dist(k[1], g['pos']))
+    if not mit_kennung and m(math.dist(p, g['pos'])) > ZUORDNUNG:
+        return None
+    return a, p, schl, hinweis
+
+
+mess_dateien, messungen, mess_fehler = lade_messungen()
+offen += [f'- {t}' for t in mess_fehler]
+n_g = n_g_ok = n_fehlt = 0
+spiel = []
+for e in messungen:
+    e['_pos'] = mess_pos(e)
+for g in buendeln([e for e in messungen if e['_pos']]):
+    text, schwelle = SPIEL_ART[g['art']]
+    e0 = max(g['mess'], key=lambda e: e.get('anzahl') or 1)
+    ort = f"{B.deutsch_text(B.zonenname(e0['karte']) or str(e0['karte']))} {zahl(e0['x'] * 100)} / {zahl(e0['y'] * 100)}"
+    wer = e0.get('name') or e0.get('knotenname')
+    gemessen = (f'{wer}, ' if wer else '') + ort + (f' ({e0["gebiet"]})' if e0.get('gebiet') else '')
+    zeit = max(e.get('zeit') or 0 for e in g['mess'])
+    anzahl = f'{g["n"]}' + (f' (zuletzt {datetime.date.fromtimestamp(zeit):%d.%m.%Y})' if zeit else '')
+    if all(e.get('teleport') for e in g['mess']):
+        spiel.append(zeile(text, gemessen, '–', '', 'nicht ausgewertet: Teleport oder Beschwörung, kein Eingang', anzahl))
+        continue
+    n_g += 1
+    treffer = gegenstueck(g)
+    if not treffer:
+        n_fehlt += 1
+        spiel.append(zeile(text, gemessen, '–', '', '**fehlt auf der Karte**', anzahl))
+        offen.append(f'- {text} im Spiel gemessen, fehlt auf der Karte: {gemessen}')
+        continue
+    anzeige, p, schl, hinweis = treffer
+    a = m(math.dist(p, g['pos']))
+    erg = bewerte('spiel', schl, a, schwelle)
+    if erg == 'stimmt':
+        n_g_ok += 1
+        BESTAETIGT[(schwelle, schl)] = a
+    spiel.append(zeile(text, gemessen, anzeige, f'{a} m', erg + (f': {BEKANNT[("spiel", schl)]}' if erg == 'bekannt' else '') + (f'; {hinweis}' if hinweis else ''), anzahl))
+    if erg.startswith('**'):
+        offen.append(f'- {anzeige}: im Spiel {a} m daneben gemessen ({text}: {gemessen})')
+    if hinweis:
+        offen.append(f'- {anzeige}: {hinweis}')
+ohne_lage = [e for e in messungen if not e['_pos']]
+for e in ohne_lage:
+    spiel.append(zeile(SPIEL_ART[e['art']][0], (f"{e['name']}, " if e.get('name') else '') + f"Karte {e.get('karte')} {zahl((e.get('x') or 0) * 100)} / {zahl((e.get('y') or 0) * 100)}",
+                       '–', '', 'Lage nicht umrechenbar (Karte unbekannt, keine Weltkoordinaten)', e.get('anzahl') or 1))
+if mess_dateien:
+    zuletzt = max((e.get('zeit') or 0 for e in messungen), default=0)
+    uebersicht.append(zeile('Im Spiel gemessen', f'Add-on WoWMapMessung ({len(messungen)} Messungen'
+                            + (f', zuletzt {datetime.date.fromtimestamp(zuletzt):%d.%m.%Y}' if zuletzt else '') + ')', n_g, n_g_ok,
+                            f'stärkste Quelle; Schwellen wie unten, Instanz-Eingänge {SCHWELLE["instanz"]} m; {n_fehlt} fehlen auf der Karte'
+                            + (f'; {len(ohne_lage)} nicht umrechenbar' if ohne_lage else '')))
+    bericht += ['## Im Spiel gemessen (Add-on WoWMapMessung)', '',
+                'Stärkste Quelle: Position des eigenen Charakters beim Gespräch mit Geistheiler oder Gastwirt, beim Öffnen der Flugkarte, '
+                'bei der Ankunft als Geist am Friedhof und zuletzt vor dem Ladebildschirm einer Instanz (Portal). '
+                'Mehrere Messungen derselben Stelle sind gemittelt. Was hier stimmt, gilt als bestätigt, auch wenn andere Quellen abweichen.', '',
+                zeile('Art', 'gemessen (Zone x / y)', 'Punkt auf der Karte', 'Abstand', 'Ergebnis', 'Messungen'),
+                zeile('---', '---', '---', '---:', '---', '---:'), *(spiel or ['| – | keine Messungen in der Datei | | | | |']), '']
+else:
+    uebersicht.append(zeile('Im Spiel gemessen', 'Add-on WoWMapMessung', 0, 0, 'noch keine Messungen (WoWMapMessung.lua in WTF\\Account\\*\\SavedVariables fehlt)'))
 
 # --- Flugpunkte gegen TaxiNodes ---------------------------------------------------------
 tn = {r['ID']: r for r in rows('TaxiNodes')}
@@ -109,9 +336,7 @@ for n, a in schlecht:
     offen.append(f'- Flugpunkt {n}: {m(a)} m neben dem Client-Punkt')
 
 # --- Instanzen gegen Map.Corpse (Client) --------------------------------------------------
-pos_von = {i['name']: i['pos'] for i in O['instanzen']}
-pos_von.update({t['name']: i['pos'] for i in O['instanzen'] for t in i.get('teile', [])})
-bericht += ['## Dungeons und Raids gegen den Client', '',
+bericht +=['## Dungeons und Raids gegen den Client', '',
             'Vergleichspunkt ist der Punkt, an dem man nach einem Tod in der Instanz vor dem Eingang steht (Map.Corpse). '
             'Er liegt meist am Eingang, bei Höhlen und Bergen auch etwas davor. Neue Forever-Instanzen haben im Client keinen solchen Punkt.', '',
             zeile('Instanz', 'Abstand', 'Ergebnis', 'Gebiet am Punkt (Client)'), zeile('---', '---:', '---', '---')]
@@ -177,13 +402,21 @@ ohne_wh = [g for g, a in zip(uns, treffer) if m(a) > SCHWELLE['geist']]
 fehlen = [gr for gr in gruppen if gr['pos'] and min(math.dist(g['pos'], gr['pos']) for g in uns) * M_PRO_PX > SCHWELLE['geist']]
 uebersicht.append(zeile('Geistheiler', f'Wowhead Forever (Stand {datetime.date.fromisoformat(wh["abgerufen"]):%d.%m.%Y})', len(uns), len(uns) - len(ohne_wh),
                         f'Median {m(sorted(treffer)[len(treffer) // 2])} m; {len(fehlen)} Wowhead-Punkte fehlen auf der Karte'))
+geist_gemessen = [e['_pos'] for e in messungen if e['_pos'] and e['art'] in ('geistheiler', 'friedhof')]
 bericht += ['## Geistheiler, die Wowhead kennt und die Karte nicht', '',
-            'Alle liegen in alten Zonen, die Leatrix Maps abdeckt, und fehlen dort. Ob sie im Spiel stehen (oder nur bei Ereignissen), ist offen.', '',
-            zeile('Zone', 'x / y', 'Gebiet (Client)'), zeile('---', '---', '---')]
+            'Alle liegen in alten Zonen, die Leatrix Maps abdeckt, und fehlen dort. Ob sie im Spiel stehen (oder nur bei Ereignissen), ist offen, '
+            'bis die Spalte „im Spiel“ eine Messung zeigt.', '',
+            zeile('Zone', 'x / y', 'Gebiet (Client)', 'im Spiel'), zeile('---', '---', '---', '---')]
+wh_bestaetigt = 0
 for gr in fehlen:
-    bericht.append(zeile(B.zonenname(gr['uid']), f"{zahl(gr['x'])} / {zahl(gr['y'])}", ', '.join(gebiet(gr['pos']))))
+    a = min((m(math.dist(gr['pos'], p)) for p in geist_gemessen), default=None)
+    ok = a is not None and a <= SCHWELLE['geist']
+    wh_bestaetigt += ok
+    bericht.append(zeile(B.zonenname(gr['uid']), f"{zahl(gr['x'])} / {zahl(gr['y'])}", ', '.join(gebiet(gr['pos'])),
+                         f'**gemessen ({a} m) – fehlt auf der Karte**' if ok else '–'))
 for g in ohne_wh:
-    offen.append(f'- Geistheiler in {g["zone"]} ohne Wowhead-Gegenstück')
+    if ('geist', tuple(g['pos'])) not in BESTAETIGT:
+        offen.append(f'- Geistheiler in {g["zone"]} ohne Wowhead-Gegenstück')
 bericht.append('')
 
 # --- Gasthäuser gegen Rastgebiet-Auslöser -------------------------------------------------
@@ -201,10 +434,14 @@ for g in O['gasthaeuser']:
     elif g['zone_id'] in neu_z or g.get('neu'):  # neu in Forever: der Client hat dafür keinen Auslöser
         g_neu.append(g)
     else:
-        g_ab.append((g, a)); offen.append(f'- Gasthaus {g["name"]} ({g["zone"]}): {a} m neben dem nächsten Rastgebiet-Auslöser')
+        g_ab.append((g, a))
+        if ('gast', g['name']) not in BESTAETIGT:
+            offen.append(f'- Gasthaus {g["name"]} ({g["zone"]}): {a} m neben dem nächsten Rastgebiet-Auslöser')
 uebersicht.append(zeile('Gasthäuser', 'Client (Rastgebiet-Auslöser)', len(O['gasthaeuser']), len(g_ok),
                         f'{len(g_stadt)} in Hauptstädten (ganze Stadt ist Rastgebiet), {len(g_neu)} neu in Forever ohne Auslöser im Client: nur Add-on und Wowhead'))
-einzeln = [f'{g["name"]} ({g["zone"]})' for g in g_neu if 'NaowhForever' not in g.get('quelle', '') or 'nicht in NaowhForever' in g.get('quelle', '')]
+einzeln = [g for g in g_neu if 'NaowhForever' not in g.get('quelle', '') or 'nicht in NaowhForever' in g.get('quelle', '')]
+erledigt = [f'Gasthaus {g["name"]} ({g["zone"]})' for g in einzeln if ('gast', g['name']) in BESTAETIGT]
+einzeln = [f'{g["name"]} ({g["zone"]})' for g in einzeln if ('gast', g['name']) not in BESTAETIGT]
 
 # --- ergänzte Orte gegen das Gelände ------------------------------------------------------
 o_ok, o_nah, o_ohne = [], [], []
@@ -241,6 +478,11 @@ if '--build' in sys.argv:
 
 # --- Bericht ------------------------------------------------------------------------------
 ungefaehr = [i['name'] for i in O['instanzen'] if i.get('ungefaehr')]
+for n in ungefaehr:
+    if ('instanz', n) in BESTAETIGT:
+        offen.append(f'- {n}: Eingang im Spiel bestätigt ({BESTAETIGT[("instanz", n)]} m); Kennzeichen „ungefähr“ in ergaenzungen.json entfernen')
+        erledigt.append(f'Eingang {n}')
+ungefaehr = [n for n in ungefaehr if ('instanz', n) not in BESTAETIGT]
 heute = datetime.date.today()
 kopf = [f'# Lageprüfung der Karte ({heute:%d.%m.%Y})', '',
         f'Erzeugt von `werkzeuge/pruefe_lage.py`. {build} Abstände in Metern (= Yards im Spiel).', '',
@@ -249,9 +491,12 @@ kopf = [f'# Lageprüfung der Karte ({heute:%d.%m.%Y})', '',
         '## Im Spiel nachsehen', '',
         f'- Lage ungefähr markiert: {", ".join(ungefaehr) or "keine"}',
         '- Insel Zephras: eigene Weltkarte, auf Azeroth nur schematisch eingesetzt',
-        '- Geistheiler aus der Tabelle unten (nur Wowhead)',
-        *([f'- Gasthäuser, die nur eine Quelle kennt: {", ".join(einzeln)}'] if einzeln else []), '']
-ziel = os.path.join(PROJ, 'recherche', f'lagepruefung_{heute:%Y-%m-%d}.md')
+        *([f'- Geistheiler aus der Tabelle unten (nur Wowhead)' + (f', davon {wh_bestaetigt} im Spiel gemessen' if wh_bestaetigt else '')]
+          if len(fehlen) > wh_bestaetigt else []),
+        *([f'- Gasthäuser, die nur eine Quelle kennt: {", ".join(einzeln)}'] if einzeln else []),
+        *([f'- Im Spiel bestätigt (erledigt): {", ".join(erledigt)}'] if erledigt else []),
+        '- Messen beim Spielen: Add-on `werkzeuge/addon/WoWMapMessung` (TECHNIK.md, Abschnitt „Lageprüfung“)', '']
+ziel = sys.argv[sys.argv.index('--bericht') + 1] if '--bericht' in sys.argv else os.path.join(PROJ, 'recherche', f'lagepruefung_{heute:%Y-%m-%d}.md')
 open(ziel, 'w', encoding='utf-8').write('\n'.join(kopf + bericht))
 print('\n'.join(kopf[4:4 + len(uebersicht) + 2]))
 print(f'{len(offen)} offene Punkte → {os.path.relpath(ziel, PROJ)}')

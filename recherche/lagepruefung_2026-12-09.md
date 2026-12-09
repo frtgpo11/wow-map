@@ -1,9 +1,10 @@
 # Lageprüfung der Karte (09.12.2026)
 
-Erzeugt von `werkzeuge/pruefe_lage.py`. Daten aus Client-Build 1.60.1.71346. Abstände in Metern (= Yards im Spiel).
+Erzeugt von `werkzeuge/pruefe_lage.py`. Daten aus Client-Build 1.60.1.71346. Auf wago.tools ist kein neuerer Build. Abstände in Metern (= Yards im Spiel).
 
 | Ebene | geprüft gegen | Punkte | stimmen | Bemerkung |
 | --- | --- | ---: | ---: | --- |
+| Im Spiel gemessen | Add-on WoWMapMessung | 0 | 0 | noch keine Messungen (WoWMapMessung.lua in WTF\Account\*\SavedVariables fehlt) |
 | Flugpunkte | Client (TaxiNodes) | 65 | 65 | Median 1 m, höchstens 4 m |
 | Dungeons/Raids | Client (Map.Corpse) | 22 | 21 | Schwelle 350 m |
 | Dungeons/Raids | Add-on NaowhForever | 32 | 29 | Schwelle 150 m |
@@ -21,6 +22,7 @@ Erzeugt von `werkzeuge/pruefe_lage.py`. Daten aus Client-Build 1.60.1.71346. Abs
 - Insel Zephras: eigene Weltkarte, auf Azeroth nur schematisch eingesetzt
 - Geistheiler aus der Tabelle unten (nur Wowhead)
 - Gasthäuser, die nur eine Quelle kennt: Sebelia (Hyjal), Ortak Lomgok (Hyjal), Caitir Flinthew (Hyjal), Berdun Cliffbrew (Azshara), Adarien (Shen'dralas), Donaal Downbreeze (Insel Zephras)
+- Messen beim Spielen: Add-on `werkzeuge/addon/WoWMapMessung` (TECHNIK.md, Abschnitt „Lageprüfung“)
 
 ## Dungeons und Raids gegen den Client
 
@@ -92,14 +94,14 @@ Bei mehreren Eingängen zu einem Kartensymbol zählt der nächste.
 
 ## Geistheiler, die Wowhead kennt und die Karte nicht
 
-Alle liegen in alten Zonen, die Leatrix Maps abdeckt, und fehlen dort. Ob sie im Spiel stehen (oder nur bei Ereignissen), ist offen.
+Alle liegen in alten Zonen, die Leatrix Maps abdeckt, und fehlen dort. Ob sie im Spiel stehen (oder nur bei Ereignissen), ist offen, bis die Spalte „im Spiel“ eine Messung zeigt.
 
-| Zone | x / y | Gebiet (Client) |
-| --- | --- | --- |
-| Sümpfe des Elends | 27,4 / 59,6 | Sümpfe des Elends |
-| Rotkammgebirge | 15,8 / 56,4 | Rotkammgebirge |
-| Tirisfal | 17,4 / 67,4 | Der Flüsternde Wald |
-| Östliche Pestländer | 33,4 / 79,4 | Darrowshire |
-| Östliche Pestländer | 40,8 / 36,0 | Blackwoodsee |
-| Östliche Pestländer | 70,4 / 54,4 | Kapelle des Hoffnungsvollen Lichts |
-| Mulgore | 45,8 / 59,4 | Dorf der Bluthufe |
+| Zone | x / y | Gebiet (Client) | im Spiel |
+| --- | --- | --- | --- |
+| Sümpfe des Elends | 27,4 / 59,6 | Sümpfe des Elends | – |
+| Rotkammgebirge | 15,8 / 56,4 | Rotkammgebirge | – |
+| Tirisfal | 17,4 / 67,4 | Der Flüsternde Wald | – |
+| Östliche Pestländer | 33,4 / 79,4 | Darrowshire | – |
+| Östliche Pestländer | 40,8 / 36,0 | Blackwoodsee | – |
+| Östliche Pestländer | 70,4 / 54,4 | Kapelle des Hoffnungsvollen Lichts | – |
+| Mulgore | 45,8 / 59,4 | Dorf der Bluthufe | – |

@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: WoW Map Messung
+## Notes: Misst beim Spielen die genaue Lage von Geistheilern, Gastwirten, Flugmeistern und Instanz-Eingängen für die WoW-Map.
+## Version: 1.0.0
+## SavedVariables: WoWMapMessungDB
+
+WoWMapMessung.lua

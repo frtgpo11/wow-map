@@ -138,7 +138,8 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Beschriftungen, die sich überlappen, entzerren (01.12.2026, für Gemälde)
 - [x] Eingänge der neuen Raids (09.12.2026): Die Tiefengrabhügel Hyjal 70,0 / 62,0 (Wowhead-Leitfaden und NaowhForever einig), Hyjalgipfel Hyjal 89,0 / 32,0 (Wowhead). Namen im Client-Build 71346 bestätigt (Map 3052 „Die Tiefengrabhügel“, 2981 „Hyjalgipfel“).
 - [x] Lageprüfung aller Kartenpunkte mit Prüfskript `werkzeuge/pruefe_lage.py` (09.12.2026, Bericht `recherche/lagepruefung_2026-12-09.md`).
-- [ ] Im Spiel nachsehen (Liste im Prüfbericht): Eingang Hyjalgipfel (Wowhead 89,0 / 32,0 oder NaowhForever 85,3 / 33,0), 7 Geistheiler in alten Zonen, die nur Wowhead kennt, 6 Gasthäuser mit nur einer Quelle. Wer: offen.
+- [ ] Im Spiel nachsehen (Liste im Prüfbericht): Eingang Hyjalgipfel (Wowhead 89,0 / 32,0 oder NaowhForever 85,3 / 33,0), 7 Geistheiler in alten Zonen, die nur Wowhead kennt, 6 Gasthäuser mit nur einer Quelle. Wer: offen. Hilfe seit 09.12.2026: Das Mess-Add-on WoWMapMessung misst diese Punkte beim Vorbeikommen; danach `pruefe_lage.py` laufen lassen.
+- [ ] Mess-Add-on WoWMapMessung im Spiel testen: lädt ohne Fehler, eine Testmessung steht in der SavedVariables-Datei, `pruefe_lage.py` zeigt sie im Bericht. Zuständig: Nutzer (Kopieren in den AddOns-Ordner nach Rückfrage).
 - [ ] Port-Punkte aus dem Add-on Magic Paths als eigene Ebene der Karte (PROJ-17). Spezifikation und Bau im Magic-Paths-Projekt (`C:\Daten\KI-System\ki-system\software\magic-paths-addon`), Beschluss dort 09.12.2026: Seite bleibt öffentlich; Olaf aktualisiert aus seiner SavedVariables-Datei per wiederkehrender Claude-Code-Aufgabe. Zuständig: Magic-Paths-Sitzung; Frist: offen. Für die Karte gilt: Punkte haben `karte` (UiMap) und `x`, `y` (0–1) wie im Spiel → `zone_zu_az(karte, x*100, y*100)`; die Aktualisierung committet nur ihre eigene Datendatei; vorher CLAUDE.md und TECHNIK.md dieses Projekts lesen.
 
 ## Offene Fragen
@@ -154,7 +155,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 ## Vorschläge (30.11.2026, nach Ansicht von warcraftmaps.com/worldmap und wowforevermap.com)
 - Design „Gelände“: Draufsicht aus den Minimap-Kacheln des Forever-Clients (wie die Ansicht auf wowforevermap.com), scharf bis tief hinein.
 - Funktionen: „Meine Stufe“ → passende Zonen hervorheben; Reiseplaner A→B (Flug, Boot, Zeppelin); Zonengrenzen ein/aus; Höhlen/Untergrund; Briefkästen; Sammelpunkte (Kräuter/Erz) als Flächen; Startdialog „Was willst du tun?“; Tastenkürzel-Legende.
-- 09.12.2026: Mess-Add-on für eine Lage „wie im Spiel gemessen“: zeichnet beim Spielen die genaue Position auf (Geistheiler, Gastwirte, Flugmeister, Instanz-Eingänge); `pruefe_lage.py` liest es als stärkste Quelle. Nur so lassen sich Punkte prüfen, die nicht in den Client-Dateien stehen.
+- 09.12.2026: Mess-Add-on für eine Lage „wie im Spiel gemessen“: zeichnet beim Spielen die genaue Position auf (Geistheiler, Gastwirte, Flugmeister, Instanz-Eingänge); `pruefe_lage.py` liest es als stärkste Quelle. Nur so lassen sich Punkte prüfen, die nicht in den Client-Dateien stehen. **Umgesetzt 09.12.2026:** `werkzeuge/addon/WoWMapMessung`, Auswertung in `pruefe_lage.py` (TECHNIK.md, Abschnitt „Lageprüfung“). Test im Spiel durch den Nutzer steht aus.
 
 ## Zurückgestellt
 - Reiseplaner A→B (nur falls wenig Aufwand).

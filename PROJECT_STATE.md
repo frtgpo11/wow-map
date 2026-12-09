@@ -138,6 +138,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Eingänge der neuen Raids (09.12.2026): Die Tiefengrabhügel Hyjal 70,0 / 62,0 (Wowhead-Leitfaden und NaowhForever einig), Hyjalgipfel Hyjal 89,0 / 32,0 (Wowhead). Namen im Client-Build 71346 bestätigt (Map 3052 „Die Tiefengrabhügel“, 2981 „Hyjalgipfel“).
 - [x] Lageprüfung aller Kartenpunkte mit Prüfskript `werkzeuge/pruefe_lage.py` (09.12.2026, Bericht `recherche/lagepruefung_2026-12-09.md`).
 - [ ] Im Spiel nachsehen (Liste im Prüfbericht): Eingang Hyjalgipfel (Wowhead 89,0 / 32,0 oder NaowhForever 85,3 / 33,0), 7 Geistheiler in alten Zonen, die nur Wowhead kennt, 6 Gasthäuser mit nur einer Quelle. Wer: offen.
+- [ ] Port-Punkte aus dem Add-on Magic Paths als eigene Ebene der Karte (PROJ-17). Spezifikation und Bau im Magic-Paths-Projekt (`C:\Daten\KI-System\ki-system\software\magic-paths-addon`), Beschluss dort 09.12.2026: Seite bleibt öffentlich; Olaf aktualisiert aus seiner SavedVariables-Datei per wiederkehrender Claude-Code-Aufgabe. Zuständig: Magic-Paths-Sitzung; Frist: offen. Für die Karte gilt: Punkte haben `karte` (UiMap) und `x`, `y` (0–1) wie im Spiel → `zone_zu_az(karte, x*100, y*100)`; die Aktualisierung committet nur ihre eigene Datendatei; vorher CLAUDE.md und TECHNIK.md dieses Projekts lesen.
 
 ## Offene Fragen
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
@@ -145,6 +146,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?
 - Insel Zephras und Schiffsrouten (09.12.2026): Die drei Nordrouten ab Auberdine (nach Southshore, Menethil, Sturmwind) streifen laut Ladebildschirm die Südspitze unserer schematisch gesetzten Insel Zephras. So lassen oder die Insel verschieben? Verschieben heißt, das Gemälde neu zu rendern.
 - Die Tiefengrabhügel (09.12.2026): drei Eingänge (Hyjal, Winterspring, Schwarzschlundfeste). Die Karte zeigt nur Hyjal, die beiden anderen stehen im Infotext (Wowhead nennt keine Koordinaten). Eigene Symbole, sobald die Lage belegt ist?
+- Meeresnamen (09.12.2026): Der Client schreibt „Das große Meer“, „Das verhüllte Meer“, „Das Verbotene Meer“, „Die südlichen Meere“; die Karte schreibt die Adjektive groß. Den Mahlstrom kennt der Client nur als Zeichnung auf seiner Weltkarte (an derselben Stelle wie bei uns), nicht als Namen. Anpassen? (Frage an den Nutzer)
 - Gilneas: im Forever-Gelände vorhanden, absichtlich nicht gezeichnet (nicht spielbar), wie GM-Insel und Gillijim.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Datenweg läuft ohne GUI: DB2 über wago.tools, Grafik/Gelände per eigenem CASC-Leser aus dem lokalen Client.
@@ -152,6 +154,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 ## Vorschläge (30.11.2026, nach Ansicht von warcraftmaps.com/worldmap und wowforevermap.com)
 - Design „Gelände“: Draufsicht aus den Minimap-Kacheln des Forever-Clients (wie die Ansicht auf wowforevermap.com), scharf bis tief hinein.
 - Funktionen: „Meine Stufe“ → passende Zonen hervorheben; Reiseplaner A→B (Flug, Boot, Zeppelin); Zonengrenzen ein/aus; Höhlen/Untergrund; Briefkästen; Sammelpunkte (Kräuter/Erz) als Flächen; Startdialog „Was willst du tun?“; Tastenkürzel-Legende.
+- 09.12.2026: Mess-Add-on für eine Lage „wie im Spiel gemessen“: zeichnet beim Spielen die genaue Position auf (Geistheiler, Gastwirte, Flugmeister, Instanz-Eingänge); `pruefe_lage.py` liest es als stärkste Quelle. Nur so lassen sich Punkte prüfen, die nicht in den Client-Dateien stehen.
 
 ## Zurückgestellt
 - Reiseplaner A→B (nur falls wenig Aufwand).

@@ -17,6 +17,7 @@ offene Fragen, Vorschläge, Zurückgestellt.
 
 - Technik, Aufbau, Bauschritte und bekannte Fallen stehen in `TECHNIK.md` – vor Arbeiten an Seite oder Designs lesen.
 - Ein Feature nach dem anderen; jede Änderung vor Abgabe selbst im Browser prüfen (Übersicht, Zoom 4, Zoom 14, Druckvorschau).
+- Nach jeder Datenänderung (baue_daten.py, ergaenzungen.json, neuer Client-Build, Add-on-Update) `python werkzeuge/pruefe_lage.py --build` laufen lassen und neue Abweichungen unter „Offen“ klären, bevor gepusht wird.
 
 ## Fachregeln
 - Nur Daten aus „World of Warcraft: Forever“. Nichts aus Classic/Retail ungeprüft übernehmen; jede Angabe braucht eine Forever-Quelle (Client-Export, Wowhead /forever, AllTheThings forever-DB, Forever-Add-on-Daten).

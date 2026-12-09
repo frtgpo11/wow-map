@@ -17,8 +17,11 @@ local addonName = ...
 
 local DB_VERSION = 1
 local GEISTHEILER_NPC = 6491
-local SYMBOL_GASTWIRT = 132052 -- Interface\GossipFrame\BinderGossipIcon.blp
-local SYMBOL_HEILER = 132054   -- Interface\GossipFrame\HealerGossipIcon.blp
+local SYMBOL_GASTWIRT = {       -- Option „Gasthaus zum Zuhause machen“ (beide IDs prüft auch RXPGuides)
+    [132052] = true,           -- Interface\GossipFrame\BinderGossipIcon.blp
+    [136458] = true,           -- Interface\Minimap\Tracking\Innkeeper.blp
+}
+local SYMBOL_HEILER = { [132054] = true } -- Interface\GossipFrame\HealerGossipIcon.blp
 local TAKT = 0.2               -- Sekunden zwischen zwei Positionsproben
 local GLEICH = 0.0015          -- so nah (Anteil der Kartenbreite) gilt eine Messung als dieselbe Stelle
 local SPERRE = 10              -- Sekunden: ein Gespräch zählt einmal, auch wenn mehrere Ereignisse kommen
@@ -160,10 +163,11 @@ local function speichern(art, p, felder)
         kartenname(p.karte), zahl(p.x * 100), zahl(p.y * 100)))
 end
 
-local function hatSymbol(symbol)
+local function hatSymbol(symbole)
     if not (C_GossipInfo and C_GossipInfo.GetOptions) then return false end
     for _, o in ipairs(C_GossipInfo.GetOptions() or {}) do
-        if o.icon == symbol or o.overrideIconID == symbol then return true end
+        local icon, ersatz = lesbar(o.icon), lesbar(o.overrideIconID)
+        if (icon and symbole[icon]) or (ersatz and symbole[ersatz]) then return true end
     end
     return false
 end

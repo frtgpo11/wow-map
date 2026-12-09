@@ -171,9 +171,9 @@ assert len(ms) == 1 and ms[0]['anzahl'] == 2 and ms[0]['npc'] == allison['npc'],
 npc(1257, 'Händler', 132060); G.ticks(60); G.feuer('GOSSIP_SHOW')
 assert len(messungen()) == 1
 
-# Gastwirt, den die Karte nicht kennt (erfundene NPC-ID, Westfall)
+# Gastwirt, den die Karte nicht kennt (erfundene NPC-ID, Westfall), Option mit dem anderen Gasthaus-Symbol
 W.karte, W.x, W.y = 1436, 0.30, 0.20
-npc(999999, 'Gastwirt Unbekannt', 132052); G.ticks(60); G.feuer('GOSSIP_SHOW')
+npc(999999, 'Gastwirt Unbekannt', 136458); G.ticks(60); G.feuer('GOSSIP_SHOW')
 assert len(messungen()) == 2
 
 # Flugmeister: eigener Flugpunkt (Zustand Current) mit TaxiNodes-ID, 6 m daneben

@@ -20,7 +20,7 @@ offene Fragen, Vorschläge, Zurückgestellt.
 
 ## Fachregeln
 - Nur Daten aus „World of Warcraft: Forever“. Nichts aus Classic/Retail ungeprüft übernehmen; jede Angabe braucht eine Forever-Quelle (Client-Export, Wowhead /forever, AllTheThings forever-DB, Forever-Add-on-Daten).
-- Alles auf Deutsch. Namen immer deutsch, auch wenn der deutsche Forever-Client den englischen Namen nutzt (Sturmwind statt Stormwind). Übersetzungen nur mit Beleg, gepflegt in `daten/deutsche_namen.json`; ohne Beleg bleibt der Client-Name.
+- Alles auf Deutsch. Namen wie im deutschen Forever-Client, auch wenn er englische Namen nutzt (Ironforge, Undercity, Booty Bay); keine eigenen Eindeutschungen (Beschluss 09.12.2026). Einzige Ausnahme: Sturmwind. Gepflegt in `daten/deutsche_namen.json`; alte deutsche Namen (Eisenschmiede …) bleiben nur Suchbegriffe.
 - Standard-Ansicht ist immer Allianz.
 - Fotos in `referenz/holzkarte/` zeigen die gekaufte Holzkarte (fremdes Kunstwerk). Für die öffentliche Seite nur Stilvorlage. Privat (nur lokal, für die Mitbewohner) darf daraus das Design „Holzkarte (Foto)“ gebaut werden – Bilder liegen in `daten/privat/` und `docs/karten/design_holzfoto*`, alles in `.gitignore`, nie pushen oder weitergeben.
 - Tools: wow.export liegt in `C:\Daten\Projekte\Tools\wow.export`.

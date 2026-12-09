@@ -14,26 +14,37 @@ BUILD = '1.60.1.71139'
 
 
 # --- Deutsche Namen (daten/deutsche_namen.json) ---------------------------------
-DN = json.load(open(os.path.join(PROJ, 'daten', 'deutsche_namen.json'), encoding='utf-8'))['ersetzen']
+_NAMEN = json.load(open(os.path.join(PROJ, 'daten', 'deutsche_namen.json'), encoding='utf-8'))
+DN = _NAMEN['ersetzen']                      # Beschluss 09.12.2026: nur Sturmwind, sonst Client-Namen
 _DN = sorted(DN.items(), key=lambda kv: -len(kv[0]))
-def deutsch_text(t):
-    for alt, neu in _DN:
+_ALT = sorted(_NAMEN.get('alte_namen', {}).items(), key=lambda kv: -len(kv[0]))   # alte deutsche Namen, nur für die Suche
+def ersetze(t, paare):
+    for alt, neu in paare:
         vor = r'(?<![\wÄÖÜäöüß])' if alt[0].isalnum() else ''
         t = re.sub(vor + re.escape(alt) + r'(?![\wÄÖÜäöüß])', neu, t)
+    return t
+def deutsch_text(t):
+    t = ersetze(t, _ZURUECK)   # alte deutsche Namen aus Leatrix/Ergänzungen -> Client-Name (z. B. Düstermarschen)
+    t = ersetze(t, _DN)
     # Grammatik: Leatrix hängt Gebietsnamen mit Artikel an „nach“ („Boot nach Der Hafen von Menethil“)
     t = re.sub(r'\bnach (Der|Das) ', 'zum ', t)
     t = re.sub(r'\bnach Die ', 'zur ', t)
     return t
 def deutsch(o, schluessel=None):
-    """Ersetzt englische Namen in allen Texten; der Client-Name bleibt als name_client für die Suche."""
+    """Ersetzt Namen laut 'ersetzen' in allen Texten; der Client-Name bleibt als name_client für die Suche.
+    Alte deutsche Namen ('alte_namen', z. B. Eisenschmiede für Ironforge) kommen als name_alt dazu, nur für die Suche."""
     if isinstance(o, dict):
         neu = {k: deutsch(v, k) for k, v in o.items()}
-        if isinstance(o.get('name'), str) and neu['name'] != o['name']:
-            neu['name_client'] = o['name']
+        if isinstance(o.get('name'), str):
+            if neu['name'] != o['name']:
+                neu['name_client'] = o['name']
+            alt = ersetze(neu['name'], _ALT)
+            if alt != neu['name']:
+                neu['name_alt'] = alt
         return neu
     if isinstance(o, list):
         return [deutsch(v, schluessel) for v in o]
-    if isinstance(o, str) and schluessel not in ('bild', 'quelle', 'leatrix', 'name_client'):
+    if isinstance(o, str) and schluessel not in ('bild', 'quelle', 'leatrix', 'name_client', 'name_alt'):
         return deutsch_text(o)
     return o
 
@@ -51,6 +62,14 @@ LX = json.load(open(os.path.join(PROJ, 'daten', 'abgeleitet', 'leatrix.json'), e
 ERG = json.load(open(os.path.join(PROJ, 'daten', 'ergaenzungen.json'), encoding='utf-8'))
 
 uimaps = {r['ID']: r for r in rows('UiMap')}
+for _e in K['zonen'] + K['staedte'] + K['kontinente']:   # Namen frisch aus dem Client (karten.js ist schon eingedeutscht)
+    _e['name'] = uimaps[str(_e['id'])]['Name_lang']
+# Rückweg alt -> Client nur, wo der alte Name nicht selbst in einem Client-Namen steckt
+# („Tempel von Atal'Hakkar“ steckt in „Der Tempel von Atal'Hakkar“, einem Gebiet in den Sümpfen des Elends)
+_CN = {r[f] for tab, f in (('AreaTable', 'AreaName_lang'), ('AreaPOI', 'Name_lang'), ('UiMap', 'Name_lang'),
+                           ('TaxiNodes', 'Name_lang'), ('Map', 'MapName_lang')) for r in rows(tab) if r.get(f)}
+_ZURUECK = sorted(((a, c) for c, a in _NAMEN.get('alte_namen', {}).items() if not any(a.strip(', ') in n for n in _CN)),
+                  key=lambda kv: -len(kv[0]))
 rects = {str(e['id']): e['rect'] for e in K['zonen'] + K['staedte'] + K['kontinente']}
 az = {r['MapID']: r for r in rows('UiMapAssignment') if r['UiMapID'] == '947'}
 
@@ -306,6 +325,7 @@ def main():
 
     # --- Flugpunkte (Leatrix) + Routen (Client TaxiPath/TaxiPathNode) ---------------
     tn = rows('TaxiNodes')
+    tn_name = {t['ID']: t['Name_lang'] for t in tn}   # Name wie am Flugmeister (Leatrix schreibt teils anders)
     knoten = {}
     for t in tn:
         if t['ContinentID'] in ('0', '1'):
@@ -320,7 +340,7 @@ def main():
         best = min(knoten.items(), key=lambda kv: math.dist(kv[1], pos))
         fr = {'FlightA': 'allianz', 'FlightH': 'horde', 'FlightN': 'neutral'}[e['typ']]
         tid = best[0] if math.dist(best[1], pos) < 2.5 else None
-        O['flugpunkte'].append({'name': e['name'], 'fraktion': fr, 'pos': pos, 'taxi': int(tid) if tid else None})
+        O['flugpunkte'].append({'name': tn_name[tid] if tid else e['name'], 'fraktion': fr, 'pos': pos, 'taxi': int(tid) if tid else None})
         if tid:
             fp_ids.setdefault(tid, set()).add(fr)
     pfade = {}
@@ -419,6 +439,9 @@ def main():
     kp = os.path.join(PROJ, 'docs', 'daten', 'karten.js')
     kt = open(kp, encoding='utf-8').read()
     kj = json.loads(kt[kt.index('{'):kt.rindex('}') + 1])
+    for e in kj['zonen'] + kj['staedte'] + kj['kontinente']:   # Namen jedes Mal frisch aus dem Client, dann eindeutschen
+        e['name'] = uimaps[str(e['id'])]['Name_lang']
+        e.pop('name_client', None), e.pop('name_alt', None)
     open(kp, 'w', encoding='utf-8').write(kt[:kt.index('{')] + json.dumps(deutsch(kj), ensure_ascii=False) + kt[kt.rindex('}') + 1:])
     with open(os.path.join(PROJ, 'docs', 'daten', 'orte.js'), 'w', encoding='utf-8') as fh:
         fh.write('// automatisch erzeugt von werkzeuge/baue_daten.py – Ergänzungen in daten/ergaenzungen.json\n')

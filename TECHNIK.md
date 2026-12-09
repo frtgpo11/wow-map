@@ -75,7 +75,7 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
   - Reisenamen mit Beleg abweichend von Leatrix: Feld `reisen_namen` (Schlüssel = englischer Leatrix-Name; setzt `name` und `art_text` für die Infotafel, `name_client` bleibt der Leatrix-Name).
   - Dungeonstufen: Feld `gruppensuche` in ergaenzungen.json → `GroupFinderActivity.csv` (Kategorie 2 vor 114; 114 enthält Season-of-Discovery-Reste). Zonenstufen bleiben aus Leatrix, die Gruppensuche hat dort absichtlich breite Spannen.
 - Inhalt von `orte.js`: `zonen`, `siedlungen`, `hauptstaedte`, `instanzen`, `flugpunkte`, `flugrouten`, `reisen`, `reiselinien`, `geistheiler`.
-- Deutsche Namen: `deutsche()` / `deutsche_text()` in baue_daten.py ersetzen nach `daten/deutsche_namen.json` (Quelle warcraft.wiki.gg, Localization_info). Der Client-Name bleibt als `name_client` erhalten (wird nicht übersetzt) und ist suchbar. Danach Grammatik: „nach Der/Das“ → „zum“, „nach Die“ → „zur“.
+- Namen (Beschluss 09.12.2026: wie im deutschen Forever-Client): baue_daten.py nimmt Zonen-, Stadt- und Kontinentnamen bei jedem Lauf frisch aus UiMap (auch für karten.js), Flugpunkte aus TaxiNodes (Name wie am Flugmeister), Dungeons aus ergaenzungen.json (dort Client-Namen eintragen; `leatrix` ist nur der Suchschlüssel in den Leatrix-Daten). `deutsch()` / `deutsch_text()` arbeiten nach `daten/deutsche_namen.json`: `ersetzen` hat nur noch Stormwind → Sturmwind; `alte_namen` führt alte deutsche Namen aus Leatrix (z. B. „Düstermarschen“) auf den Client-Namen zurück, außer der alte Name steckt selbst in einem Client-Namen („Der Tempel von Atal'Hakkar“). Suchbegriffe: `name_client` (Name vor dem Ersetzen) und `name_alt` (alter deutscher Name, z. B. Eisenschmiede). Falle: Stadt- und Dungeonsymbole hängen am angezeigten Namen (`STADTBILD`, `LFG` in app.js) und müssen bei Namensänderungen mitgezogen werden. Danach Grammatik: „nach Der/Das“ → „zum“, „nach Die“ → „zur“.
 
 ## Client-Dateien über Pfad, Schriften, Symbole
 - `casc_lokal.Casc().fid(pfad)` / `.lese_pfad(pfad)` finden Dateien über den Namens-Hash im Root (Jenkins hashlittle2), z. B. `Fonts\FRIZQT__.TTF`, `Interface\LFGFrame\LFGIcon-Deadmines.blp`. Eine Listfile ist nicht nötig, man muss den Pfad aber kennen.
@@ -132,4 +132,4 @@ Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). St
 - **Holzkarte (Foto):** Ein gekauftes Kunstwerk. Nur lokal, nie pushen und nie weitergeben (siehe CLAUDE.md und .gitignore).
 
 ## Bekannte Restfehler (offen)
-- Kleine Orte ohne belegten deutschen Namen bleiben beim Client-Namen (Booty Bay, Everlook, Ratchet …).
+- Neue Raids Tiefengrabhügel und Hyjalgipfel: Namen aus der Blizzard-Ankündigung, im Client-Export (Build 1.60.1.71139) noch nicht enthalten; bei neuem Export prüfen.

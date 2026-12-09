@@ -1,7 +1,11 @@
 {
- "regel": "Immer deutsche Namen, auch wenn der Forever-Client (deDE) den englischen Namen nutzt. Ersetzt wird nach dem Datenbau in allen Texten (ganze Wörter, längste zuerst). Nur belegte Übersetzungen eintragen.",
- "quelle": "warcraft.wiki.gg/wiki/Localization_info (Spalte Deutsch), abgerufen 28.11.2026",
+ "regel": "Beschluss 09.12.2026: Namen wie im deutschen Forever-Client (deDE), auch wenn er englische Namen nutzt (Ironforge, Undercity, Booty Bay). Keine eigenen Eindeutschungen. Einzige Ausnahme ist 'ersetzen': Sturmwind ist der Name der Stadt im Client (AreaTable 1519, Zonentext beim Betreten); Weltkarte, Flugpunkt und Hafen sagen dort 'Stormwind', die Karte schreibt einheitlich Sturmwind. Ersetzt wird nach dem Datenbau in allen Texten (ganze Wörter, längste zuerst).",
+ "quelle": "Forever-Client 1.60.1.71139 (AreaTable, UiMap, TaxiNodes, AreaPOI, GroupFinderActivity); alte deutsche Namen: warcraft.wiki.gg/wiki/Localization_info (Spalte Deutsch), abgerufen 28.11.2026",
  "ersetzen": {
+  "Stormwind": "Sturmwind"
+ },
+ "alte_namen_hinweis": "Bis 08.12.2026 zeigte die Karte diese alten deutschen Namen. Jetzt nur noch Suchbegriffe: baue_daten.py setzt 'name_alt', die Suche findet z. B. Ironforge auch unter Eisenschmiede.",
+ "alte_namen": {
   "Vorgebirge von Hillsbrad": "Vorgebirge des Hügellands",
   ", Hillsbrad": ", Vorgebirge des Hügellands",
   "Marschen von Dustwallow": "Düstermarschen",
@@ -9,15 +13,16 @@
   "Hügel von Razorfen": "Hügel der Klingenhauer",
   "Blackfathom-Tiefe": "Tiefschwarze Grotte",
   "Blackrocktiefen": "Schwarzfelstiefen",
+  "Blackrockspitze": "Schwarzfelsspitze",
   "Der Blackrock": "Der Schwarzfels",
+  "Burg Shadowfang": "Burg Schattenfang",
+  "Versunkener Tempel": "Tempel von Atal'Hakkar",
   "Thunder Bluff": "Donnerfels",
-  "Stormwind": "Sturmwind",
   "Ironforge": "Eisenschmiede",
   "Undercity": "Unterstadt",
   "Ashenvale": "Eschental",
   "Winterspring": "Winterquell",
   "Moonglade": "Mondlichtung",
   "Southshore": "Süderstade"
- },
- "offen": "Beschluss 09.12.2026: Kleinere Orte heißen wie im deutschen Forever-Client (z. B. Booty Bay, Everlook, Ratchet, Nighthaven, Aerie Peak, Stonard, Deathknell, Splintertree); keine Suche nach alten deutschen Namen. Offen: ob auch die Einträge unter 'ersetzen' (bis auf Sturmwind im Client englisch) zurück auf den Client-Namen gehen."
+ }
 }

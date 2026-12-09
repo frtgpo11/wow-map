@@ -34,13 +34,13 @@ const RING = { allianz: '#4f8ff7', horde: '#e0413a', neutral: '#e8c45a', beide: 
 const BILD = n => `bilder/symbole/${n}.webp`;
 const med = (bild, ring, cls = '') => `<img class="med ${cls}" style="--ring:${ring}" src="${BILD(bild)}" alt="" draggable="false">`;
 const LFG = { 'Ragefireabgrund': 'ragefirechasm', 'Die Todesminen': 'deadmines', 'Die Höhlen des Wehklagens': 'wailingcaverns',
-  'Burg Schattenfang': 'shadowfangkeep', 'Tiefschwarze Grotte': 'blackfathomdeeps', 'Kral der Klingenhauer': 'razorfenkraul',
-  'Gnomeregan': 'gnomeregan', 'Das Scharlachrote Kloster': 'scarletmonastery', 'Hügel der Klingenhauer': 'razorfendowns',
-  'Uldaman': 'uldaman', 'Maraudon': 'maraudon', "Tempel von Atal'Hakkar": 'sunkentemple', 'Der Schwarzfels': 'blackrockdepths',
+  'Burg Shadowfang': 'shadowfangkeep', 'Blackfathom-Tiefe': 'blackfathomdeeps', 'Kral von Razorfen': 'razorfenkraul',
+  'Gnomeregan': 'gnomeregan', 'Das Scharlachrote Kloster': 'scarletmonastery', 'Hügel von Razorfen': 'razorfendowns',
+  'Uldaman': 'uldaman', 'Maraudon': 'maraudon', 'Versunkener Tempel': 'sunkentemple', 'Der Blackrock': 'blackrockdepths',
   'Düsterbruch (Nord)': 'diremaul', 'Düsterbruch (West)': 'diremaul', 'Düsterbruch (Ost)': 'diremaul', 'Scholomance': 'scholomance',
   'Stratholme': 'stratholme', 'Hyjalgipfel': 'hyjalpast' };
-const STADTBILD = { Sturmwind: 'stadt-sturmwind', Eisenschmiede: 'stadt-eisenschmiede', Darnassus: 'stadt-darnassus',
-  Orgrimmar: 'stadt-orgrimmar', Unterstadt: 'stadt-unterstadt', Donnerfels: 'stadt-donnerfels' };
+const STADTBILD = { Sturmwind: 'stadt-sturmwind', Ironforge: 'stadt-eisenschmiede', Darnassus: 'stadt-darnassus',
+  Orgrimmar: 'stadt-orgrimmar', Undercity: 'stadt-unterstadt', 'Thunder Bluff': 'stadt-donnerfels' };
 const MED = {
   flug: fr => fr === 'horde' ? med('windreiter', RING.horde) : fr === 'allianz' ? med('greif', RING.allianz) : med('flugmeister', RING.neutral, 'enthalten'),
   reise: r => {
@@ -679,14 +679,14 @@ function baueIndex() {
     if (!i.pos) return;
     const typ = i.typ === 'komplex' ? 'raid' : i.typ;
     INDEX.push({ typ, name: i.name, info: (i.typ === 'raid' ? 'Raid' : i.typ === 'komplex' ? 'Instanzen' : 'Dungeon') + (i.stufe ? ' · ' + stufeTxt(i.stufe) : ''), pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: i.typ === 'dungeon' ? 'dungeons' : 'raids' });
-    (i.teile || []).forEach(t => INDEX.push({ typ: t.typ, name: t.name, info: 'im ' + i.name, pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: t.typ === 'dungeon' ? 'dungeons' : 'raids' }));
+    (i.teile || []).forEach(t => INDEX.push({ typ: t.typ, name: t.name, info: i.name.replace(/^(Der|Das) /, 'im ').replace(/^Die /, 'in der ').replace(/^(?!im |in der )/, 'im '), pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: t.typ === 'dungeon' ? 'dungeons' : 'raids' }));
   });
   O.flugpunkte.forEach(f => INDEX.push({ typ: 'flug', name: f.name, info: 'Flugpunkt · ' + fraktionName[f.fraktion], pos: f.pos, s: 8, eintrag: { art: 'flug', ...f }, ebene: 'flugpunkte', fraktion: f.fraktion }));
   (O.gasthaeuser || []).forEach(g => INDEX.push({ typ: 'ort', name: g.name, info: 'Gastwirt · ' + gasthausName(g), pos: g.pos, s: 10, eintrag: { art: 'gasthaus', ...g }, ebene: 'gasthaeuser', fraktion: g.fraktion }));
   O.reisen.forEach(r => INDEX.push({ typ: 'reise', name: r.name, info: r.zone, pos: r.pos, s: 9, eintrag: { ...r, art2: r.art, art: 'reise' }, ebene: r.art === 'portal' ? 'portale' : 'schiffe', fraktion: r.fraktion }));
-  // Client-Namen (z. B. „Stormwind“) bleiben suchbar, angezeigt wird der deutsche Name
+  // Angezeigt wird der Client-Name; „Stormwind“ und alte deutsche Namen (Eisenschmiede, Unterstadt …) bleiben suchbar
   const alias = {};
-  const sammle = o => { if (Array.isArray(o)) o.forEach(sammle); else if (o && typeof o === 'object') { if (o.name_client) alias[o.name] = o.name_client; Object.values(o).forEach(sammle); } };
+  const sammle = o => { if (Array.isArray(o)) o.forEach(sammle); else if (o && typeof o === 'object') { const a = [o.name_client, o.name_alt].filter(Boolean).join(' '); if (a) alias[o.name] = a; Object.values(o).forEach(sammle); } };
   sammle(O);
   INDEX.forEach(x => x.n = norm(x.name + (alias[x.name] ? ' ' + alias[x.name] : '')));
 }

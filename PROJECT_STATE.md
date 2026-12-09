@@ -16,13 +16,13 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Forever-Client: D:\Spiele\World of Warcraft\_forever_ (Produkt „wowf“, 1.60.1.71139).
 
 ## Beschlossene Entscheidungen (28.11.2026)
-- Sprache: alles Deutsch. Namen immer deutsch (Sturmwind statt Stormwind), auch wenn der Forever-Client englische Namen nutzt; nur belegte Übersetzungen (daten/deutsche_namen.json).
+- Sprache: alles Deutsch. Namen seit 09.12.2026 wie im deutschen Forever-Client (siehe unten); bis dahin galt „immer deutsch (Sturmwind statt Stormwind)“.
 - Fraktion: Standard Allianz, kleiner Umschalter auf Horde.
 - Designs: (1) Ingame-Karte, (2) Holzkarte nach Fotos, (3) weitere Stile (Pergament, Nacht, Team-CI) – Nutzer streicht später.
 - 30.11.2026: Eigene Designs entstehen aus echten Client-Geländedaten (Höhen, Wasser, Gebiets-IDs), nicht aus Kantenfiltern; Linien und Schrift scharf, Ziel Premium-Qualität bis A0 und tiefen Zoom. Fremde Kartengrafik (warcraftmaps.com, wowforevermap.com) nicht kopieren, nur eigener Stil.
 - 30.11.2026: Auflösung „online gut, lokal maximal“ – Stufen 8/16 online, höhere nur lokal.
 - 09.12.2026: Kleine Zonen wie Shen'dralas schon in der Übersicht beschriften; wird es dort zu voll, erst bei etwas höherem Zoom. Umgesetzt: Zonenname, sobald die Zone auf dem Bildschirm 45 px breit ist (vorher 90); bei Platzmangel haben größere Zonen Vorrang.
-- 09.12.2026: Kleinere Orte heißen so wie im deutschen Forever-Client (z. B. Booty Bay, Ratchet, Everlook); es wird nicht mehr nach alten deutschen Namen gesucht.
+- 09.12.2026: Alle Namen wie im deutschen Forever-Client, auch die großen: Ironforge, Undercity, Thunder Bluff, Ashenvale, Winterspring, Moonglade, Southshore, Marschen von Dustwallow, Burg Shadowfang, Blackrocktiefen usw.; Flugpunkte wie am Flugmeister. Keine eigenen Eindeutschungen. Einzige Ausnahme: Sturmwind (so heißt die Stadt im Client; Weltkarte und Flugmeister schreiben dort Stormwind). Die alten deutschen Namen bleiben als Suchbegriffe (daten/deutsche_namen.json). Kleine Orte ohne alten deutschen Namen (Booty Bay, Ratchet, Everlook) werden nicht nachrecherchiert.
 - 09.12.2026: Schiffs- und Zeppelinlinien zeigen die echten Routen statt Bögen: den Weg im Spiel und über das Meer die rote Linie des Ladebildschirms, beides aus dem Forever-Client. Je Verbindung wird ein Weg gezeichnet (Hin- und Rückweg weichen leicht ab).
 - Kopf: WoW-Forever-Logo + Gildenname in möglichst WoW-naher Schrift (noch kein Gildenwappen).
 - Zoom: nahtlos, dazu wählbare Detailstufe (z. B. nur Zonenname + Stufenbereich).
@@ -134,14 +134,13 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Langfristig: ausgeblendete Designs ggf. wieder einbauen und verbessern
 - [ ] Optional: Stufe 32 lokal rendern (sehr tiefer Zoom); Ingame-Karte bleibt auf Blizzards Zonenbild-Auflösung begrenzt
 - [x] Beschriftungen, die sich überlappen, entzerren (01.12.2026, für Gemälde)
-- [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026
+- [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026; dabei die Namen gegen einen neuen Client-Export prüfen (Build 71139 kennt beide Raids noch nicht)
 
 ## Offene Fragen
-- Bisher eingedeutschte Namen (09.12.2026): Im deutschen Forever-Client heißen auch Ironforge, Undercity, Thunder Bluff, Ashenvale, Winterspring, Moonglade und Southshore englisch, Marschen von Dustwallow, Vorgebirge von Hillsbrad, Blackrocktiefen u. a. halb englisch; nur Sturmwind ist deutsch (Gebietsname, die Weltkarte sagt Stormwind). Die Karte zeigt seit 28.11. die alten deutschen Namen (daten/deutsche_namen.json, 16 Einträge). Sollen auch diese wie im Client heißen?
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron. Seit 07.12.2026 am Zonennamen gekennzeichnet („eigene Karte · Lage schematisch“).
 - Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?
-- Insel Zephras und Schiffsrouten (09.12.2026): Die drei Nordrouten ab Auberdine (nach Süderstade, Menethil, Sturmwind) streifen laut Ladebildschirm die Südspitze unserer schematisch gesetzten Insel Zephras. So lassen oder die Insel verschieben? Verschieben heißt, das Gemälde neu zu rendern.
+- Insel Zephras und Schiffsrouten (09.12.2026): Die drei Nordrouten ab Auberdine (nach Southshore, Menethil, Sturmwind) streifen laut Ladebildschirm die Südspitze unserer schematisch gesetzten Insel Zephras. So lassen oder die Insel verschieben? Verschieben heißt, das Gemälde neu zu rendern.
 - Gilneas: im Forever-Gelände vorhanden, absichtlich nicht gezeichnet (nicht spielbar), wie GM-Insel und Gillijim.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Datenweg läuft ohne GUI: DB2 über wago.tools, Grafik/Gelände per eigenem CASC-Leser aus dem lokalen Client.

@@ -244,7 +244,7 @@ function baueMarker() {
   // Siedlungen
   O.siedlungen.forEach(o => mk('ort' + (o.gross ? ' gross' : ''), o.pos, esc(o.name), 'siedlungen', { minS: o.gross ? 3.2 : 5.5 }));
   // Geistheiler
-  O.geistheiler.forEach(g => mk('mk klein', g.pos, MED.geist(), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos } }));
+  O.geistheiler.forEach(g => mk('mk klein', g.pos, MED.geist(), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos, quelle: g.quelle } }));
   // Gasthäuser (Name: Ort, in Hauptstädten und ohne Ort der Gastwirt)
   (O.gasthaeuser || []).forEach(g => mk('mk gasthaus', g.pos, MED.gasthaus(g.fraktion) + `<span class="nm">${esc(gasthausName(g))}</span>`, 'gasthaeuser',
     { fraktion: g.fraktion, eintrag: { art: 'gasthaus', ...g }, nameAb: 5, minS: 1.7 }));
@@ -603,7 +603,7 @@ function zeigeInfo(e) {
     h += `<h4>${esc(e.ort && e.ort !== e.zone ? 'Gasthaus ' + e.ort : 'Gasthaus')}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">${esc(e.zone)} · ${fraktionName[e.fraktion]}</div><dl>` +
       zeile('Gastwirt', esc(e.name)) + '</dl>' + (e.unsicher ? `<div class="hinweis"><b>Noch zu prüfen:</b> ${esc(e.unsicher)}</div>` : '') + q(e.quelle);
   } else if (e.art === 'geist') {
-    h += `<h4>Geistheiler</h4><div class="typ">${esc(e.zone)}</div>` + q(O.quellen.leatrix);
+    h += `<h4>Geistheiler</h4><div class="typ">${esc(e.zone)}</div>` + q(e.quelle || O.quellen.leatrix);
   }
   box.innerHTML = h; box.hidden = false;
   box.querySelector('.zu').onclick = () => { box.hidden = true; };
@@ -999,7 +999,7 @@ window.addEventListener('afterprint', () => setTimeout(leereDruck, 0));
 window.wowDruck = { baueDruck, leereDruck };  // zum Prüfen der Druckseiten ohne Druckdialog
 
 /* ---------------- Start ---------------- */
-$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>${O.quellen.fahrwege ? esc(O.quellen.fahrwege) + '.<br>' : ''}Neue Raids: Dungeon- &amp; Raid-Atlas des Teams. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
+$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>${O.quellen.fahrwege ? esc(O.quellen.fahrwege) + '.<br>' : ''}Neue Raids, Gasthäuser und Geistheiler der neuen Zonen: Wowhead Forever und Add-on NaowhForever. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
 const v = leseHash();
 document.body.className = `design-${Z.design} fraktion-${Z.fraktion}`;
 markiereAktiv('#design-wahl', 'design', Z.design);

@@ -1,4 +1,4 @@
-"""Baut docs/daten/orte.js (window.ORTE) aus Client-Tabellen (DB2, Build 1.60.1.71139, deDE),
+"""Baut docs/daten/orte.js (window.ORTE) aus Client-Tabellen (DB2, Build 1.60.1.71346, deDE),
 Leatrix-Maps-Fakten (daten/abgeleitet/leatrix.json) und redaktionellen Ergänzungen (daten/ergaenzungen.json).
 
 Alle Positionen in Azeroth-Pixeln (1002 x 668), passend zu docs/daten/karten.js.
@@ -9,7 +9,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.join(HIER, '..')
 DB = os.path.join(PROJ, 'daten', 'roh', 'db2')
 W, H = 1002, 668
-BUILD = '1.60.1.71139'
+BUILD = '1.60.1.71346'
 
 
 
@@ -313,6 +313,8 @@ def main():
                 t['stufe'] = gs_stufe(t.pop('gruppensuche'))
         if e and 'zone' not in i:
             eintrag['zone'] = zonenname(e['karte'])
+        elif i.get('zonenpos') and 'zone' not in i:
+            eintrag['zone'] = zonenname(i['zonenpos'][0])
         # Bosse aus dem Client (DungeonEncounter) für Instanzen/Teile mit 'map'
         for t in [eintrag] + eintrag.get('teile', []):
             if t.get('map'):
@@ -406,6 +408,9 @@ def main():
     for e in LX['symbole']:
         if e['typ'] == 'Spirit':
             O['geistheiler'].append({'pos': zone_zu_az(e['karte'], e['x'], e['y']), 'zone': zonenname(e['karte'])})
+    for g in ERG.get('geistheiler', []):  # neue Zonen: Leatrix kennt sie nicht, Lage laut Wowhead Forever
+        uid, x, y = g['zonenpos']
+        O['geistheiler'].append({'pos': zone_zu_az(uid, x, y), 'zone': zonenname(uid), 'quelle': 'Wowhead Forever (NPC 6491), Stand 09.12.2026'})
 
     # --- Gasthäuser (daten/ergaenzungen.json: Add-on NaowhForever + Wowhead Forever) ------
     O['gasthaeuser'] = []

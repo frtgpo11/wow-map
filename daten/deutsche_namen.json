@@ -1,6 +1,6 @@
 {
  "regel": "Beschluss 09.12.2026: Namen wie im deutschen Forever-Client (deDE), auch wenn er englische Namen nutzt (Ironforge, Undercity, Booty Bay). Keine eigenen Eindeutschungen. Einzige Ausnahme ist 'ersetzen': Sturmwind ist der Name der Stadt im Client (AreaTable 1519, Zonentext beim Betreten); Weltkarte, Flugpunkt und Hafen sagen dort 'Stormwind', die Karte schreibt einheitlich Sturmwind. Ersetzt wird nach dem Datenbau in allen Texten (ganze Wörter, längste zuerst).",
- "quelle": "Forever-Client 1.60.1.71139 (AreaTable, UiMap, TaxiNodes, AreaPOI, GroupFinderActivity); alte deutsche Namen: warcraft.wiki.gg/wiki/Localization_info (Spalte Deutsch), abgerufen 28.11.2026",
+ "quelle": "Forever-Client 1.60.1.71346 (AreaTable, UiMap, TaxiNodes, AreaPOI, GroupFinderActivity); alte deutsche Namen: warcraft.wiki.gg/wiki/Localization_info (Spalte Deutsch), abgerufen 28.11.2026",
  "ersetzen": {
   "Stormwind": "Sturmwind"
  },

@@ -10,10 +10,11 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Mitbewohner (01.12.2026): groß, scharf und hochwertig druckbar (Vektorgrafik gewünscht, gleichwertiger Weg genauso recht – spätestens beim A0-Schritt); am Ende Prüfung, dass nichts aus Classic/anderen Erweiterungen eingeflossen ist; „Style“.
 
 ## Rahmenbedingungen
-- Datenquelle Nr. 1: wago.tools (DB2-CSV `wago.tools/db2/<Tabelle>/csv?build=1.60.1.71139&locale=deDE`, Dateien `wago.tools/api/casc/<FileDataID>?version=…`, BLP → PNG mit Pillow).
+- Datenquelle Nr. 1: wago.tools (DB2-CSV `wago.tools/db2/<Tabelle>/csv?build=1.60.1.71346&locale=deDE`, Dateien `wago.tools/api/casc/<FileDataID>?version=…`, BLP → PNG mit Pillow).
 - Lokaler Ordner ist das Original, GitHub (frtgpo11/wow-map, öffentlich) die Kopie für die Gilde.
 - Blizzard-Kartengrafik: interne Gildennutzung, nicht kommerziell (vom Nutzer so akzeptiert).
-- Forever-Client: D:\Spiele\World of Warcraft\_forever_ (Produkt „wowf“, 1.60.1.71139).
+- Forever-Client: D:\Spiele\World of Warcraft\_forever_ (Produkt „wowf“, 1.60.1.71346).
+- Lageprüfung: nach jedem neuen Client-Build oder Add-on-Update `python werkzeuge/pruefe_lage.py --build` (Bericht in `recherche/`, offene Punkte stehen oben).
 
 ## Beschlossene Entscheidungen (28.11.2026)
 - Sprache: alles Deutsch. Namen seit 09.12.2026 wie im deutschen Forever-Client (siehe unten); bis dahin galt „immer deutsch (Sturmwind statt Stormwind)“.
@@ -134,13 +135,16 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Langfristig: ausgeblendete Designs ggf. wieder einbauen und verbessern
 - [ ] Optional: Stufe 32 lokal rendern (sehr tiefer Zoom); Ingame-Karte bleibt auf Blizzards Zonenbild-Auflösung begrenzt
 - [x] Beschriftungen, die sich überlappen, entzerren (01.12.2026, für Gemälde)
-- [ ] Genaue Eingänge Tiefengrabhügel/Hyjalgipfel nach Öffnung am 09.12.2026; dabei die Namen gegen einen neuen Client-Export prüfen (Build 71139 kennt beide Raids noch nicht)
+- [x] Eingänge der neuen Raids (09.12.2026): Die Tiefengrabhügel Hyjal 70,0 / 62,0 (Wowhead-Leitfaden und NaowhForever einig), Hyjalgipfel Hyjal 89,0 / 32,0 (Wowhead). Namen im Client-Build 71346 bestätigt (Map 3052 „Die Tiefengrabhügel“, 2981 „Hyjalgipfel“).
+- [x] Lageprüfung aller Kartenpunkte mit Prüfskript `werkzeuge/pruefe_lage.py` (09.12.2026, Bericht `recherche/lagepruefung_2026-12-09.md`).
+- [ ] Im Spiel nachsehen (Liste im Prüfbericht): Eingang Hyjalgipfel (Wowhead 89,0 / 32,0 oder NaowhForever 85,3 / 33,0), 7 Geistheiler in alten Zonen, die nur Wowhead kennt, 6 Gasthäuser mit nur einer Quelle. Wer: offen.
 
 ## Offene Fragen
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron. Seit 07.12.2026 am Zonennamen gekennzeichnet („eigene Karte · Lage schematisch“).
 - Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?
 - Insel Zephras und Schiffsrouten (09.12.2026): Die drei Nordrouten ab Auberdine (nach Southshore, Menethil, Sturmwind) streifen laut Ladebildschirm die Südspitze unserer schematisch gesetzten Insel Zephras. So lassen oder die Insel verschieben? Verschieben heißt, das Gemälde neu zu rendern.
+- Die Tiefengrabhügel (09.12.2026): drei Eingänge (Hyjal, Winterspring, Schwarzschlundfeste). Die Karte zeigt nur Hyjal, die beiden anderen stehen im Infotext (Wowhead nennt keine Koordinaten). Eigene Symbole, sobald die Lage belegt ist?
 - Gilneas: im Forever-Gelände vorhanden, absichtlich nicht gezeichnet (nicht spielbar), wie GM-Insel und Gillijim.
 - Neue Forever-Karten laut UiMap: Hyjal (2482), Insel Zephras (2521, vermutl. Himmelsgeborene), Flusslande (2548), Shen'dralas (2652), Darkspear-Inseln (2524, Typ 6). Inhalte und Zugänge noch prüfen.
 - Datenweg läuft ohne GUI: DB2 über wago.tools, Grafik/Gelände per eigenem CASC-Leser aus dem lokalen Client.

@@ -65,7 +65,7 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 
 ## Daten (`docs/daten/orte.js`, `karten.js`)
 - Gebaut von `werkzeuge/baue_daten.py` aus:
-  - DB2-CSV (`daten/roh/db2/`, wago.tools, Build 1.60.1.71139, deDE)
+  - DB2-CSV (`daten/roh/db2/`, wago.tools, Build 1.60.1.71346, deDE; seit 09.12.2026, vorher 71139)
   - Leatrix Maps 1.60.39 (`lies_leatrix.py` → `daten/abgeleitet/leatrix.json`)
   - `daten/ergaenzungen.json` (Instanzauswahl, neue Raids, Hinweise). Raids nur laut Blizzard-Raidübersicht; Raids, die nur im Client stecken (MC, BWL, ZG, AQ, Naxx), nicht aufnehmen.
   - Zonenstufen mit Beleg abweichend von Leatrix: Feld `zonen_stufen` (Stufe + Hinweis, erscheint in der Infotafel).
@@ -117,6 +117,12 @@ Lokal testen: `python -m http.server 8765 --directory docs`, dann http://localho
 
 Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). Stufe 32 wäre etwa viermal so groß und bleibt deshalb nur lokal (gitignored).
 
+## Lageprüfung (`werkzeuge/pruefe_lage.py`, seit 09.12.2026)
+- Nach `baue_daten.py` aufrufen: `python werkzeuge/pruefe_lage.py`. Mit `--build` sieht es zusätzlich auf wago.tools nach einem neueren Forever-Build und meldet, welche Tabellen aus `daten/roh/db2` sich geändert haben (lädt nichts ins Projekt). Schreibt `recherche/lagepruefung_<Datum>.md`.
+- Vergleicht Flugpunkte mit TaxiNodes, Dungeons/Raids mit Map.Corpse und mit dem Dungeon Journal von NaowhForever (Lua-Dateien aus dem lokalen Forever-Client, Pfad `NAOWH`), Geistheiler mit dem Wowhead-Schnappschuss `daten/roh/wowhead/geistheiler_6491.json`, Gasthäuser mit den Rastgebiet-Auslösern (AreaTrigger), ergänzte Orte mit dem Gelände-Gebiet.
+- Schwellen in Metern (`SCHWELLE`), begründete Abweichungen in `BEKANNT`. Was darüber liegt und nicht begründet ist, steht im Bericht unter „Offen“.
+- Wowhead-Schnappschuss erneuern: wowhead.com/forever/npc=6491 im App-Browser öffnen (curl bekommt 403), `g_mapperData` auslesen und als `[UiMap, x, y]` speichern.
+
 ## Bekannte Fallen
 - Holzkarten-Foto: Kleine Flicken (Gravur-Reste) nicht mit fernem Meer + KI füllen (harte Rechteckkanten, graue Unschärfe), sondern mit `nachbar_fuellen.py` echte Nachbarfläche klonen; bei großen Flicken die Quelle von Hand vorgeben (`x0,y0,x1,y1@dx,dy`), sonst greift die Automatik Schrift oder Wappen. Abgelesene Koordinaten aus verkleinerten Ansichten immer mit Raster prüfen (Abweichungen bis 150 px).
 - ComfyUI (Comfy Desktop, PyTorch ROCm 7.14) auf der RX 9060 XT: jede fp32-GPU-Rechnung (GEMM, Faltung, Attention) stürzt mit 0xC0000005 ab – auch mit Treiber 26.11.2 und PyTorch 2.11/2.12; fp16/bf16 laufen. Darum ComfyUI nicht aus der App, sondern über `werkzeuge/comfy_start_amd.py --port 8189 --bf16-unet --bf16-vae --bf16-text-enc …` starten (leitet fp32 auf bf16 um). Kartenausschnitte entfernen: erst `meer_fuellen.py` (echte Meeresstücke), dann `comfy_inpaint.py --denoise 0.5`; reines Inpainting (Stärke 1,0) malt Inselchen und Kritzelschrift.
@@ -129,7 +135,10 @@ Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). St
 - **Gelände ohne Gebiets-ID:** Chunks mit Gebiet 0 gelten nur als Land, wenn sie nahe an spielbarem Gelände liegen oder als trockene Fläche direkt daran anschließen (Ahn'Qiraj). Isolierte Inseln mit Gebiet 0 sind Entwicklergebiete.
 - **Platzhalter-Gelände:** Völlig flache Zellen auf exakt 0 m ohne Wasserpegel sind Meer (Streifen vor Azshara). Randzellen ohne Pegel neben Wasser ebenfalls.
 - **Entzerren:** `entzerre(inv)` (app.js) läuft in `aktualisiereSichtbarkeit()`; ausgeblendete Elemente tragen `data-verdeckt`, Namen ohne Platz die Klasse `.weg`. Prüfen im Browser: Überlappungen per `getBoundingClientRect` zählen; im ausgeblendeten Browser-Fenster zeichnet die Seite nicht neu (erst Screenshot auslösen).
+- **Instanz-Eingänge:** Der Client kennt nur den Punkt, an dem man nach einem Tod vor der Instanz steht (Map.Corpse). Portale sind serverseitig und stehen nicht in AreaTrigger. Neue Forever-Instanzen haben keinen Corpse-Punkt (-1, 0, 0); ihre Eingänge kommen aus Leatrix, NaowhForever und den Wowhead-Leitfäden (/way).
 - **Holzkarte (Foto):** Ein gekauftes Kunstwerk. Nur lokal, nie pushen und nie weitergeben (siehe CLAUDE.md und .gitignore).
 
 ## Bekannte Restfehler (offen)
-- Neue Raids Tiefengrabhügel und Hyjalgipfel: Namen aus der Blizzard-Ankündigung, im Client-Export (Build 1.60.1.71139) noch nicht enthalten; bei neuem Export prüfen.
+- Hyjalgipfel: Eingang laut Wowhead 89,0 / 32,0, laut NaowhForever 85,3 / 33,0 (130 m auseinander); auf der Karte „Lage ungefähr“, im Spiel prüfen.
+- Die Tiefengrabhügel: drei Eingänge (Hyjal, Winterspring, Schwarzschlundfeste); die Karte zeigt nur Hyjal.
+- 7 Geistheiler in alten Zonen kennt nur Wowhead (Liste im Prüfbericht); nicht übernommen, bis sie im Spiel bestätigt sind.

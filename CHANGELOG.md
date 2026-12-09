@@ -1,6 +1,8 @@
 # Changelog
 
 ## 09.12.2026
+- Schiffs- und Zeppelinlinien folgen den echten Fahrwegen aus dem Forever-Client (Hinweis des Nutzers: Menethil–Theramore lief durch den Mahlstrom). An Land und an der Küste ist es der Weg im Spiel (TaxiPathNode), über das Meer die rote Linie des Ladebildschirms (LoadingScreenTaxiSplines, neu in daten/roh/db2). Keine Linie läuft mehr durch den Mahlstrom: Abstand zum Zentrum jetzt mindestens 62 px, vorher 1 px. Die Schiffe ab Auberdine fahren, wie im Spiel, um Teldrassil herum. Ersetzt die Seewege vom 01.12. Kurvenglättung ohne Überschwingen an Häfen (`glatt()`). Bericht recherche/fahrwege_2026-12-09.md. Geprüft: Übersicht, Zoom 4, Zoom 14 (Menethil, Auberdine), Horde-Ansicht, A0-Druck. Cache-Version erhöht.
+- Beschluss: Kleinere Orte heißen wie im deutschen Forever-Client (z. B. Booty Bay); keine Suche mehr nach alten deutschen Namen.
 - Zonennamen kleiner Zonen früher sichtbar (Wunsch des Nutzers): Name, sobald die Zone auf dem Bildschirm 45 px breit ist (vorher 90); bei Platzmangel haben größere Zonen Vorrang (`ZONENNAME_PX`, Sortierung in `entzerre()`, app.js). Geprüft: Übersicht bei 1920 × 1080 zeigt 42 von 44 Zonennamen inkl. Shen'dralas (Alteracgebirge und Sengende Schlucht folgen beim ersten Zoomschritt), Zoom 4 alle 44, A0-Druck alle 44 ohne verdeckte Elemente, A4-Druck 34 von 44. Cache-Version erhöht.
 
 ## 07.12.2026

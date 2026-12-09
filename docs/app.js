@@ -283,12 +283,17 @@ function baueMarker() {
 
 /* ---------------- Linien ---------------- */
 function pfad(pts) { return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'); }
-/* Weiche Kurve durch alle Punkte (Catmull-Rom als kubische Bézier-Stücke) */
+/* Weiche Kurve durch alle Punkte (Catmull-Rom als kubische Bézier-Stücke). Die Stützpunkte liegen höchstens ein Drittel
+   des Abschnitts vom Punkt entfernt: Wo dichte Spielknoten am Anleger auf lange Ladebildschirm-Abschnitte treffen,
+   schwingt die Kurve sonst über (Zacken, Schleifen). */
 function glatt(p) {
+  const kappe = (x, y, max) => { const l = Math.hypot(x, y); return l > max ? [x * max / l, y * max / l] : [x, y]; };
   let d = `M${p[0][0]} ${p[0][1]}`;
   for (let i = 0; i < p.length - 1; i++) {
     const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], e = p[Math.min(i + 2, p.length - 1)];
-    d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`;
+    const max = Math.hypot(c[0] - b[0], c[1] - b[1]) / 3;
+    const t1 = kappe((c[0] - a[0]) / 6, (c[1] - a[1]) / 6, max), t2 = kappe((e[0] - b[0]) / 6, (e[1] - b[1]) / 6, max);
+    d += `C${(b[0] + t1[0]).toFixed(1)} ${(b[1] + t1[1]).toFixed(1)} ${(c[0] - t2[0]).toFixed(1)} ${(c[1] - t2[1]).toFixed(1)} ${c[0]} ${c[1]}`;
   }
   return d;
 }
@@ -306,7 +311,7 @@ function baueLinien() {
     const eb = l.art === 'portal' ? 'portale' : 'schiffe';
     if (!Z.ebenen.has(eb) || !sichtbarFuerFraktion(l.fraktion)) continue;
     let d;
-    if (l.linie.length > 2) d = glatt(l.linie);   // Seeweg mit Wegpunkten (werkzeuge/seewege.py)
+    if (l.linie.length > 2) d = glatt(l.linie);   // Fahrweg aus dem Client (baue_daten.py: setze_fahrwege)
     else {
       const [a, b] = l.linie, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
       d = `M${a[0]} ${a[1]}Q${mx - dy * 0.15} ${my + dx * 0.15} ${b[0]} ${b[1]}`;
@@ -994,7 +999,7 @@ window.addEventListener('afterprint', () => setTimeout(leereDruck, 0));
 window.wowDruck = { baueDruck, leereDruck };  // zum Prüfen der Druckseiten ohne Druckdialog
 
 /* ---------------- Start ---------------- */
-$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>Neue Raids: Dungeon- &amp; Raid-Atlas des Teams. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
+$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>${O.quellen.fahrwege ? esc(O.quellen.fahrwege) + '.<br>' : ''}Neue Raids: Dungeon- &amp; Raid-Atlas des Teams. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
 const v = leseHash();
 document.body.className = `design-${Z.design} fraktion-${Z.fraktion}`;
 markiereAktiv('#design-wahl', 'design', Z.design);

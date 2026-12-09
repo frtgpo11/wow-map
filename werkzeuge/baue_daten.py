@@ -98,6 +98,117 @@ def schwerpunkt(bild):
     return (sx / n / 100, sy / n / 67) if n else (0.5, 0.5)
 
 
+MAHLSTROM = (500.0, 335.0)   # Mitte des Mahlstroms in Azeroth-Pixeln (wie stil_holzkarte.py)
+
+
+def gegenlaeufig(a, b):
+    """True, wenn die Richtungen der Strecken a und b (je zwei Punkte) mehr als 90° auseinanderliegen. So entsteht
+    am Übergang Spielweg → Ladebildschirm-Linie kein spitzer Knick (z. B. Auberdine: Hafenausfahrt nach Südwesten,
+    Linie nach Nordwesten)."""
+    if len(a) < 2 or len(b) < 2:
+        return False
+    return (a[1][0] - a[0][0]) * (b[1][0] - b[0][0]) + (a[1][1] - a[0][1]) * (b[1][1] - b[0][1]) < 0
+
+
+def fahrabschnitte():
+    """Fahrwege der Schiffe und Zeppeline aus dem Forever-Client, je Abschnitt von Halt zu Halt.
+
+    TaxiPathNode: Weg im Spiel; Knoten mit Delay > 0 sind die Halte (liegen genau auf den Leatrix-Anlegern).
+    LoadingScreenTaxiSplines: die rote Linie des Ladebildschirms für die Fahrt zwischen den Kontinenten
+    (Bein k = k-ter Kontinentwechsel in Knotenreihenfolge; Locx/Locy 0..1 im Azeroth-Kartenraum, y von unten gezählt).
+    Die Ladebildschirm-Linie beginnt meist am Anleger. Beginnt sie erst draußen auf See, verbinden die Spielknoten
+    Anleger und Linie; sonst (oder wenn die Hafenausfahrt der Linie entgegenläuft) entfallen sie, damit kein Zickzack
+    entsteht."""
+    aus = set(ERG.get('transportwege', {}).get('nicht_genutzt', {}))
+    spl = {}
+    for r in rows('LoadingScreenTaxiSplines'):
+        spl[(r['PathID'], int(r['LegIndex']))] = [[round(float(r[f'Locx_{i}']) * W, 2), round((1 - float(r[f'Locy_{i}'])) * H, 2)]
+                                                  for i in range(10) if float(r[f'Locx_{i}']) or float(r[f'Locy_{i}'])]
+    knoten = {}
+    for p in rows('TaxiPathNode'):
+        knoten.setdefault(p['PathID'], []).append(p)
+    abschnitte = []
+    for pid, ns in knoten.items():
+        if pid in aus:
+            continue
+        ns.sort(key=lambda p: int(p['NodeIndex']))
+        n = len(ns)
+        pos = [welt_zu_az(p['ContinentID'], float(p['Loc_0']), float(p['Loc_1'])) if p['ContinentID'] in ('0', '1') else None
+               for p in ns]
+        halte = []
+        for i in range(n):
+            if int(ns[i]['Delay'] or 0) > 0 and pos[i] and not (halte and math.dist(pos[halte[-1]], pos[i]) < 1):
+                halte.append(i)
+        if len(halte) > 2 and math.dist(pos[halte[0]], pos[halte[-1]]) < 1:
+            halte.pop()                                   # Rundfahrt endet am ersten Halt
+        if len(halte) < 2:
+            continue
+        wechsel = [i for i in range(n) if ns[i]['ContinentID'] != ns[(i + 1) % n]['ContinentID']]
+        for nr, s in enumerate(halte):
+            t, laeufe, i = halte[(nr + 1) % len(halte)], [[pos[s]]], s
+            beine = []
+            while i != t:
+                j = (i + 1) % n
+                if i in wechsel:
+                    beine.append(wechsel.index(i))
+                    laeufe.append([])
+                if pos[j]:
+                    laeufe[-1].append(pos[j])
+                i = j
+            if not beine:
+                linie = laeufe[0]
+            elif len(beine) == 1 and (pid, beine[0]) in spl and laeufe[0] and laeufe[1]:
+                ab, an, sp = laeufe[0], laeufe[1], list(spl[(pid, beine[0])])
+                if math.dist(sp[0], ab[0]) < math.dist(sp[0], ab[-1]) or gegenlaeufig(ab[-2:], sp[:2]):
+                    ab, sp = ab[:1], sp[1:]               # Linie beginnt am Anleger
+                elif math.dist(sp[0], ab[-1]) < 8:
+                    sp = sp[1:]
+                if math.dist(sp[-1], an[-1]) < math.dist(sp[-1], an[0]) or gegenlaeufig(sp[-2:], an[:2]):
+                    an, sp = an[-1:], sp[:-1]             # Linie endet am Anleger
+                elif math.dist(sp[-1], an[0]) < 8:
+                    sp = sp[:-1]
+                linie = ab + sp + an
+            else:
+                continue
+            abschnitte.append({'pfad': pid, 'nr': nr, 'linie': linie, 'ladebildschirm': bool(beine)})
+    return abschnitte
+
+
+def bogen_abstand(a, b, punkt, n=60):
+    """Kleinster Abstand des Bogens a → b (wie app.js: Kontrollpunkt 15 % seitlich) zu einem Punkt."""
+    mx, my, dx, dy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0] - a[0], b[1] - a[1]
+    c = (mx - dy * 0.15, my + dx * 0.15)
+    return min(math.dist(((1 - f) ** 2 * a[0] + 2 * (1 - f) * f * c[0] + f * f * b[0],
+                          (1 - f) ** 2 * a[1] + 2 * (1 - f) * f * c[1] + f * f * b[1]), punkt) for f in (k / n for k in range(n + 1)))
+
+
+def setze_fahrwege(linien):
+    """Schiffs- und Zeppelinlinien folgen ihrem Fahrweg aus dem Client (fahrabschnitte). Hin- und Rückweg weichen
+    leicht ab; gezeichnet wird ein Abschnitt je Verbindung (ergaenzungen.json, transportwege.abschnitt; sonst der erste).
+    Linien ohne Fahrweg (Himmelsschneider zur Insel Zephras, deren Lage schematisch ist) bleiben Bögen und biegen
+    vom Mahlstrom weg."""
+    abschnitte, wahl = fahrabschnitte(), ERG.get('transportwege', {}).get('abschnitt', {})
+    for l in linien:
+        if l['art'] not in ('boot', 'zeppelin'):
+            continue
+        a, b = l['linie'][0], l['linie'][-1]
+        kand = []
+        for x in abschnitte:
+            v, z = x['linie'][0], x['linie'][-1]
+            d = min(math.dist(v, a) + math.dist(z, b), math.dist(v, b) + math.dist(z, a))
+            if d < 12:
+                kand.append((d, x))
+        if kand:
+            pfad = min(kand, key=lambda dx: dx[0])[1]['pfad']
+            eigene = [x for _, x in kand if x['pfad'] == pfad]
+            x = next((x for x in eigene if x['nr'] == wahl.get(pfad)), eigene[0])
+            l['linie'] = x['linie']
+            l['verlauf'] = (f"Forever-Client: Fahrweg (TaxiPathNode, Pfad {pfad})"
+                            + (', über das Meer die Route des Ladebildschirms (LoadingScreenTaxiSplines)' if x['ladebildschirm'] else ''))
+        elif len(l['linie']) == 2 and bogen_abstand(a, b, MAHLSTROM) < 80 and bogen_abstand(b, a, MAHLSTROM) > bogen_abstand(a, b, MAHLSTROM):
+            l['linie'] = [b, a]
+
+
 def main():
     q_client = f'Spielclient WoW Forever {BUILD} (deDE)'
     q_lx = LX['quelle']
@@ -268,6 +379,8 @@ def main():
                 O['reiselinien'].append({'art': 'portal', 'fraktion': r['fraktion'], 'linie': [r['pos'], ziel], 'name': r['name']})
         else:
             print('ohne Gegenstück:', r['name'], r['zone'])
+    setze_fahrwege(O['reiselinien'])
+    O['quellen']['fahrwege'] = f'Fahrwege der Schiffe und Zeppeline: Spielclient WoW Forever {BUILD} (Weg im Spiel, über das Meer die Route des Ladebildschirms)'
 
     # --- Geistheiler -------------------------------------------------------------------
     for e in LX['symbole']:
@@ -294,8 +407,10 @@ def main():
         O['gasthaeuser'].append(eintrag)
 
     O = deutsch(O)
-    # Seewege (werkzeuge/seewege.py): Schiffslinien, deren Bogen über Land liefe, folgen Wegpunkten über das Meer
+    # Seewege (werkzeuge/seewege.py): nur noch Rückfall für Schiffslinien ohne Fahrweg im Client
     for l in O['reiselinien']:
+        if l.get('verlauf'):
+            continue
         a = l['linie'][0]
         weg = ERG.get('seewege', {}).get(f"{l.get('name_client', l['name'])}@{round(a[0])},{round(a[1])}")
         if weg:

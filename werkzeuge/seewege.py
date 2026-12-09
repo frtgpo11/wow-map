@@ -1,5 +1,8 @@
 """Seewege für Schiffslinien, die als Bogen über Land laufen würden.
 
+Seit 09.12.2026 nur Rückfall: Alle Schiffslinien folgen ihrem Fahrweg aus dem Client (baue_daten.py, setze_fahrwege;
+Bericht recherche/fahrwege_2026-12-09.md). Nur für eine Linie ohne Fahrweg im Client wieder verwenden.
+
 Sucht auf der Wassermaske der Gemälde-Übersicht (docs/karten/design_gemaelde.webp) den kürzesten Weg über das Meer
 (Kosten steigen nahe der Küste, damit die Linie frei im Wasser liegt), vereinfacht ihn auf wenige Wegpunkte und
 schreibt sie nach daten/ergaenzungen.json, Feld "seewege" (Schlüssel: Liniename@Startpunkt). baue_daten.py setzt sie ein.

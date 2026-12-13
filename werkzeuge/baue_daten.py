@@ -412,12 +412,6 @@ def main():
         uid, x, y = g['zonenpos']
         O['geistheiler'].append({'pos': zone_zu_az(uid, x, y), 'zone': zonenname(uid), 'quelle': 'Wowhead Forever (NPC 6491), Stand 09.12.2026'})
 
-    # --- Schlachtfeld-Eingänge (ergaenzungen.json: Rüstmeister laut NaowhForever) -------------
-    O['schlachtfelder'] = []
-    for b in ERG.get('schlachtfelder', []):
-        uid, x, y = b['zonenpos']
-        O['schlachtfelder'].append({'name': b['name'], 'fraktion': b['fraktion'], 'pos': zone_zu_az(uid, x, y), 'zone': zonenname(uid)})
-
     # --- Gasthäuser (daten/ergaenzungen.json: Add-on NaowhForever + Wowhead Forever) ------
     O['gasthaeuser'] = []
     for g in ERG.get('gasthaeuser', []):

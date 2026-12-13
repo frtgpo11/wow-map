@@ -145,16 +145,6 @@
   "Zeppelin to Thunder Bluff, Mulgore": {"name": "Himmelsschneider nach Mulgore", "art_text": "Himmelsschneider (fliegendes Schiff)"}
  },
  "geistheiler_hinweis": "Geistheiler kommen aus Leatrix Maps; die stimmen mit Wowhead Forever (NPC 6491) auf wenige Meter überein (Prüfung 09.12.2026, recherche/lagepruefung_2026-12-09.md). Leatrix kennt die neuen Zonen nicht, deshalb stehen deren Geistheiler hier, Lage laut Wowhead Forever (Mittel der gesehenen Spawns, Rohdaten daten/roh/wowhead/geistheiler_6491.json). Sieben Wowhead-Punkte in alten Zonen fehlen bei Leatrix und sind nicht übernommen (offene Frage, im Spiel prüfen).",
- "schlachtfelder_hinweis": "Eingänge = Standort des Rüstmeisters der Fraktion laut Add-on NaowhForever (DungeonJournal/Data/Factions), Stand 13.12.2026; Lage daher ungefähr. Namen laut Client (Map).",
- "schlachtfelder": [
-  {"name": "Warsongschlucht", "fraktion": "allianz", "zonenpos": [1440, 61.5, 83.8]},
-  {"name": "Warsongschlucht", "fraktion": "horde", "zonenpos": [1413, 46.6, 8.4]},
-  {"name": "Arathibecken", "fraktion": "allianz", "zonenpos": [1417, 46, 45.2]},
-  {"name": "Arathibecken", "fraktion": "horde", "zonenpos": [1417, 73.4, 29.8]},
-  {"name": "Alteractal", "fraktion": "allianz", "zonenpos": [1416, 39.5, 81.5]},
-  {"name": "Alteractal", "fraktion": "horde", "zonenpos": [1416, 62.8, 59.5]},
-  {"name": "Darkspear-Inseln", "fraktion": "horde", "zonenpos": [1413, 65, 34.4]}
- ],
  "geistheiler": [
   {"zonenpos": [1435, 27.4, 59.6], "spawns": 1},
   {"zonenpos": [1433, 15.8, 56.4], "spawns": 1},

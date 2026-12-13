@@ -48,7 +48,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Abnahme: Nutzer und Mitbewohner gemeinsam. Copyshop-Probedruck erst ganz am Ende als eigene Etappe, danach weiterer Feinschliff.
 
 ## Beschlossen am 13.12.2026
-- Fehlendes ergänzt: Schlachtfeld-Eingänge als eigene Ebene mit Filter (Standard an, Lage ungefähr = Rüstmeister laut NaowhForever; Darkspear-Inseln nur Horde, für die Allianz gibt es keine Quelle), 27 bekannte Orte, 7 Geistheiler laut Wowhead. Burg Frostwolf und Dun Baldar fehlen (kein Gelände im Export).
+- Fehlendes ergänzt: 27 bekannte Orte, 7 Geistheiler laut Wowhead. Schlachtfelder kommen nicht auf die Karte (Nutzer). Burg Frostwolf und Dun Baldar fehlen (kein Gelände im Export).
 - Holzkarte ist nicht mehr anwählbar (veraltete Gravuren); Dateien und Renderer bleiben.
 - Zonenstufen ausgeblendet (Schalter `ZONENSTUFEN` in `docs/app.js`), solange sie nicht gegen Forever-Quellen geprüft sind.
 
@@ -145,6 +145,7 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [ ] Port-Punkte aus dem Add-on Magic Paths als eigene Ebene der Karte (PROJ-17). Spezifikation und Bau im Magic-Paths-Projekt (`C:\Daten\KI-System\ki-system\software\magic-paths-addon`), Beschluss dort 09.12.2026: Seite bleibt öffentlich; Olaf aktualisiert aus seiner SavedVariables-Datei per wiederkehrender Claude-Code-Aufgabe. Zuständig: Magic-Paths-Sitzung; Frist: offen. Für die Karte gilt: Punkte haben `karte` (UiMap) und `x`, `y` (0–1) wie im Spiel → `zone_zu_az(karte, x*100, y*100)`; die Aktualisierung committet nur ihre eigene Datendatei; vorher CLAUDE.md und TECHNIK.md dieses Projekts lesen.
 
 ## Offene Fragen
+- **Inseln (13.12.2026, grober Fehler):** Die Weltkarte im Forever-Client (neu gezeichnet) zeigt eine Inselgruppe oben in der Mitte und zwei Inseln südlich beiderseits des Mahlstroms. Unsere Karte hat diese nicht, und Zephras ist frei („schematisch“) gesetzt. Nötig: im Spiel auf der Azeroth-Weltkarte nachsehen, welche Insel welche ist; dann Zephras versetzen und Gemälde neu rendern. Zuständig für das Nachsehen: Nutzer.
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron. Seit 07.12.2026 am Zonennamen gekennzeichnet („eigene Karte · Lage schematisch“).
 - Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?

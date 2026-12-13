@@ -1,7 +1,7 @@
 # Changelog
 
 ## 13.12.2026
-- Ergänzt: Ebene „Schlachtfelder“ (7 Eingänge, abschaltbar), 27 bekannte Orte wie Tyrs Hand, Hearthglen und Karazhan (Lage aus dem Gelände des Clients) und 7 Geistheiler laut Wowhead Forever.
+- Ergänzt: 27 bekannte Orte wie Tyrs Hand, Hearthglen und Karazhan (Lage aus dem Gelände des Clients) und 7 Geistheiler laut Wowhead Forever. Die kurz eingebaute Schlachtfeld-Ebene ist auf Wunsch wieder entfernt.
 - Holzkarte aus der Designwahl genommen (Dateien bleiben) und Zonenstufen ausgeblendet, damit nichts Veraltetes oder Ungeprüftes zu sehen ist.
 - Neues Skript `werkzeuge/pruefe_fehlendes.py`: sucht, was der Forever-Client kennt und auf der Karte fehlt. Flugpunkte sind vollständig; offen sind Schlachtfelder, 7 Geistheiler und einige bekannte Orte.
 

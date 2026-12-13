@@ -57,6 +57,8 @@ const MED = {
   gasthaus: fr => med('gasthaus', RING[fr]),
 };
 
+const SYM_SCHLACHTFELD = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1b1610" stroke="#e0413a" stroke-width="2"/><path d="M7 7l10 10M17 7L7 17M6 15l3 3M18 15l-3 3" stroke="#f5ead0" stroke-width="2" stroke-linecap="round"/></svg>';
+
 /* ---------------- Ebenen ---------------- */
 const EBENEN = [
   { id: 'zonen', name: 'Zonen', sym: SYM.zone('#e8c45a') },
@@ -64,6 +66,7 @@ const EBENEN = [
   { id: 'siedlungen', name: 'Orte & Dörfer', sym: SYM.ort('#f5ead0'), hinweis: 'ab mittlerem Zoom' },
   { id: 'dungeons', name: 'Dungeons', sym: med('lfg-dungeon', RING.dungeon) },
   { id: 'raids', name: 'Raids', sym: med('lfg-raid', RING.raid) },
+  { id: 'schlachtfelder', name: 'Schlachtfelder', sym: SYM_SCHLACHTFELD },
   // Flugpunkte und -routen in der Farbe der gewählten Fraktion (Allianz blau, Horde rot)
   { id: 'flugpunkte', name: 'Flugpunkte', get sym() { return MED.flug(Z.fraktion); } },
   { id: 'flugrouten', name: 'Flugrouten', get sym() { return `<svg viewBox="0 0 24 24"><path d="M3 18C8 6 16 6 21 10" fill="none" stroke="${FARBE[Z.fraktion]}" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`; } },
@@ -76,7 +79,7 @@ const EBENEN = [
 const PRESETS = {
   uebersicht: ['zonen', 'hauptstaedte', 'eigene'],
   // Standard = Poster (Beschluss 30.11.2026): ohne Flugrouten, Geistheiler, kleine Orte, eigene Markierungen (zuschaltbar)
-  normal: ['zonen', 'hauptstaedte', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale'],
+  normal: ['zonen', 'hauptstaedte', 'dungeons', 'raids', 'schlachtfelder', 'flugpunkte', 'schiffe', 'portale'],
   reisen: ['zonen', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale', 'eigene'],
   alles: EBENEN.map(e => e.id),
 };
@@ -246,6 +249,9 @@ function baueMarker() {
   O.siedlungen.forEach(o => mk('ort' + (o.gross ? ' gross' : ''), o.pos, esc(o.name), 'siedlungen', { minS: o.gross ? 3.2 : 5.5 }));
   // Geistheiler
   O.geistheiler.forEach(g => mk('mk klein', g.pos, MED.geist(), 'geistheiler', { minS: 6, eintrag: { art: 'geist', name: 'Geistheiler', zone: g.zone, pos: g.pos, quelle: g.quelle } }));
+  // Schlachtfeld-Eingänge
+  (O.schlachtfelder || []).forEach(b => mk('mk', b.pos, SYM_SCHLACHTFELD + `<span class="nm">${esc(b.name)}</span>`, 'schlachtfelder',
+    { fraktion: b.fraktion, eintrag: { art: 'schlachtfeld', ...b }, nameAb: 3 }));
   // Gasthäuser (Name: Ort, in Hauptstädten und ohne Ort der Gastwirt)
   (O.gasthaeuser || []).forEach(g => mk('mk gasthaus', g.pos, MED.gasthaus(g.fraktion) + `<span class="nm">${esc(gasthausName(g))}</span>`, 'gasthaeuser',
     { fraktion: g.fraktion, eintrag: { art: 'gasthaus', ...g }, nameAb: 5, minS: 1.7 }));
@@ -453,7 +459,7 @@ function aktualisiereSichtbarkeit(druck = false, inv = invFuer(Z.s)) {   // druc
   for (const e of elemente) {
     let an = (e.ebene === 'komplex' ? (Z.ebenen.has('dungeons') || Z.ebenen.has('raids')) : Z.ebenen.has(e.ebene))
       && s >= e.minS && s <= e.maxS;
-    if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale' || e.ebene === 'gasthaeuser')) an = sichtbarFuerFraktion(e.fraktion);
+    if (an && e.fraktion && (e.ebene === 'flugpunkte' || e.ebene === 'schiffe' || e.ebene === 'portale' || e.ebene === 'gasthaeuser' || e.ebene === 'schlachtfelder')) an = sichtbarFuerFraktion(e.fraktion);
     e.el.style.display = an ? '' : 'none';
     if (an && e.nameAb) e.el.classList.toggle('ohne-name', !druck && s < e.nameAb);
     if (an && e.zoneB) an = e.zoneB * s > ZONENNAME_PX;  // Zonenname erst, wenn die Zone groß genug ist
@@ -603,6 +609,9 @@ function zeigeInfo(e) {
   } else if (e.art === 'gasthaus') {
     h += `<h4>${esc(e.ort && e.ort !== e.zone ? 'Gasthaus ' + e.ort : 'Gasthaus')}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">${esc(e.zone)} · ${fraktionName[e.fraktion]}</div><dl>` +
       zeile('Gastwirt', esc(e.name)) + '</dl>' + (e.unsicher ? `<div class="hinweis"><b>Noch zu prüfen:</b> ${esc(e.unsicher)}</div>` : '') + q(e.quelle);
+  } else if (e.art === 'schlachtfeld') {
+    h += `<h4>${esc(e.name)}</h4><div class="typ">Schlachtfeld-Eingang · ${esc(e.zone)} · ${fraktionName[e.fraktion]}</div>` +
+      '<div class="hinweis">Lage ungefähr: Standort des Rüstmeisters.</div>' + q('Add-on NaowhForever');
   } else if (e.art === 'geist') {
     h += `<h4>Geistheiler</h4><div class="typ">${esc(e.zone)}</div>` + q(e.quelle || O.quellen.leatrix);
   }
@@ -621,6 +630,7 @@ function anzahl(id) {
   const c = {
     zonen: O.zonen.length, hauptstaedte: O.hauptstaedte.length, siedlungen: O.siedlungen.length,
     dungeons: O.instanzen.filter(i => i.typ === 'dungeon').length, raids: O.instanzen.filter(i => i.typ === 'raid').length,
+    schlachtfelder: (O.schlachtfelder || []).filter(b => sichtbarFuerFraktion(b.fraktion)).length,
     flugpunkte: O.flugpunkte.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
     flugrouten: O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
     schiffe: O.reisen.filter(r => r.art !== 'portal' && sichtbarFuerFraktion(r.fraktion)).length,
@@ -683,6 +693,7 @@ function baueIndex() {
     (i.teile || []).forEach(t => INDEX.push({ typ: t.typ, name: t.name, info: i.name.replace(/^(Der|Das) /, 'im ').replace(/^Die /, 'in der ').replace(/^(?!im |in der )/, 'im '), pos: i.pos, s: 8, eintrag: { art: 'instanz', ...i }, ebene: t.typ === 'dungeon' ? 'dungeons' : 'raids' }));
   });
   O.flugpunkte.forEach(f => INDEX.push({ typ: 'flug', name: f.name, info: 'Flugpunkt · ' + fraktionName[f.fraktion], pos: f.pos, s: 8, eintrag: { art: 'flug', ...f }, ebene: 'flugpunkte', fraktion: f.fraktion }));
+  (O.schlachtfelder || []).forEach(b => INDEX.push({ typ: 'ort', name: b.name, info: 'Schlachtfeld · ' + b.zone, pos: b.pos, s: 6, fraktion: b.fraktion, eintrag: { art: 'schlachtfeld', ...b }, ebene: 'schlachtfelder' }));
   (O.gasthaeuser || []).forEach(g => INDEX.push({ typ: 'ort', name: g.name, info: 'Gastwirt · ' + gasthausName(g), pos: g.pos, s: 10, eintrag: { art: 'gasthaus', ...g }, ebene: 'gasthaeuser', fraktion: g.fraktion }));
   O.reisen.forEach(r => INDEX.push({ typ: 'reise', name: r.name, info: r.zone, pos: r.pos, s: 9, eintrag: { ...r, art2: r.art, art: 'reise' }, ebene: r.art === 'portal' ? 'portale' : 'schiffe', fraktion: r.fraktion }));
   // Angezeigt wird der Client-Name; „Stormwind“ und alte deutsche Namen (Eisenschmiede, Unterstadt …) bleiben suchbar

@@ -1,5 +1,9 @@
 # Changelog
 
+## 13.12.2026
+- Holzkarte aus der Designwahl genommen (Dateien bleiben) und Zonenstufen ausgeblendet, damit nichts Veraltetes oder Ungeprüftes zu sehen ist.
+- Neues Skript `werkzeuge/pruefe_fehlendes.py`: sucht, was der Forever-Client kennt und auf der Karte fehlt. Flugpunkte sind vollständig; offen sind Schlachtfelder, 7 Geistheiler und einige bekannte Orte.
+
 ## 09.12.2026
 - Mess-Add-on `werkzeuge/addon/WoWMapMessung` (Interface 16001): misst beim normalen Spielen die genaue Lage von Geistheilern (Gespräch als Geist, Ankunft am Friedhof nach dem Freilassen), Gastwirten, Flugmeistern (mit TaxiNodes-ID) und Instanz-Eingängen (letzte Außenposition vor dem Ladebildschirm, Name/MapID der Instanz) und speichert sie in `WoWMapMessungDB`. Jede Spiel-API gegen die Blizzard-Quelle des Forever-Clients 1.60.1.71346 geprüft. `pruefe_lage.py` liest die SavedVariables als stärkste Quelle „im Spiel gemessen“, meldet Abweichungen und gemessene Punkte ohne Gegenstück und nimmt bestätigte Punkte aus „Im Spiel nachsehen“. Test ohne Spiel: `werkzeuge/addon/teste_wowmapmessung.py` (Lua 5.1 mit nachgebauter Spiel-API, alle Fälle bestanden). Test im Spiel steht aus.
 - Meeresnamen wie im Client (Beschluss des Nutzers): „Das große Meer“, „Das verhüllte Meer“, „Das Verbotene Meer“, „Die südlichen Meere“. Die Schrift „Der Mahlstrom“ entfällt, der Wirbel bleibt (der Client zeigt ihn nur als Zeichnung). Im Design Gemälde sofort, in der Holzkarte erst beim nächsten Neurendern (Raster bleibt auf Stand 6846bc7).

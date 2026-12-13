@@ -59,7 +59,7 @@ const MED = {
 
 /* ---------------- Ebenen ---------------- */
 const EBENEN = [
-  { id: 'zonen', name: 'Zonen & Stufen', sym: SYM.zone('#e8c45a') },
+  { id: 'zonen', name: 'Zonen', sym: SYM.zone('#e8c45a') },
   { id: 'hauptstaedte', name: 'Hauptstädte', get sym() { return med(Z.fraktion === 'horde' ? 'stadt-orgrimmar' : 'stadt-sturmwind', RING[Z.fraktion]); } },
   { id: 'siedlungen', name: 'Orte & Dörfer', sym: SYM.ort('#f5ead0'), hinweis: 'ab mittlerem Zoom' },
   { id: 'dungeons', name: 'Dungeons', sym: med('lfg-dungeon', RING.dungeon) },
@@ -84,7 +84,8 @@ const PRESETS = {
 /* ---------------- Zustand ---------------- */
 /* Wählbare Designs. Beschluss 30.11.2026: vorerst nur Gemälde; die übrigen (ingame, holz, pergament, nacht, holzfoto)
    bleiben im Code und in den Dateien, sind aber samt Knöpfen ausgeblendet. Zum Wiedereinblenden hier eintragen. */
-const DESIGNS_AKTIV = ['gemaelde', 'holzkarte'];   // holzkarte: seit 01.12.2026 (werkzeuge/stil_holzkarte.py)
+const DESIGNS_AKTIV = ['gemaelde'];   // 'holzkarte' seit 13.12.2026 ausgeblendet (veraltete Gravuren); Dateien bleiben (werkzeuge/stil_holzkarte.py)
+const ZONENSTUFEN = false;   // 13.12.2026 ausgeblendet, bis gegen Forever-Quellen geprüft
 const Z = { s: 1, tx: 0, ty: 0, design: DESIGNS_AKTIV[0], fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
 const MARK = { liste: [], geteilt: [] };   // eigene (gespeichert) und per Link geteilte Markierungen
 let elemente = [];   // {el, ebene, fraktion, minS, maxS, eintrag}
@@ -273,7 +274,7 @@ function baueMarker() {
     { eintrag: { art: 'geteilt', i } }));
   // Zonen-Beschriftung
   O.zonen.forEach(z => {
-    const st = z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
+    const st = ZONENSTUFEN && z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
     const e = mk('zl', z.label, `<div class="zn">${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>${z.schematisch ? '<div class="zs zh">eigene Karte · Lage schematisch</div>' : ''}`, 'zonen',
       { eintrag: { art: 'zone', ...z }, maxS: 18 });
     e.zone = z;
@@ -571,10 +572,10 @@ function zeigeInfo(e) {
   const q = t => t ? `<div class="q">Quelle: ${esc(t)}</div>` : '';
   if (e.art === 'zone') {
     h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">Zone</div><dl>` +
-      zeile('Stufe', e.stufe ? stufeTxt(e.stufe) : '–') + zeile('Gebiet', fraktionName[e.fraktion]) + zeile('Angeln ab', e.angeln) + '</dl>' +
-      (e.stufe_hinweis ? `<div class="hinweis"><b>Zur Stufe:</b> ${esc(e.stufe_hinweis)}</div>` : '') +
+      (ZONENSTUFEN ? zeile('Stufe', e.stufe ? stufeTxt(e.stufe) : '–') : '') + zeile('Gebiet', fraktionName[e.fraktion]) + zeile('Angeln ab', e.angeln) + '</dl>' +
+      (ZONENSTUFEN && e.stufe_hinweis ? `<div class="hinweis"><b>Zur Stufe:</b> ${esc(e.stufe_hinweis)}</div>` : '') +
       (e.schematisch ? '<div class="hinweis">Liegt auf einer eigenen Karte. Die Lage hier ist schematisch.</div>' : '') +
-      `<div class="hinweis"><button class="knopf-zoom">Hineinzoomen</button></div>` + q(O.quellen.leatrix + ' (Stufen) · ' + O.quellen.client);
+      `<div class="hinweis"><button class="knopf-zoom">Hineinzoomen</button></div>` + q((ZONENSTUFEN ? O.quellen.leatrix + ' (Stufen) · ' : '') + O.quellen.client);
   } else if (e.art === 'instanz') {
     const typ = { dungeon: 'Dungeon', raid: 'Schlachtzug', komplex: 'Instanzkomplex' }[e.typ];
     h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}${e.status ? `<span class="marke warn">${esc(e.status)}</span>` : ''}</h4><div class="typ">${typ}${e.zone ? ' · ' + esc(e.zone) : ''}</div><dl>` +
@@ -672,7 +673,7 @@ const TYPEN = [['alle', 'Alle'], ['eigen', 'Eigene'], ['zone', 'Zonen'], ['ort',
 let suchTyp = 'alle';
 const INDEX = [];
 function baueIndex() {
-  O.zonen.forEach(z => INDEX.push({ typ: 'zone', name: z.name, info: z.stufe ? 'Stufe ' + stufeTxt(z.stufe) : 'Zone', pos: z.label, s: 5, eintrag: { art: 'zone', ...z }, ebene: 'zonen' }));
+  O.zonen.forEach(z => INDEX.push({ typ: 'zone', name: z.name, info: ZONENSTUFEN && z.stufe ? 'Stufe ' + stufeTxt(z.stufe) : 'Zone', pos: z.label, s: 5, eintrag: { art: 'zone', ...z }, ebene: 'zonen' }));
   O.hauptstaedte.forEach(h => INDEX.push({ typ: 'ort', name: h.name, info: 'Hauptstadt', pos: h.pos, s: 12, eintrag: { art: 'stadt', ...h }, ebene: 'hauptstaedte' }));
   O.siedlungen.forEach(o => INDEX.push({ typ: 'ort', name: o.name, info: 'Ort', pos: o.pos, s: 9, ebene: 'siedlungen' }));
   O.instanzen.forEach(i => {

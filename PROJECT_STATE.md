@@ -47,6 +47,10 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - Sichtbare Designfehler (überlappende Beschriftungen, Restfehler) werden in dieser Etappe behoben.
 - Abnahme: Nutzer und Mitbewohner gemeinsam. Copyshop-Probedruck erst ganz am Ende als eigene Etappe, danach weiterer Feinschliff.
 
+## Beschlossen am 13.12.2026
+- Holzkarte ist nicht mehr anwählbar (veraltete Gravuren); Dateien und Renderer bleiben.
+- Zonenstufen ausgeblendet (Schalter `ZONENSTUFEN` in `docs/app.js`), solange sie nicht gegen Forever-Quellen geprüft sind.
+
 ## Nächste Etappe (Beschluss 01.12.2026)
 - Gemälde-Poster sieht laut Nutzer gut aus; Rest dort nur Feinschliff.
 - **Größte Priorität jetzt:** eine Karte genau im Stil der gekauften Holzkarte, aber für WoW Forever (gerade, maßstabsgetreu, Forever-Geografie, nur Forever-Kontinente). Ästhetik geht vor Routen/Icons; Icons sind erst einmal zweitrangig.
@@ -120,7 +124,6 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Gasthäuser (01.12.2026): 54 Gasthäuser der offenen Welt auf der Karte (22 Allianz, 22 Horde, 10 neutral), Daten in daten/ergaenzungen.json (`gasthaeuser`), Quelle Add-on NaowhForever 1.6.1 + Wowhead Forever (Gastwirt-Filter, 61 NPCs). Forever-neu laut Wowhead: Hyjal (3), Flusslande (3), Insel Zephras (2), Shen'dralas, Azshara (Talrendisspitze).
 - [x] Ebene „Gasthäuser“ im Viewer (01.12.2026): Ruhestein-Symbol aus dem Client im Fraktionsring, Standard aus, ab Zoom 1,7, Namen ab Zoom 5 (Ort, in Hauptstädten der Gastwirt); Infotafel mit Gastwirt und Quelle; suchbar.
 - [x] Unsichere Fälle geprüft (01.12.2026, Subagenten): Barackenmeister Harlan bestätigt (Titel Gastwirt, nur Allianz). Nicht auf der Karte (`nicht_auf_karte` mit Grund): Amisi Azurblick u. a. (nur in der Instanz Dalaran), Kurll (Händler für Essen & Trinken), Agriel Firebrew (Kneipe „The Drunken Dwarf“, kein Gastwirt), Jessica Chambers (laut Wowhead-Kommentar in Forever noch keine Gastwirtin).
-- [ ] Optional im Spiel nachsehen: Jessica Chambers in der Kapelle des Hoffnungslichts (Gastwirtin ja/nein); Ruhestein-Bindung bei Harlan (Flusslande).
 - [x] Holz-, Pergament-, Nachtdesign in 8-facher Auflösung (Kacheln, nachgeladen beim Zoomen/Drucken), eingebrannte Client-Beschriftung aus der Gravur entfernt
 - [x] Design „Gemälde“ (30.11.2026): echtes Forever-Gelände aus den Minimap-Kacheln, gemaltes Meer, Mahlstrom-Wirbel, Relief – eigener Stil in Richtung warcraftmaps.com, keine fremde Grafik
 - [x] Design „Holzkarte (Foto)“ nur lokal (30.11.2026): 7 Fotos ausgerichtet und gestapelt (Spiegelungen weg), entzerrt, per Ankerpunkten auf die Spielkarte verformt; Knopf erscheint nur, wenn die Bilder lokal vorhanden sind
@@ -138,11 +141,10 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - [x] Beschriftungen, die sich überlappen, entzerren (01.12.2026, für Gemälde)
 - [x] Eingänge der neuen Raids (09.12.2026): Die Tiefengrabhügel Hyjal 70,0 / 62,0 (Wowhead-Leitfaden und NaowhForever einig), Hyjalgipfel Hyjal 89,0 / 32,0 (Wowhead). Namen im Client-Build 71346 bestätigt (Map 3052 „Die Tiefengrabhügel“, 2981 „Hyjalgipfel“).
 - [x] Lageprüfung aller Kartenpunkte mit Prüfskript `werkzeuge/pruefe_lage.py` (09.12.2026, Bericht `recherche/lagepruefung_2026-12-09.md`).
-- [ ] Im Spiel nachsehen (Liste im Prüfbericht): Eingang Hyjalgipfel (Wowhead 89,0 / 32,0 oder NaowhForever 85,3 / 33,0), 7 Geistheiler in alten Zonen, die nur Wowhead kennt, 6 Gasthäuser mit nur einer Quelle. Wer: offen. Hilfe seit 09.12.2026: Das Mess-Add-on WoWMapMessung misst diese Punkte beim Vorbeikommen; danach `pruefe_lage.py` laufen lassen.
-- [ ] Mess-Add-on WoWMapMessung im Spiel testen: lädt ohne Fehler, eine Testmessung steht in der SavedVariables-Datei, `pruefe_lage.py` zeigt sie im Bericht. Zuständig: Nutzer (Kopieren in den AddOns-Ordner nach Rückfrage).
 - [ ] Port-Punkte aus dem Add-on Magic Paths als eigene Ebene der Karte (PROJ-17). Spezifikation und Bau im Magic-Paths-Projekt (`C:\Daten\KI-System\ki-system\software\magic-paths-addon`), Beschluss dort 09.12.2026: Seite bleibt öffentlich; Olaf aktualisiert aus seiner SavedVariables-Datei per wiederkehrender Claude-Code-Aufgabe. Zuständig: Magic-Paths-Sitzung; Frist: offen. Für die Karte gilt: Punkte haben `karte` (UiMap) und `x`, `y` (0–1) wie im Spiel → `zone_zu_az(karte, x*100, y*100)`; die Aktualisierung committet nur ihre eigene Datendatei; vorher CLAUDE.md und TECHNIK.md dieses Projekts lesen.
 
 ## Offene Fragen
+- Fehlendes (13.12.2026, `werkzeuge/pruefe_fehlendes.py`): Schlachtfeld-Eingänge (Warsongschlucht, Alteractal, Darkspear-Inseln), 7 Geistheiler, die nur Wowhead kennt, und bekannte Orte wie Tyrs Hand, Hearthglen oder Burg Stromgarde stehen nicht auf der Karte. Ergänzen? (Frage an den Nutzer)
 - Ahn'Qiraj: Termin offen. Stand 28.11.2026 im Client, aber nicht spielbar; auf der Karte grau als „noch nicht verfügbar“. Bei Ankündigung freischalten.
 - Insel Zephras liegt auf eigener Weltkarte; auf unserer Karte schematisch westlich von Lordaeron. Seit 07.12.2026 am Zonennamen gekennzeichnet („eigene Karte · Lage schematisch“).
 - Hafen von Sturmwind (07.12.2026): Der Ortsname liegt im Stadtgebiet und wird in jeder Zoomstufe vom Sturmwind-Symbol verdeckt (per Suche erreichbar). Ortsnamen ausweichen lassen oder kleineres Stadtsymbol im tiefen Zoom?
@@ -158,4 +160,5 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 - 09.12.2026: Mess-Add-on für eine Lage „wie im Spiel gemessen“: zeichnet beim Spielen die genaue Position auf (Geistheiler, Gastwirte, Flugmeister, Instanz-Eingänge); `pruefe_lage.py` liest es als stärkste Quelle. Nur so lassen sich Punkte prüfen, die nicht in den Client-Dateien stehen. **Umgesetzt 09.12.2026:** `werkzeuge/addon/WoWMapMessung`, Auswertung in `pruefe_lage.py` (TECHNIK.md, Abschnitt „Lageprüfung“). Test im Spiel durch den Nutzer steht aus.
 
 ## Zurückgestellt
+- 13.12.2026: Nachmessen der unbestätigten Punkte im Spiel (auch mit dem Mess-Add-on) wird nicht gemacht (Nutzer). Kein Stand-/Spielstand-Hinweis zusätzlich auf der Karte (Nutzer).
 - Reiseplaner A→B (nur falls wenig Aufwand).

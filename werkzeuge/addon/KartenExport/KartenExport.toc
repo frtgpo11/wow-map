@@ -1,0 +1,5 @@
+## Interface: 16001
+## Title: KartenExport
+## Notes: Schreibt alle Karten des Clients in die SavedVariables (/kartenexport)
+## SavedVariables: KartenExportDB
+KartenExport.lua

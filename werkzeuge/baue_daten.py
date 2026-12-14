@@ -368,6 +368,11 @@ def main():
         linie = [linie[i] for i in range(0, len(linie), 3)] + linie[-1:]  # ausdünnen
         O['flugrouten'].append({'von': int(a), 'nach': int(b), 'fraktion': fr, 'linie': linie})
 
+    # Ergänzte Flugpunkte (Beleg: ERG['flugpunkte_hinweis']) – nach den Routen, damit keine Linien entstehen
+    for g in ERG.get('flugpunkte', []):
+        tid = str(g['taxi'])
+        O['flugpunkte'].append({'name': tn_name[tid], 'fraktion': g['fraktion'], 'pos': knoten[tid], 'taxi': g['taxi']})
+
     # --- Schiffe, Zeppeline, Bahn, Portale -----------------------------------------------
     art = lambda n: 'zeppelin' if n.startswith('Zeppelin') else 'bahn' if n.startswith('Bahn') else 'portal' if n.startswith('Portal') else 'boot'
     for e in LX['symbole']:

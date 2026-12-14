@@ -1,6 +1,8 @@
 {
  "stand": "09.12.2026",
  "neue_zonen": [2482, 2521, 2548, 2652],
+ "flugpunkte_hinweis": "Flugpunkte, die Leatrix Maps nicht führt, belegt durch den Spiel-Export (KartenExport, Build 1.60.1.71427, 14.12.2026). Name und Lage aus TaxiNodes, ohne Flugrouten, weil der Export keine Verbindungen liefert.",
+ "flugpunkte": [{"taxi": 62, "fraktion": "allianz"}, {"taxi": 63, "fraktion": "horde"}, {"taxi": 84, "fraktion": "neutral"}, {"taxi": 85, "fraktion": "neutral"}, {"taxi": 86, "fraktion": "neutral"}, {"taxi": 87, "fraktion": "neutral"}],
  "zonen_stufen": {"2482": {"stufe": [55, 60], "hinweis": "Blizzard nennt keine Stufe. 55–60 laut Gruppensuche des Forever-Clients (GroupFinderActivity), Stand 01.12.2026."}, "2548": {"hinweis": "Laut Blizzard ungefähr Stufe 35 bis 45 (über 150 neue Quests)."}, "2652": {"stufe": [38, 45], "hinweis": "Keine offizielle Angabe (weder Blizzard noch Gruppensuche). Geschätzt aus den Gegnerstufen im Spiel: meist 41–43, Elite 45, einzelne ab 37 (Bind on Forever, Stand 01.12.2026)."}},
  "hauptstaedte": {"1453": "allianz", "1455": "allianz", "1457": "allianz", "1454": "horde", "1456": "horde", "1458": "horde"},
  "instanzen_hinweis": "Auswahl = Dungeonbrowser (LFGDungeons) des Forever-Clients + Dungeon- & Raid-Atlas. Raids nur laut Blizzard-Raidübersicht (09.12.2026: Die Tiefengrabhügel, Hyjalgipfel, Onyxias Hort); Raids nur im Client (Geschmolzener Kern, Pechschwingenhort, Zul'Gurub, Ahn'Qiraj, Naxxramas) sind nicht enthalten. Stufen der Dungeons aus der Gruppensuche des Clients (GroupFinderActivity).",

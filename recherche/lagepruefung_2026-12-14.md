@@ -5,7 +5,7 @@ Erzeugt von `werkzeuge/pruefe_lage.py`. Daten aus Client-Build 1.60.1.71346. **N
 | Ebene | geprüft gegen | Punkte | stimmen | Bemerkung |
 | --- | --- | ---: | ---: | --- |
 | Im Spiel gemessen | Add-on WoWMapMessung | 0 | 0 | noch keine Messungen (WoWMapMessung.lua in WTF\Account\*\SavedVariables fehlt) |
-| Flugpunkte | Client (TaxiNodes) | 65 | 65 | Median 1 m, höchstens 4 m |
+| Flugpunkte | Client (TaxiNodes) | 71 | 71 | Median 1 m, höchstens 4 m |
 | Dungeons/Raids | Client (Map.Corpse) | 22 | 21 | Schwelle 350 m |
 | Dungeons/Raids | Add-on NaowhForever | 32 | 29 | Schwelle 150 m |
 | Geistheiler | Wowhead Forever (Stand 09.12.2026) | 110 | 110 | Median 2 m; 0 Wowhead-Punkte fehlen auf der Karte |

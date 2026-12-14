@@ -10,15 +10,6 @@ Nicht prüfbar (das Spiel liefert keine Position): Lage der Orte, Instanz-Eingä
 
 - Karte „Darkspear-Inseln“ (2524, Typ 6, unter Kalimdor)
 
-## Flugpunkte (6)
-
-- fehlt: Nighthaven, Moonglade (Nr. 62, allianz) [248.4, 157.0]
-- fehlt: Nighthaven, Moonglade (Nr. 63, horde) [248.5, 157.1]
-- fehlt: Pestwaldturm, östliche Pestländer (Nr. 84, neutral) [799.4, 154.6]
-- fehlt: Nordpassturm, östliche Pestländer (Nr. 85, neutral) [827.1, 152.1]
-- fehlt: Ostwallturm, östliche Pestländer (Nr. 86, neutral) [837.3, 165.8]
-- fehlt: Turm der Kronenwache, östliche Pestländer (Nr. 87, neutral) [813.0, 180.2]
-
 ## Hinweis: Client schreibt selbst uneinheitlich (18)
 
 - Bloodhoof (so in AreaPOI)

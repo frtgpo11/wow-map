@@ -1,6 +1,8 @@
 # Changelog
 
 ## 14.12.2026
+- Ergänzt: 6 Flugpunkte laut Spiel-Export (Nighthaven für Allianz und Horde, vier Türme in den östlichen Pestländern), ohne Flugrouten. Die Darkspear-Inseln fehlen weiter: keine Lage auf der Weltkarte.
+- Ablauf des Spiel-Abgleichs in `TECHNIK.md` beschrieben, Add-on `KartenExport` liegt jetzt unter `werkzeuge/addon/`.
 - Hauptstadt-Symbole sitzen auf den Stadtmarken der Weltkarte im Spiel (AreaPOI) statt in der Mitte der Stadtkarte; Sturmwind rückt 762 m nach Südosten, die anderen bis 425 m.
 - Abgleich mit dem Spielclient (Build 1.60.1.71427): eigenes Export-Add-on `KartenExport` (`/kartenexport`, liegt nur im AddOns-Ordner) und Skript `werkzeuge/pruefe_export.py`, Ergebnis in `karten-pruefung.md`. Zonen, Kontinente und Flugpunkte passen.
 

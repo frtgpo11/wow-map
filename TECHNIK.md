@@ -132,6 +132,19 @@ Der Speicherbedarf liegt bei etwa 53 MB für `docs/karten` (Stufen 8 und 16). St
   - Auswertung in `pruefe_lage.py` (`MESSUNG`, alle Konten): Messungen unter 50 m werden gebündelt und zugeordnet – Flugmeister über die TaxiNodes-ID, Gastwirt über die NPC-ID, Instanz über die MapID (`MAP_ZU`, Map.csv; Teil-Instanzen zählen für ihr Kartensymbol), Geistheiler/Friedhof über den nächsten Kartenpunkt bis `ZUORDNUNG` (200 m). Schwellen wie oben, Instanz-Eingänge 150 m. Was im Spiel stimmt, steht in `BESTAETIGT`: Abweichungen anderer Quellen gelten dort als „im Spiel bestätigt“, bestätigte Punkte fallen aus „Im Spiel nachsehen“, ein bestätigtes „Lage ungefähr“ erscheint als Aufgabe unter „Offen“. Gemessene Punkte ohne Gegenstück und Abweichungen über der Schwelle stehen unter „Offen“.
   - Test ohne Spiel: `python werkzeuge/addon/teste_wowmapmessung.py` (braucht `pip install lupa`): Add-on in Lua 5.1 mit nachgebauter Spiel-API, dann Auswertung über `pruefe_lage.py --messung … --bericht …` in einen Temp-Ordner (der echte Bericht bleibt unberührt).
 
+## Abgleich mit dem laufenden Spiel (`KartenExport` + `werkzeuge/pruefe_export.py`, seit 14.12.2026)
+Nach jedem Patch wiederholen. Der Nutzer läuft dabei nicht herum, er loggt sich nur ein.
+
+1. Add-on bereitstellen (macht Claude): Ordner `werkzeuge/addon/KartenExport` nach `D:\Spiele\World of Warcraft\_forever_\Interface\AddOns\` kopieren. `## Interface:` in der `.toc` an eine aktuelle Forever-`.toc` in diesem Ordner angleichen. War der Ordner neu, muss das Spiel neu gestartet werden.
+2. Im Spiel (macht der Nutzer): in der AddOn-Liste der Charakterauswahl `KartenExport` aktivieren, einloggen, `/kartenexport`, danach `/reload`. Im Chat steht die Zahl der Karten und Gebiete.
+3. `python werkzeuge/pruefe_export.py` (nimmt die neueste `WTF\Account\*\SavedVariables\KartenExport.lua`) → `karten-pruefung.md`, nur Abweichungen. Erst dem Nutzer zeigen, dann korrigieren.
+4. Danach `KartenExport` in der AddOn-Liste wieder deaktivieren (Nutzer).
+
+- Geprüft werden Kontinente, Zonen, Hauptstädte, Flugpunkte und Namen. Für Orte, Instanz-Eingänge und Anleger liefert das Spiel so keine Position.
+- Der Bericht nennt Spiel-Build und Build der Kartendaten. Bei neuem Build auch `daten/roh/db2` erneuern (siehe `PROJECT_STATE.md`), sonst bleiben die Kartendaten alt.
+- Flugpunkte, die Leatrix nicht führt: `flugpunkte` in `ergaenzungen.json` (TaxiNodes-ID + Fraktion laut Export), ohne Flugrouten.
+- Die Darkspear-Inseln (UiMap 2524) stehen dauerhaft im Bericht: eigene Spielwelt (2997), der Client liefert keine Lage auf der Weltkarte.
+
 ## Bekannte Fallen
 - Holzkarten-Foto: Kleine Flicken (Gravur-Reste) nicht mit fernem Meer + KI füllen (harte Rechteckkanten, graue Unschärfe), sondern mit `nachbar_fuellen.py` echte Nachbarfläche klonen; bei großen Flicken die Quelle von Hand vorgeben (`x0,y0,x1,y1@dx,dy`), sonst greift die Automatik Schrift oder Wappen. Abgelesene Koordinaten aus verkleinerten Ansichten immer mit Raster prüfen (Abweichungen bis 150 px).
 - ComfyUI (Comfy Desktop, PyTorch ROCm 7.14) auf der RX 9060 XT: jede fp32-GPU-Rechnung (GEMM, Faltung, Attention) stürzt mit 0xC0000005 ab – auch mit Treiber 26.11.2 und PyTorch 2.11/2.12; fp16/bf16 laufen. Darum ComfyUI nicht aus der App, sondern über `werkzeuge/comfy_start_amd.py --port 8189 --bf16-unet --bf16-vae --bf16-text-enc …` starten (leitet fp32 auf bf16 um). Kartenausschnitte entfernen: erst `meer_fuellen.py` (echte Meeresstücke), dann `comfy_inpaint.py --denoise 0.5`; reines Inpainting (Stärke 1,0) malt Inselchen und Kritzelschrift.

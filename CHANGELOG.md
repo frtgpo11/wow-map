@@ -1,5 +1,9 @@
 # Changelog
 
+## 14.12.2026
+- Hauptstadt-Symbole sitzen auf den Stadtmarken der Weltkarte im Spiel (AreaPOI) statt in der Mitte der Stadtkarte; Sturmwind rückt 762 m nach Südosten, die anderen bis 425 m.
+- Abgleich mit dem Spielclient (Build 1.60.1.71427): eigenes Export-Add-on `KartenExport` (`/kartenexport`, liegt nur im AddOns-Ordner) und Skript `werkzeuge/pruefe_export.py`, Ergebnis in `karten-pruefung.md`. Zonen, Kontinente und Flugpunkte passen.
+
 ## 13.12.2026
 - Ergänzt: 27 bekannte Orte wie Tyrs Hand, Hearthglen und Karazhan (Lage aus dem Gelände des Clients) und 7 Geistheiler laut Wowhead Forever. Die kurz eingebaute Schlachtfeld-Ebene ist auf Wunsch wieder entfernt.
 - Holzkarte aus der Designwahl genommen (Dateien bleiben) und Zonenstufen ausgeblendet, damit nichts Veraltetes oder Ungeprüftes zu sehen ist.

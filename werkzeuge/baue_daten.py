@@ -248,11 +248,14 @@ def main():
                            'neu': z['id'] in ERG['neue_zonen'], 'schematisch': z.get('schematisch', False)})
 
     # --- Hauptstädte -----------------------------------------------------------
+    # Symbol auf der Stadtmarke der Weltkarte im Spiel (AreaPOI Icon 5), nicht in der Mitte der Stadtkarte
+    marken = {p['Name_lang']: welt_zu_az(p['ContinentID'], float(p['Pos_0']), float(p['Pos_1']))
+              for p in rows('AreaPOI') if p['Icon'] == '5'}
     for s in K['staedte']:
         r = s['rect']
         fr = ERG['hauptstaedte'][str(s['id'])]
         O['hauptstaedte'].append({'id': s['id'], 'name': s['name'], 'fraktion': fr,
-                                  'pos': [round(r[0] + r[2] / 2, 2), round(r[1] + r[3] / 2, 2)], 'bild': s['bild'], 'rect': r})
+                                  'pos': marken[s.get('name_client', s['name'])], 'bild': s['bild'], 'rect': r})
 
     # --- Siedlungen (AreaPOI: 4 = Ort, 6 = Dorf; 5 = Hauptstadt wird oben behandelt) ---
     for p in rows('AreaPOI'):

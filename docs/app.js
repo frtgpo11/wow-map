@@ -31,6 +31,9 @@ const FARBE = { allianz: '#4f8ff7', horde: '#e0413a', neutral: '#e8c45a', beide:
    Dungeons/Raids zeigen ihr Bild aus der Dungeonsuche; Forever-eigene Instanzen ohne Client-Bild das allgemeine. */
 const RING = { allianz: '#4f8ff7', horde: '#e0413a', neutral: '#e8c45a', beide: '#e8c45a', dungeon: '#e5c060', raid: '#ff7a2a',
   boot: '#e8eef5', zeppelin: '#ffb36b', bahn: '#e8eef5', portal: '#c27cff', geist: '#cfefff' };
+const FZ = { allianz: '<img class="fz" src="bilder/allianz.png" alt="" draggable="false">', horde: '<img class="fz" src="bilder/horde.png" alt="" draggable="false">' };
+FZ.neutral = FZ.allianz + FZ.horde;
+const fzIcon = fr => fr === 'allianz' ? FZ.allianz : fr === 'horde' ? FZ.horde : (fr ? FZ.neutral : '');
 const BILD = n => `bilder/symbole/${n}.webp`;
 const med = (bild, ring, cls = '') => `<img class="med ${cls}" style="--ring:${ring}" src="${BILD(bild)}" alt="" draggable="false">`;
 const LFG = { 'Ragefireabgrund': 'ragefirechasm', 'Die Todesminen': 'deadmines', 'Die Höhlen des Wehklagens': 'wailingcaverns',
@@ -275,7 +278,7 @@ function baueMarker() {
   // Zonen-Beschriftung
   O.zonen.forEach(z => {
     const st = ZONENSTUFEN && z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
-    const e = mk('zl', z.label, `<div class="zn">${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>${z.schematisch ? '<div class="zs zh">eigene Karte · Lage schematisch</div>' : ''}`, 'zonen',
+    const e = mk('zl', z.label, `<div class="zn">${fzIcon(z.fraktion)}${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>${z.schematisch ? '<div class="zs zh">eigene Karte · Lage schematisch</div>' : ''}`, 'zonen',
       { eintrag: { art: 'zone', ...z }, maxS: 18 });
     e.zone = z;
     e.zoneB = K.zonen.find(k => k.id === z.id).rect[2];

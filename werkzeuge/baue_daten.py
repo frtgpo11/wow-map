@@ -229,6 +229,64 @@ def setze_fahrwege(linien):
             l['linie'] = [b, a]
 
 
+def insel_huellen():
+    """Je Spalte (Karten-Pixel) die oberste und unterste deckende Stelle der schematisch gesetzten Zonen (Insel Zephras)."""
+    from PIL import Image
+    huellen = []
+    for z in K['zonen']:
+        if not z.get('schematisch'):
+            continue
+        im = Image.open(os.path.join(PROJ, 'docs', z['bild'])).convert('RGBA').split()[3]
+        r, (bw, bh) = z['rect'], im.size
+        spalten = {}
+        for u in range(bw):
+            ys = [v for v in range(bh) if im.getpixel((u, v)) > 40]
+            if ys:
+                spalten[round(r[0] + (u + .5) / bw * r[2])] = (r[1] + ys[0] / bh * r[3], r[1] + ys[-1] / bh * r[3])
+        huellen.append(spalten)
+    return huellen
+
+
+def weiche_inseln(linien, rand=9, reichweite=22):
+    """Schiffs- und Zeppelinwege laufen an der schematisch gesetzten Insel Zephras vorbei (unter ihr, oder über ihr, wenn das
+    kürzer ist). Die Himmelsschneider enden dort und bleiben unberührt."""
+    huellen = insel_huellen()
+    for l in linien:
+        if l['art'] not in ('boot', 'zeppelin') or len(l['linie']) < 3 or 'Zephras' in l['name']:
+            continue
+        dicht = []
+        for a, b in zip(l['linie'], l['linie'][1:]):
+            n = max(1, int(math.dist(a, b) / 3))
+            dicht += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+        dicht.append(l['linie'][-1])
+        for sp in huellen:
+            def grenzen(x):
+                c = [sp[k] for k in range(round(x) - rand, round(x) + rand + 1) if k in sp]
+                return (min(t for t, _ in c), max(u for _, u in c)) if c else None
+            treffer = [(x, g) for x, y in dicht if (g := grenzen(x)) and g[0] - rand < y < g[1] + rand]
+            if not treffer:
+                continue
+            unten = [0.0] * len(dicht)
+            oben = [0.0] * len(dicht)
+            for i, (x, y) in enumerate(dicht):
+                g = grenzen(x)
+                if g:
+                    unten[i] = max(0.0, g[1] + rand - y)
+                    oben[i] = min(0.0, g[0] - rand - y)
+
+            def glaette(d):   # sanfter Übergang: die Verschiebung klingt über „reichweite“ Punkte hin ab
+                return [max(d[j] * (1 - abs(j - i) / reichweite) for j in range(max(0, i - reichweite), min(len(d), i + reichweite + 1)))
+                        if max(d) > 0 else
+                        min(d[j] * (1 - abs(j - i) / reichweite) for j in range(max(0, i - reichweite), min(len(d), i + reichweite + 1)))
+                        for i in range(len(d))]
+            u, o = glaette(unten), glaette(oben)
+            d = u if sum(map(abs, u)) <= sum(map(abs, o)) else o
+            dicht = [(x, y + d[i]) for i, (x, y) in enumerate(dicht)]
+            l['verlauf'] = l.get('verlauf', '') + '; an der schematisch gesetzten Insel Zephras vorbeigeführt'
+        l['linie'] = [dicht[i] for i in range(0, len(dicht), 4)] + [dicht[-1]]
+        l['linie'] = [[round(x, 2), round(y, 2)] for x, y in l['linie']]
+
+
 def main():
     q_client = f'Spielclient WoW Forever {BUILD} (deDE)'
     q_lx = LX['quelle']
@@ -411,6 +469,7 @@ def main():
         else:
             print('ohne Gegenstück:', r['name'], r['zone'])
     setze_fahrwege(O['reiselinien'])
+    weiche_inseln(O['reiselinien'])
     O['quellen']['fahrwege'] = f'Fahrwege der Schiffe und Zeppeline: Spielclient WoW Forever {BUILD} (Weg im Spiel, über das Meer die Route des Ladebildschirms)'
 
     # --- Geistheiler -------------------------------------------------------------------

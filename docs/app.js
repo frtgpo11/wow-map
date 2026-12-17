@@ -287,6 +287,30 @@ function baueMarker() {
 }
 
 /* ---------------- Linien ---------------- */
+/* Rundet Knicke ab: Schiffslinie in gleichmäßige Schritte teilen, mehrfach mitteln (größerer Kurvenradius), Anfang und Ende bleiben stehen,
+   die Verschiebung klingt zu den Enden hin ab. */
+function weich(p, schritt = 4, fenster = 6, runden = 3) {
+  if (p.length < 3) return p;
+  const q = [p[0]];
+  let rest = 0;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let t = schritt - rest; t <= l; t += schritt) q.push([a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l]);
+    rest = (rest + l) % schritt;
+  }
+  q.push(p[p.length - 1]);
+  let r = q;
+  for (let k = 0; k < runden; k++) {
+    r = r.map((pt, i) => {
+      const w = Math.min(fenster, i, r.length - 1 - i);
+      if (w < 1) return pt;
+      let x = 0, y = 0;
+      for (let j = i - w; j <= i + w; j++) { x += r[j][0]; y += r[j][1]; }
+      return [x / (2 * w + 1), y / (2 * w + 1)];
+    });
+  }
+  return r.filter((_, i) => i % 2 === 0 || i === r.length - 1);
+}
 function pfad(pts) { return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'); }
 /* Weiche Kurve durch alle Punkte (Catmull-Rom als kubische Bézier-Stücke). Die Stützpunkte liegen höchstens ein Drittel
    des Abschnitts vom Punkt entfernt: Wo dichte Spielknoten am Anleger auf lange Ladebildschirm-Abschnitte treffen,
@@ -308,15 +332,15 @@ const MASKE_ID = 'namen-maske';
 function baueLinien() {
   let s = '';
   if (Z.ebenen.has('flugrouten')) {
-    const r = O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion));
-    s += r.map(f => `<path class="flug f-${f.fraktion} unterlage" d="${pfad(f.linie)}"/>`).join('') +
-         r.map(f => `<path class="flug f-${f.fraktion}" d="${pfad(f.linie)}"/>`).join('');
+    const r = O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion)).map(f => ({ ...f, d: pfad(f.linie) }));
+    s += r.map(f => `<path class="flug f-${f.fraktion} unterlage" d="${f.d}"/>`).join('') +
+         r.map(f => `<path class="flug f-${f.fraktion}" d="${f.d}"/>`).join('');
   }
   for (const l of O.reiselinien) {
     const eb = l.art === 'portal' ? 'portale' : 'schiffe';
     if (!Z.ebenen.has(eb) || !sichtbarFuerFraktion(l.fraktion)) continue;
     let d;
-    if (l.linie.length > 2) d = glatt(l.linie);   // Fahrweg aus dem Client (baue_daten.py: setze_fahrwege)
+    if (l.linie.length > 2) d = glatt(weich(l.linie));   // Fahrweg aus dem Client (baue_daten.py: setze_fahrwege)
     else {
       const [a, b] = l.linie, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
       d = `M${a[0]} ${a[1]}Q${mx - dy * 0.15} ${my + dx * 0.15} ${b[0]} ${b[1]}`;

@@ -324,3 +324,6 @@ body.setzen #karte { cursor: crosshair; }
 }
 .zl .zn .fz { height: 1.3em; width: auto; vertical-align: -0.3em; margin-right: .3em; }
 .zl .zn .fz + .fz { margin-left: -.15em; }
+
+/* Aufhellung der Kartenbilder (17.12.2026): heller und besser druckbar; Beschriftung, Linien und Symbole bleiben unberührt */
+.design-gemaelde .ebene-bild { filter: brightness(1.6) contrast(.86) saturate(1.1); }

@@ -312,6 +312,30 @@ def weiche_mahlstrom(linien, radius=120, reichweite=22):
         l['linie'] = [[round(x, 2), round(y, 2)] for x, y in [neu[i] for i in range(0, len(neu), 4)] + [neu[-1]]]
 
 
+TITEL_UNTEN = 68   # Unterkante des Gildennamens oben im Meer (app.js, baueDeko: y 50, Schrift 32) plus Abstand
+
+
+def weiche_titel(linien, reichweite=22):
+    """Schiffs- und Zeppelinwege laufen nicht durch den Gildennamen oben auf der Karte: Was höher als TITEL_UNTEN liegt
+    (x 200 … 800), wird sanft nach unten geschoben."""
+    for l in linien:
+        if l['art'] not in ('boot', 'zeppelin') or len(l['linie']) < 3:
+            continue
+        dicht = []
+        for a, b in zip(l['linie'], l['linie'][1:]):
+            n = max(1, int(math.dist(a, b) / 3))
+            dicht += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+        dicht.append(l['linie'][-1])
+        z = [max(0.0, TITEL_UNTEN - y) if 200 < x < 800 else 0.0 for x, y in dicht]
+        if not any(z):
+            continue
+        d = [max(z[j] * (1 - abs(j - i) / reichweite) for j in range(max(0, i - reichweite), min(len(dicht), i + reichweite + 1)))
+             for i in range(len(dicht))]
+        neu = [(x, y + v) for (x, y), v in zip(dicht, d)]
+        l['verlauf'] = l.get('verlauf', '') + '; unter dem Gildennamen oben auf der Karte geführt'
+        l['linie'] = [[round(x, 2), round(y, 2)] for x, y in [neu[i] for i in range(0, len(neu), 4)] + [neu[-1]]]
+
+
 def main():
     q_client = f'Spielclient WoW Forever {BUILD} (deDE)'
     q_lx = LX['quelle']
@@ -496,6 +520,7 @@ def main():
     setze_fahrwege(O['reiselinien'])
     weiche_inseln(O['reiselinien'])
     weiche_mahlstrom(O['reiselinien'])
+    weiche_titel(O['reiselinien'])
     O['quellen']['fahrwege'] = f'Fahrwege der Schiffe und Zeppeline: Spielclient WoW Forever {BUILD} (Weg im Spiel, über das Meer die Route des Ladebildschirms)'
 
     # --- Geistheiler -------------------------------------------------------------------

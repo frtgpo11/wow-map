@@ -287,6 +287,31 @@ def weiche_inseln(linien, rand=9, reichweite=22):
         l['linie'] = [[round(x, 2), round(y, 2)] for x, y in l['linie']]
 
 
+def weiche_mahlstrom(linien, radius=120, reichweite=22):
+    """Schiffs- und Zeppelinwege südlich der Mahlstrom-Mitte laufen außen herum (Abstand mindestens „radius“),
+    damit sie den Strudel nicht streifen. Der Übergang klingt über „reichweite“ Punkte ab."""
+    for l in linien:
+        if l['art'] not in ('boot', 'zeppelin') or len(l['linie']) < 3 or 'Zephras' in l['name']:
+            continue
+        dicht = []
+        for a, b in zip(l['linie'], l['linie'][1:]):
+            n = max(1, int(math.dist(a, b) / 3))
+            dicht += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+        dicht.append(l['linie'][-1])
+        zu_nah = [max(0.0, radius - math.dist(p, MAHLSTROM)) if p[1] > MAHLSTROM[1] else 0.0 for p in dicht]
+        if not any(zu_nah):
+            continue
+        d = [max(zu_nah[j] * (1 - abs(j - i) / reichweite) for j in range(max(0, i - reichweite), min(len(dicht), i + reichweite + 1)))
+             for i in range(len(dicht))]
+        neu = []
+        for (x, y), v in zip(dicht, d):
+            ax, ay = x - MAHLSTROM[0], y - MAHLSTROM[1]
+            r = math.hypot(ax, ay) or 1.0
+            neu.append((x + ax / r * v, y + ay / r * v))
+        l['verlauf'] = l.get('verlauf', '') + '; am Mahlstrom außen vorbeigeführt'
+        l['linie'] = [[round(x, 2), round(y, 2)] for x, y in [neu[i] for i in range(0, len(neu), 4)] + [neu[-1]]]
+
+
 def main():
     q_client = f'Spielclient WoW Forever {BUILD} (deDE)'
     q_lx = LX['quelle']
@@ -470,6 +495,7 @@ def main():
             print('ohne Gegenstück:', r['name'], r['zone'])
     setze_fahrwege(O['reiselinien'])
     weiche_inseln(O['reiselinien'])
+    weiche_mahlstrom(O['reiselinien'])
     O['quellen']['fahrwege'] = f'Fahrwege der Schiffe und Zeppeline: Spielclient WoW Forever {BUILD} (Weg im Spiel, über das Meer die Route des Ladebildschirms)'
 
     # --- Geistheiler -------------------------------------------------------------------

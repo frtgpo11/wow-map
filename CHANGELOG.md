@@ -1,5 +1,9 @@
 # Changelog
 
+## 17.12.2026
+- Neuer Filter „Zonenlevel (Quests)“ unter „Anzeigen“ (direkt unter „Zonen“): blendet die Stufen unter den Zonennamen sowie in Infotafel und Suche ein/aus. Standard an in Übersicht, Normal und Reisen. Ersetzt die feste Konstante `ZONENSTUFEN` in `docs/app.js`.
+- Zonenstufen einheitlich als Questlevel je Zone aus dem Add-on NaowhForever_DiscoveryData (Quests.lua, Stand 15.12.2026) statt Leatrix-Schätzungen: `werkzeuge/pruefe_questlevel.py --schreibe` erzeugt `daten/zonen_questlevel.json`, `baue_daten.py` liest sie. Regel: Quests der Zone ohne Instanz-, Schlachtfeld-, wiederholbare und Klassenquests, Ausreißer (mehr als 12 Stufen vom Median) entfernt; Spanne von der niedrigsten Mindeststufe der Quests (ab wann man dort questen kann) bis zum 90. Perzentil des Questlevels. Stichprobe gegen Blizzard: Zephras 1–12 (Blizzard 1–12), Flusslande 35–44 (Blizzard mittlere 30er bis mittlere 40er). Eine erste Fassung mit 10.–90. Perzentil zeigte Zephras 4–12, weil Startquests auf Stufe 1 fehlten. Gebirgspass der Totenwinde ohne Quests, ohne Stufe. Die Wowhead-Gegnerstufen waren zu uneinheitlich (Dun Morogh 1–56) und sind nicht mehr eingebaut; Vergleich in `recherche/zonenstufen_2026-12-17.md`. Kopie der Quelle: `recherche/quellen/addon/`.
+
 ## 14.12.2026
 - Ergänzt: 6 Flugpunkte laut Spiel-Export (Nighthaven für Allianz und Horde, vier Türme in den östlichen Pestländern), ohne Flugrouten. Die Darkspear-Inseln fehlen weiter: keine Lage auf der Weltkarte.
 - Ablauf des Spiel-Abgleichs in `TECHNIK.md` beschrieben, Add-on `KartenExport` liegt jetzt unter `werkzeuge/addon/`.

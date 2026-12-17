@@ -20,3 +20,6 @@ docs/karten/design_*/32/
 
 # Musterblatt (Schrift-/Symbolauswahl) – nutzt private Schriften, nur lokal
 docs/muster/
+
+# Kopien fremder Quellen (Add-on-Daten, Fanseiten) – nur lokal, nicht öffentlich
+recherche/quellen/

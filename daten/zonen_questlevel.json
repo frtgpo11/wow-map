@@ -1,0 +1,353 @@
+{
+ "_quelle": "Add-on NaowhForever_DiscoveryData 2.1.6 (Quests.lua, Stand 15.12.2026): Mindeststufe und Questlevel je Zone",
+ "_regel": "Quests der Zone ohne Instanz-, Schlachtfeld-, wiederholbare und Klassenquests; Ausreißer (mehr als 12 Stufen vom Median) entfernt; von der niedrigsten Mindeststufe der Quests bis zum 90. Perzentil des Questlevels",
+ "_ohne_angabe": {
+  "1430": "Keine Quests im Add-on-Datenbestand"
+ },
+ "zonen": {
+  "1413": {
+   "stufe": [
+    9,
+    25
+   ],
+   "quests": 108,
+   "ausreisser": 36
+  },
+  "1452": {
+   "stufe": [
+    47,
+    60
+   ],
+   "quests": 49,
+   "ausreisser": 2
+  },
+  "1444": {
+   "stufe": [
+    30,
+    50
+   ],
+   "quests": 81,
+   "ausreisser": 5
+  },
+  "1446": {
+   "stufe": [
+    35,
+    60
+   ],
+   "quests": 65,
+   "ausreisser": 48
+  },
+  "1439": {
+   "stufe": [
+    7,
+    20
+   ],
+   "quests": 71,
+   "ausreisser": 3
+  },
+  "1434": {
+   "stufe": [
+    25,
+    45
+   ],
+   "quests": 135,
+   "ausreisser": 11
+  },
+  "1412": {
+   "stufe": [
+    1,
+    10
+   ],
+   "quests": 61,
+   "ausreisser": 19
+  },
+  "1440": {
+   "stufe": [
+    13,
+    30
+   ],
+   "quests": 71,
+   "ausreisser": 5
+  },
+  "1448": {
+   "stufe": [
+    45,
+    57
+   ],
+   "quests": 51,
+   "ausreisser": 1
+  },
+  "2521": {
+   "stufe": [
+    1,
+    12
+   ],
+   "quests": 122,
+   "ausreisser": 2
+  },
+  "1411": {
+   "stufe": [
+    1,
+    12
+   ],
+   "quests": 64,
+   "ausreisser": 5
+  },
+  "1445": {
+   "stufe": [
+    25,
+    44
+   ],
+   "quests": 54,
+   "ausreisser": 17
+  },
+  "1438": {
+   "stufe": [
+    1,
+    11
+   ],
+   "quests": 75,
+   "ausreisser": 10
+  },
+  "1447": {
+   "stufe": [
+    40,
+    58
+   ],
+   "quests": 69,
+   "ausreisser": 3
+  },
+  "1426": {
+   "stufe": [
+    1,
+    11
+   ],
+   "quests": 66,
+   "ausreisser": 9
+  },
+  "1442": {
+   "stufe": [
+    12,
+    29
+   ],
+   "quests": 40,
+   "ausreisser": 2
+  },
+  "2548": {
+   "stufe": [
+    35,
+    44
+   ],
+   "quests": 165,
+   "ausreisser": 0
+  },
+  "1420": {
+   "stufe": [
+    1,
+    13
+   ],
+   "quests": 75,
+   "ausreisser": 31
+  },
+  "1443": {
+   "stufe": [
+    25,
+    40
+   ],
+   "quests": 81,
+   "ausreisser": 2
+  },
+  "1441": {
+   "stufe": [
+    20,
+    41
+   ],
+   "quests": 46,
+   "ausreisser": 4
+  },
+  "1423": {
+   "stufe": [
+    50,
+    60
+   ],
+   "quests": 55,
+   "ausreisser": 2
+  },
+  "1422": {
+   "stufe": [
+    48,
+    60
+   ],
+   "quests": 61,
+   "ausreisser": 2
+  },
+  "1421": {
+   "stufe": [
+    9,
+    21
+   ],
+   "quests": 44,
+   "ausreisser": 5
+  },
+  "1437": {
+   "stufe": [
+    15,
+    33
+   ],
+   "quests": 74,
+   "ausreisser": 1
+  },
+  "1425": {
+   "stufe": [
+    37,
+    51
+   ],
+   "quests": 42,
+   "ausreisser": 1
+  },
+  "1449": {
+   "stufe": [
+    45,
+    55
+   ],
+   "quests": 39,
+   "ausreisser": 1
+  },
+  "1417": {
+   "stufe": [
+    24,
+    41
+   ],
+   "quests": 59,
+   "ausreisser": 3
+  },
+  "1436": {
+   "stufe": [
+    8,
+    18
+   ],
+   "quests": 37,
+   "ausreisser": 7
+  },
+  "1429": {
+   "stufe": [
+    1,
+    10
+   ],
+   "quests": 86,
+   "ausreisser": 11
+  },
+  "1451": {
+   "stufe": [
+    54,
+    60
+   ],
+   "quests": 47,
+   "ausreisser": 6
+  },
+  "2482": {
+   "stufe": [
+    54,
+    60
+   ],
+   "quests": 97,
+   "ausreisser": 0
+  },
+  "1419": {
+   "stufe": [
+    40,
+    55
+   ],
+   "quests": 20,
+   "ausreisser": 1
+  },
+  "1424": {
+   "stufe": [
+    17,
+    40
+   ],
+   "quests": 72,
+   "ausreisser": 10
+  },
+  "1428": {
+   "stufe": [
+    48,
+    60
+   ],
+   "quests": 18,
+   "ausreisser": 2
+  },
+  "1416": {
+   "stufe": [
+    25,
+    49
+   ],
+   "quests": 21,
+   "ausreisser": 13
+  },
+  "1432": {
+   "stufe": [
+    7,
+    20
+   ],
+   "quests": 39,
+   "ausreisser": 9
+  },
+  "1431": {
+   "stufe": [
+    17,
+    32
+   ],
+   "quests": 65,
+   "ausreisser": 7
+  },
+  "1418": {
+   "stufe": [
+    28,
+    45
+   ],
+   "quests": 38,
+   "ausreisser": 7
+  },
+  "1450": {
+   "stufe": [
+    54,
+    60
+   ],
+   "quests": 12,
+   "ausreisser": 2
+  },
+  "1435": {
+   "stufe": [
+    25,
+    50
+   ],
+   "quests": 31,
+   "ausreisser": 9
+  },
+  "1427": {
+   "stufe": [
+    40,
+    52
+   ],
+   "quests": 29,
+   "ausreisser": 1
+  },
+  "1433": {
+   "stufe": [
+    11,
+    25
+   ],
+   "quests": 36,
+   "ausreisser": 7
+  },
+  "2652": {
+   "stufe": [
+    30,
+    45
+   ],
+   "quests": 37,
+   "ausreisser": 0
+  }
+ }
+}

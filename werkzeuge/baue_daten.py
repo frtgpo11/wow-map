@@ -58,6 +58,7 @@ def lade_js(pfad, var):
 
 
 K = lade_js(os.path.join(PROJ, 'docs', 'daten', 'karten.js'), 'KARTEN')
+GEGNERSTUFEN = json.load(open(os.path.join(PROJ, 'daten', 'zonen_questlevel.json'), encoding='utf-8'))   # Questlevel je Zone (werkzeuge/pruefe_questlevel.py)
 LX = json.load(open(os.path.join(PROJ, 'daten', 'abgeleitet', 'leatrix.json'), encoding='utf-8'))
 ERG = json.load(open(os.path.join(PROJ, 'daten', 'ergaenzungen.json'), encoding='utf-8'))
 
@@ -231,18 +232,18 @@ def setze_fahrwege(linien):
 def main():
     q_client = f'Spielclient WoW Forever {BUILD} (deDE)'
     q_lx = LX['quelle']
-    O = {'stand': ERG['stand'], 'quellen': {'client': q_client, 'leatrix': q_lx}, 'zonen': [], 'hauptstaedte': [],
+    O = {'stand': ERG['stand'], 'quellen': {'client': q_client, 'leatrix': q_lx, 'zonenstufen': GEGNERSTUFEN['_quelle'] + '. ' + GEGNERSTUFEN['_regel']}, 'zonen': [], 'hauptstaedte': [],
          'siedlungen': [], 'instanzen': [], 'flugpunkte': [], 'flugrouten': [], 'reisen': [], 'geistheiler': []}
 
     # --- Zonen ---------------------------------------------------------------
     for z in K['zonen']:
         st = LX['stufen'].get(str(z['id']), {})
-        ueber = ERG.get('zonen_stufen', {}).get(str(z['id']))   # belegte Abweichung von Leatrix (neue Zonen)
+        gs = GEGNERSTUFEN['zonen'].get(str(z['id']))   # Questlevel der Zone (einheitlich für alle Zonen)
         cx, cy = schwerpunkt(z['bild'])
         r = z['rect']
         O['zonen'].append({'id': z['id'], 'name': z['name'], 'kontinent': z['kontinent'],
-                           'stufe': ueber['stufe'] if ueber and 'stufe' in ueber else ([st.get('min'), st.get('max')] if st.get('min') else None),
-                           **({'stufe_hinweis': ueber['hinweis']} if ueber and ueber.get('hinweis') else {}),
+                           'stufe': gs['stufe'] if gs else None,
+                           **({'stufe_hinweis': GEGNERSTUFEN['_ohne_angabe'][str(z['id'])]} if str(z['id']) in GEGNERSTUFEN['_ohne_angabe'] else {}),
                            'angeln': st.get('angeln'), 'fraktion': fraktion_zone(z['id']),
                            'label': [round(r[0] + cx * r[2], 2), round(r[1] + cy * r[3], 2)],
                            'neu': z['id'] in ERG['neue_zonen'], 'schematisch': z.get('schematisch', False)})

@@ -50,7 +50,10 @@ Interaktive Azeroth-Karte für „World of Warcraft: Forever“ für die Gilde �
 ## Beschlossen am 13.12.2026
 - Fehlendes ergänzt: 27 bekannte Orte, 7 Geistheiler laut Wowhead. Schlachtfelder kommen nicht auf die Karte (Nutzer). Burg Frostwolf und Dun Baldar fehlen (kein Gelände im Export).
 - Holzkarte ist nicht mehr anwählbar (veraltete Gravuren); Dateien und Renderer bleiben.
-- Zonenstufen ausgeblendet (Schalter `ZONENSTUFEN` in `docs/app.js`), solange sie nicht gegen Forever-Quellen geprüft sind.
+- Zonenstufen ausgeblendet, solange sie nicht gegen Forever-Quellen geprüft sind (ersetzt am 17.12.2026 durch den Filter „Zonenlevel (Quests)“, siehe unten).
+
+## Beschlossen am 17.12.2026
+- Zonenstufen: Filter „Zonenlevel (Quests)“ (Standard an), einheitlich für alle Zonen aus den Questleveln des Add-ons NaowhForever_DiscoveryData (Quests.lua, Stand 15.12.2026). Regel in `werkzeuge/pruefe_questlevel.py`: von der niedrigsten Quest-Mindeststufe bis zum 90. Perzentil des Questlevels, Ausreißer weg. Anzeige als Orientierung, keine offizielle Empfehlung. Verworfen: Leatrix-Schätzungen, Wowhead-Gegnerstufen (zu uneinheitlich), Warcraft-Tavern-Tabelle (nur Stufe B), RestedXP (nur Stufe 1–22). Gebirgspass der Totenwinde ohne Stufe (keine Quests im Add-on).
 
 ## Nächste Etappe (Beschluss 01.12.2026)
 - Gemälde-Poster sieht laut Nutzer gut aus; Rest dort nur Feinschliff.

@@ -63,6 +63,7 @@ const MED = {
 /* ---------------- Ebenen ---------------- */
 const EBENEN = [
   { id: 'zonen', name: 'Zonen', sym: SYM.zone('#e8c45a') },
+  { id: 'zonenlevel', name: 'Zonenlevel (Quests)', sym: '<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="700" font-family="serif" fill="#e8c45a">1–60</text></svg>', hinweis: 'Stufen der Quests in der Zone, unter dem Zonennamen (Add-on-Daten)' },
   { id: 'hauptstaedte', name: 'Hauptstädte', get sym() { return med(Z.fraktion === 'horde' ? 'stadt-orgrimmar' : 'stadt-sturmwind', RING[Z.fraktion]); } },
   { id: 'siedlungen', name: 'Orte & Dörfer', sym: SYM.ort('#f5ead0'), hinweis: 'ab mittlerem Zoom' },
   { id: 'dungeons', name: 'Dungeons', sym: med('lfg-dungeon', RING.dungeon) },
@@ -77,10 +78,10 @@ const EBENEN = [
   { id: 'eigene', name: 'Eigene Markierungen', sym: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" fill="#e0413a" stroke="#1b1610" stroke-width="1.4"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>' },
 ];
 const PRESETS = {
-  uebersicht: ['zonen', 'hauptstaedte', 'eigene'],
+  uebersicht: ['zonen', 'zonenlevel', 'hauptstaedte', 'eigene'],
   // Standard = Poster (Beschluss 30.11.2026): ohne Flugrouten, Geistheiler, kleine Orte, eigene Markierungen (zuschaltbar)
-  normal: ['zonen', 'hauptstaedte', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale'],
-  reisen: ['zonen', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale', 'eigene'],
+  normal: ['zonen', 'zonenlevel', 'hauptstaedte', 'dungeons', 'raids', 'flugpunkte', 'schiffe', 'portale'],
+  reisen: ['zonen', 'zonenlevel', 'hauptstaedte', 'flugpunkte', 'flugrouten', 'schiffe', 'portale', 'eigene'],
   alles: EBENEN.map(e => e.id),
 };
 
@@ -88,7 +89,7 @@ const PRESETS = {
 /* Wählbare Designs. Beschluss 30.11.2026: vorerst nur Gemälde; die übrigen (ingame, holz, pergament, nacht, holzfoto)
    bleiben im Code und in den Dateien, sind aber samt Knöpfen ausgeblendet. Zum Wiedereinblenden hier eintragen. */
 const DESIGNS_AKTIV = ['gemaelde'];   // 'holzkarte' seit 13.12.2026 ausgeblendet (veraltete Gravuren); Dateien bleiben (werkzeuge/stil_holzkarte.py)
-const ZONENSTUFEN = false;   // 13.12.2026 ausgeblendet, bis gegen Forever-Quellen geprüft
+const zonenStufen = () => Z.ebenen.has('zonenlevel');   // Filter „Zonenlevel“ (seit 17.12.2026; vorher fest ausgeblendet)
 const Z = { s: 1, tx: 0, ty: 0, design: DESIGNS_AKTIV[0], fraktion: 'allianz', ebenen: new Set(PRESETS.normal), preset: 'normal' };
 const MARK = { liste: [], geteilt: [] };   // eigene (gespeichert) und per Link geteilte Markierungen
 let elemente = [];   // {el, ebene, fraktion, minS, maxS, eintrag}
@@ -277,7 +278,7 @@ function baueMarker() {
     { eintrag: { art: 'geteilt', i } }));
   // Zonen-Beschriftung
   O.zonen.forEach(z => {
-    const st = ZONENSTUFEN && z.stufe ? `Stufe ${stufeTxt(z.stufe)}` : '';
+    const st = zonenStufen() && z.stufe ? stufeTxt(z.stufe) : '';
     const e = mk('zl', z.label, `<div class="zn">${fzIcon(z.fraktion)}${esc(z.name)}${z.neu ? '<span class="neu">NEU</span>' : ''}</div><div class="zs">${st}</div>${z.schematisch ? '<div class="zs zh">eigene Karte · Lage schematisch</div>' : ''}`, 'zonen',
       { eintrag: { art: 'zone', ...z }, maxS: 18 });
     e.zone = z;
@@ -575,10 +576,10 @@ function zeigeInfo(e) {
   const q = t => t ? `<div class="q">Quelle: ${esc(t)}</div>` : '';
   if (e.art === 'zone') {
     h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}</h4><div class="typ">Zone</div><dl>` +
-      (ZONENSTUFEN ? zeile('Stufe', e.stufe ? stufeTxt(e.stufe) : '–') : '') + zeile('Gebiet', fraktionName[e.fraktion]) + zeile('Angeln ab', e.angeln) + '</dl>' +
-      (ZONENSTUFEN && e.stufe_hinweis ? `<div class="hinweis"><b>Zur Stufe:</b> ${esc(e.stufe_hinweis)}</div>` : '') +
+      (zonenStufen() ? zeile('Quest-Stufen', e.stufe ? stufeTxt(e.stufe) : 'keine Angabe') : '') + zeile('Gebiet', fraktionName[e.fraktion]) + zeile('Angeln ab', e.angeln) + '</dl>' +
+      (zonenStufen() && e.stufe_hinweis ? `<div class="hinweis"><b>Zur Stufe:</b> ${esc(e.stufe_hinweis)}</div>` : '') +
       (e.schematisch ? '<div class="hinweis">Liegt auf einer eigenen Karte. Die Lage hier ist schematisch.</div>' : '') +
-      `<div class="hinweis"><button class="knopf-zoom">Hineinzoomen</button></div>` + q((ZONENSTUFEN ? O.quellen.leatrix + ' (Stufen) · ' : '') + O.quellen.client);
+      `<div class="hinweis"><button class="knopf-zoom">Hineinzoomen</button></div>` + q((zonenStufen() ? O.quellen.zonenstufen + ' · ' : '') + O.quellen.client);
   } else if (e.art === 'instanz') {
     const typ = { dungeon: 'Dungeon', raid: 'Schlachtzug', komplex: 'Instanzkomplex' }[e.typ];
     h += `<h4>${esc(e.name)}${e.neu ? '<span class="marke">Neu in Forever</span>' : ''}${e.status ? `<span class="marke warn">${esc(e.status)}</span>` : ''}</h4><div class="typ">${typ}${e.zone ? ' · ' + esc(e.zone) : ''}</div><dl>` +
@@ -622,7 +623,7 @@ function zeigeInfo(e) {
 /* ---------------- Seitenleiste ---------------- */
 function anzahl(id) {
   const c = {
-    zonen: O.zonen.length, hauptstaedte: O.hauptstaedte.length, siedlungen: O.siedlungen.length,
+    zonen: O.zonen.length, zonenlevel: O.zonen.filter(z => z.stufe).length, hauptstaedte: O.hauptstaedte.length, siedlungen: O.siedlungen.length,
     dungeons: O.instanzen.filter(i => i.typ === 'dungeon').length, raids: O.instanzen.filter(i => i.typ === 'raid').length,
     flugpunkte: O.flugpunkte.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
     flugrouten: O.flugrouten.filter(f => sichtbarFuerFraktion(f.fraktion)).length,
@@ -639,6 +640,7 @@ function baueEbenen() {
   $('#ebenen').querySelectorAll('input').forEach(i => i.onchange = () => {
     i.checked ? Z.ebenen.add(i.dataset.ebene) : Z.ebenen.delete(i.dataset.ebene);
     Z.preset = null; markiereAktiv('#stufen-wahl', 'preset', null);
+    if (i.dataset.ebene === 'zonenlevel') baueMarker();   // Beschriftung neu aufbauen (Platzbedarf ändert sich)
     baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
   });
 }
@@ -658,7 +660,7 @@ function setzeFraktion(f) {
 function setzePreset(p) {
   Z.preset = p; Z.ebenen = new Set(PRESETS[p]);
   markiereAktiv('#stufen-wahl', 'preset', p);
-  baueEbenen(); baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
+  baueMarker(); baueEbenen(); baueLinien(); aktualisiereSichtbarkeit(); merkeHash();
 }
 document.querySelectorAll('#design-wahl button').forEach(b => {
   b.onclick = () => setzeDesign(b.dataset.design);
@@ -676,7 +678,7 @@ const TYPEN = [['alle', 'Alle'], ['eigen', 'Eigene'], ['zone', 'Zonen'], ['ort',
 let suchTyp = 'alle';
 const INDEX = [];
 function baueIndex() {
-  O.zonen.forEach(z => INDEX.push({ typ: 'zone', name: z.name, info: ZONENSTUFEN && z.stufe ? 'Stufe ' + stufeTxt(z.stufe) : 'Zone', pos: z.label, s: 5, eintrag: { art: 'zone', ...z }, ebene: 'zonen' }));
+  O.zonen.forEach(z => INDEX.push({ typ: 'zone', name: z.name, get info() { return zonenStufen() && z.stufe ? 'Quest-Stufen ' + stufeTxt(z.stufe) : 'Zone'; }, pos: z.label, s: 5, eintrag: { art: 'zone', ...z }, ebene: 'zonen' }));
   O.hauptstaedte.forEach(h => INDEX.push({ typ: 'ort', name: h.name, info: 'Hauptstadt', pos: h.pos, s: 12, eintrag: { art: 'stadt', ...h }, ebene: 'hauptstaedte' }));
   O.siedlungen.forEach(o => INDEX.push({ typ: 'ort', name: o.name, info: 'Ort', pos: o.pos, s: 9, ebene: 'siedlungen' }));
   O.instanzen.forEach(i => {
@@ -1003,7 +1005,7 @@ window.addEventListener('afterprint', () => setTimeout(leereDruck, 0));
 window.wowDruck = { baueDruck, leereDruck };  // zum Prüfen der Druckseiten ohne Druckdialog
 
 /* ---------------- Start ---------------- */
-$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Stufen, Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>${O.quellen.fahrwege ? esc(O.quellen.fahrwege) + '.<br>' : ''}Neue Raids, Gasthäuser und Geistheiler der neuen Zonen: Wowhead Forever und Add-on NaowhForever. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
+$('#quellen-text').innerHTML = `Kartengrafik und Ortsnamen: ${esc(O.quellen.client)}.<br>Zonenstufen (Questlevel): ${esc(O.quellen.zonenstufen)}.<br>Instanzen, Flugpunkte, Reisen: ${esc(O.quellen.leatrix)}.<br>${O.quellen.fahrwege ? esc(O.quellen.fahrwege) + '.<br>' : ''}Neue Raids, Gasthäuser und Geistheiler der neuen Zonen: Wowhead Forever und Add-on NaowhForever. Stand ${esc(O.stand)}.<br>Alle Spielgrafiken © Blizzard Entertainment – nur für die Gilde.`;
 const v = leseHash();
 document.body.className = `design-${Z.design} fraktion-${Z.fraktion}`;
 markiereAktiv('#design-wahl', 'design', Z.design);
